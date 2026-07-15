@@ -8,7 +8,7 @@ import { SofiaHuddle } from "@/components/sofia-huddle";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Today — Drivee AI" },
+      { title: "Today — Drive Command" },
       {
         name: "description",
         content: "Your daily command center for leads, appointments, and AI-driven priorities.",

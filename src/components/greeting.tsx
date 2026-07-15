@@ -25,7 +25,7 @@ const briefs: Record<"bdc" | "manager" | "owner", Brief> = {
       { label: "2 hot overnight leads", tone: "warning" },
       { label: "Lighter than yesterday", tone: "success" },
     ],
-    body: "Drivee reviewed 47 conversations overnight, drafted 6 replies, and surfaced the leads most likely to book today. You can clear the queue before lunch.",
+    body: "The assistant reviewed 47 conversations overnight, drafted 6 replies, and surfaced the leads most likely to book today. You can clear the queue before lunch.",
     cta: "Start my day",
   },
   manager: {
@@ -35,7 +35,7 @@ const briefs: Record<"bdc" | "manager" | "owner", Brief> = {
       { label: "Marcus ahead of pace", tone: "success" },
       { label: "2 appts need confirm", tone: "ai" },
     ],
-    body: "Drivee scanned the team's morning activity. Coaching and confirmation are the two highest-leverage moves before noon.",
+    body: "The assistant scanned the team's morning activity. Coaching and confirmation are the two highest-leverage moves before noon.",
     cta: "Start my day",
   },
   owner: {
@@ -45,7 +45,7 @@ const briefs: Record<"bdc" | "manager" | "owner", Brief> = {
       { label: "Cars.com −14%", tone: "warning" },
       { label: "F-150 stock low", tone: "ai" },
     ],
-    body: "Drivee analyzed yesterday's funnel and source mix. Revenue pace is on plan; one source is underperforming and worth a closer look.",
+    body: "The assistant analyzed yesterday's funnel and source mix. Revenue pace is on plan; one source is underperforming and worth a closer look.",
     cta: "Start my day",
   },
 };
@@ -70,16 +70,16 @@ export function Greeting() {
       transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
       className="ai-rail relative rounded-2xl border border-border bg-card p-6 pl-20 shadow-soft"
     >
-      {/* Drivee sits on top of the card border, top-left */}
+      {/* Assistant mascot sits on top of the card border, top-left */}
       <div className="pointer-events-none absolute -left-3 -top-7 select-none" aria-hidden>
-        <DriveeBot size={64} variant="bot-solid" mood="thinking" interactive title="Drivee" />
+        <DriveeBot size={64} variant="bot-solid" mood="thinking" interactive title="Assistant" />
       </div>
 
       <div className="flex items-start justify-between gap-6">
         <div className="min-w-0 flex-1 space-y-3">
           <div className="flex items-center gap-2 text-[11px] font-medium uppercase tracking-[0.14em] text-muted-foreground">
             <span className="ai-dot" aria-hidden />
-            <span className="text-ai">Drivee briefing</span>
+            <span className="text-ai">Command briefing</span>
             <span className="text-border">·</span>
             <span>Updated {stamp}</span>
           </div>

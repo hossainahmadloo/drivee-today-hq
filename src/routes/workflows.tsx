@@ -18,7 +18,7 @@ import { NewWorkflowDialog } from "@/components/workflows/new-workflow-dialog";
 export const Route = createFileRoute("/workflows")({
   head: () => ({
     meta: [
-      { title: "Workflows — Drivee AI" },
+      { title: "Workflows — Drive Command" },
       {
         name: "description",
         content: "Activate proven dealership playbooks, manage AI handoff, and prove time saved.",
@@ -69,7 +69,7 @@ function WorkflowsPage() {
     };
     setList((s) => [newWf, ...s]);
     toast.success(`${t.name} activated`, {
-      description: "Drivee will start enrolling matching leads now.",
+      description: "Assistant will start enrolling matching leads now.",
     });
     confetti({ particleCount: 70, spread: 70, origin: { y: 0.6 }, scalar: 0.85 });
   };

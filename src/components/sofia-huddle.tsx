@@ -182,7 +182,7 @@ const SPARKS = [
 const SUGGESTED_QUESTIONS = [
   "Who should I call first?",
   "Show my hot leads",
-  "What did Drivee do overnight?",
+  "What did the assistant do overnight?",
   "What needs attention?",
 ];
 
@@ -329,7 +329,7 @@ export function SofiaHuddle() {
       {/* greeting line — mascot + name */}
       <div className="flex items-center justify-center gap-4">
         <DriveeBot size={56} variant="bot-solid" mood="happy" driveIn driveInFrom={120} />
-        <h1 className="font-serif text-[44px] font-normal leading-none tracking-tight text-foreground sm:text-[56px]">
+        <h1 className="text-[44px] font-normal leading-none tracking-tight text-foreground sm:text-[56px]">
           {copy.greet}, {name}
         </h1>
       </div>
@@ -439,16 +439,16 @@ export function SofiaHuddle() {
             onClick={() => onAsk(q)}
             className="inline-flex items-center gap-1.5 rounded-full border border-foreground/12 bg-background/40 px-3 py-1 text-[12px] font-medium text-foreground/75 transition-colors hover:text-foreground hover:border-foreground/30"
           >
-            <Sparkles className="h-3 w-3 text-violet-500/80" />
+            <Sparkles className="h-3 w-3 text-ai/80" />
             {q}
           </button>
         ))}
       </div>
 
-      {/* Drivee tip — promoted from the floating popup into the hero */}
-      <div className="flex max-w-[60ch] flex-col items-center gap-1.5 rounded-xl border border-purple-200/50 bg-purple-50/70 px-4 py-2.5 backdrop-blur-sm dark:border-purple-800/40 dark:bg-purple-950/30">
-        <div className="text-[10px] font-semibold uppercase tracking-wider text-purple-700 dark:text-purple-300">
-          ✦ Drivee Tip
+      {/* Drive tip — promoted from the floating popup into the hero */}
+      <div className="ai-surface flex max-w-[60ch] flex-col items-center gap-1.5 rounded-xl px-4 py-2.5 backdrop-blur-sm">
+        <div className="text-[10px] font-semibold uppercase tracking-wider text-ai">
+          ✦ Drive Tip
         </div>
         <p className="text-[12.5px] leading-relaxed text-foreground/85">
           You close 2× faster when you reply within 5 min. Right now you're at 4m. Keep it up.

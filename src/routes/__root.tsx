@@ -48,20 +48,20 @@ export const Route = createRootRoute({
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Today — Drivee AI" },
+      { title: "Today — Drive Command" },
       {
         name: "description",
         content:
-          "Drivee AI is a calm, action-first dealership workspace. See what matters now, take the next best action in seconds.",
+          "Drive Command is a calm, action-first dealership workspace. See what matters now, take the next best action in seconds.",
       },
-      { property: "og:title", content: "Today — Drivee AI" },
+      { property: "og:title", content: "Today — Drive Command" },
       {
         property: "og:description",
         content: "AI smart assistant for dealership lead management.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
-      { name: "twitter:title", content: "Today — Drivee AI" },
+      { name: "twitter:title", content: "Today — Drive Command" },
       {
         name: "description",
         content: "Your daily command center for leads, appointments, and AI-driven priorities.",
@@ -91,7 +91,7 @@ export const Route = createRootRoute({
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
       {
         rel: "stylesheet",
-        href: "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap",
+        href: "https://fonts.googleapis.com/css2?family=Epilogue:wght@400;500;600;700&family=Urbanist:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap",
       },
     ],
   }),
