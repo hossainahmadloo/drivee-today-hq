@@ -150,7 +150,7 @@ const ENERGY: Record<
     Icon: Smile,
     accent: "text-emerald-600 dark:text-emerald-400",
     response:
-      "Love it. You've already got momentum. Drivee protected 3 conversations overnight and found 2 customers most likely to book today.",
+      "Love it. You've already got momentum. The assistant protected 3 conversations overnight and found 2 customers most likely to book today.",
     primary: "Show my best leads",
     secondary: "Start my queue",
   },
