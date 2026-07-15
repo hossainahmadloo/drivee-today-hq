@@ -1,0 +1,1515 @@
+@import "tailwindcss" source(none);
+@source "../src";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --radius-2xl: calc(var(--radius) + 8px);
+  --radius-3xl: calc(var(--radius) + 12px);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-ring-offset-background: var(--background);
+  --color-success: var(--success);
+  --color-success-foreground: var(--success-foreground);
+  --color-warning: var(--warning);
+  --color-warning-foreground: var(--warning-foreground);
+  --color-ai: var(--ai);
+  --color-ai-foreground: var(--ai-foreground);
+  --color-ai-soft: var(--ai-soft);
+  --color-bot: var(--bot);
+  --color-bot-foreground: var(--bot-foreground);
+  --color-surface: var(--surface);
+  --color-surface-elevated: var(--surface-elevated);
+  --color-panel: var(--panel);
+  --color-panel-border: var(--panel-border);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+  --text-2xs: 0.625rem;
+  --text-xs: 0.6875rem;
+  --text-sm: 0.8125rem;
+  --text-base: 0.875rem;
+  --shadow-soft: 0 1px 2px 0 oklch(0 0 0 / 0.04), 0 1px 3px 0 oklch(0 0 0 / 0.04);
+  --shadow-card: 0 1px 2px 0 oklch(0 0 0 / 0.04), 0 4px 16px -4px oklch(0 0 0 / 0.06);
+  --shadow-elevated: 0 8px 32px -8px oklch(0 0 0 / 0.12), 0 2px 8px -2px oklch(0 0 0 / 0.06);
+  --shadow-glow: 0 0 0 1px var(--ai-soft), 0 8px 32px -12px var(--ai-soft);
+}
+
+:root {
+  --radius: 0.75rem;
+
+  /* /conversations2 responsive rail widths */
+  --rail-queue: 340px;
+  --rail-queue-xl: 340px;
+  --rail-queue-2xl: 340px;
+  --rail-cockpit-collapsed: 48px;
+  --rail-cockpit: 360px;
+  --rail-cockpit-xl: 360px;
+  --rail-cockpit-2xl: 360px;
+  --drawer-w: 460px;
+  --drawer-w-xl: 560px;
+  --drawer-w-2xl: 640px;
+  --workspace-min: 480px;
+
+  /* Warm light base — canvas level of the 3-step surface ladder (canvas → panel → card) */
+  --background: oklch(99.5% 0.002 80);
+  --foreground: oklch(20% 0.02 270);
+
+  --sidebar: oklch(100% 0 0);
+  --sidebar-foreground: oklch(20% 0.02 270);
+  --sidebar-border: oklch(92% 0.008 270);
+  --sidebar-ring: oklch(58% 0.2 295);
+  --sidebar-accent: oklch(95% 0.015 290);
+  --sidebar-accent-foreground: oklch(22% 0.025 270);
+
+  /* Zone surface — section containers sit between canvas and cards */
+  --panel: oklch(96.5% 0.006 80);
+  --panel-border: oklch(91% 0.008 80);
+
+  --surface: var(--card);
+  --surface-elevated: oklch(100% 0 0);
+
+  --card: oklch(100% 0 0);
+  --card-foreground: oklch(20% 0.02 270);
+  --popover: oklch(100% 0 0);
+  --popover-foreground: oklch(20% 0.02 270);
+
+  /* Primary = deep ebony with cool tilt */
+  --primary: oklch(22% 0.025 270);
+  --primary-foreground: oklch(98.5% 0.005 80);
+
+  --secondary: oklch(96% 0.008 270);
+  --secondary-foreground: oklch(22% 0.025 270);
+
+  --muted: oklch(96% 0.008 270);
+  --muted-foreground: oklch(46% 0.02 270);
+
+  --accent: oklch(95% 0.015 290);
+  --accent-foreground: oklch(22% 0.025 270);
+
+  /* AI = elegant purple */
+  --ai: oklch(58% 0.2 295);
+  --ai-foreground: oklch(99% 0 0);
+  --ai-soft: oklch(58% 0.2 295 / 0.12);
+
+  /* Warm Drivee companion accent (Claude-style terracotta) */
+  --bot: oklch(70% 0.16 45);
+  --bot-foreground: oklch(99% 0 0);
+
+  --success: oklch(62% 0.16 155);
+  --success-foreground: oklch(99% 0 0);
+  --warning: oklch(72% 0.16 65);
+  --warning-foreground: oklch(20% 0.02 270);
+  --destructive: oklch(60% 0.22 25);
+  --destructive-foreground: oklch(99% 0 0);
+
+  --border: oklch(92% 0.008 270);
+  --input: oklch(92% 0.008 270);
+  --ring: oklch(58% 0.2 295);
+
+  --chart-1: oklch(58% 0.2 295);
+  --chart-2: oklch(62% 0.16 155);
+  --chart-3: oklch(72% 0.16 65);
+  --chart-4: oklch(60% 0.22 25);
+  --chart-5: oklch(48% 0.02 270);
+}
+
+.dark {
+  /* Cool, slightly desaturated base — canvas is the deepest step of the ladder:
+     canvas 13% → panel 19% → card 24%, so surfaces always separate by lightness */
+  --background: oklch(13% 0.015 275);
+  --foreground: oklch(95% 0.008 270);
+
+  --sidebar: oklch(17% 0.02 275);
+  --sidebar-foreground: oklch(95% 0.008 270);
+  --sidebar-border: oklch(29% 0.022 275);
+  --sidebar-ring: oklch(76% 0.16 295);
+  --sidebar-accent: oklch(30% 0.055 295);
+  --sidebar-accent-foreground: oklch(95% 0.008 270);
+
+  --panel: oklch(19% 0.02 275);
+  --panel-border: oklch(27% 0.022 275);
+
+  --surface: var(--card);
+  --surface-elevated: oklch(26% 0.024 275);
+
+  --card: oklch(24% 0.022 275);
+  --card-foreground: oklch(95% 0.008 270);
+  --popover: oklch(26% 0.024 275);
+  --popover-foreground: oklch(95% 0.008 270);
+
+  --primary: oklch(95% 0.008 270);
+  --primary-foreground: oklch(18% 0.02 275);
+
+  --secondary: oklch(29% 0.026 275);
+  --secondary-foreground: oklch(95% 0.008 270);
+
+  /* Muted sits one step above card (24%) so chips/hovers read on card surfaces */
+  --muted: oklch(29% 0.022 275);
+  --muted-foreground: oklch(68% 0.018 275);
+
+  --accent: oklch(30% 0.055 295);
+  --accent-foreground: oklch(95% 0.008 270);
+
+  /* AI — brighter purple, lower chroma so it doesn't vibrate on dark */
+  --ai: oklch(76% 0.16 295);
+  --ai-foreground: oklch(15% 0.018 275);
+  --ai-soft: oklch(76% 0.16 295 / 0.18);
+
+  /* Bot — softer terracotta, less burn on dark */
+  --bot: oklch(76% 0.13 45);
+  --bot-foreground: oklch(15% 0.018 275);
+
+  /* State colors — tuned for dark surfaces:
+     lighter L for legibility, slightly lower C to avoid neon vibration,
+     hue nudges (success cooler, warning warmer-amber, destructive softer red). */
+  --success: oklch(74% 0.14 158);
+  --success-foreground: oklch(15% 0.018 275);
+  /* Warning tuned brighter + warmer-amber so text on tinted bg stays legible */
+  --warning: oklch(82% 0.15 78);
+  --warning-foreground: oklch(18% 0.02 275);
+  --destructive: oklch(70% 0.18 22);
+  --destructive-foreground: oklch(99% 0 0);
+
+  --border: oklch(32% 0.022 275);
+  --input: oklch(32% 0.022 275);
+  --ring: oklch(76% 0.16 295);
+
+  --chart-1: oklch(76% 0.16 295);
+  --chart-2: oklch(74% 0.14 158);
+  --chart-3: oklch(80% 0.13 75);
+  --chart-4: oklch(70% 0.18 22);
+  --chart-5: oklch(70% 0.018 275);
+}
+
+@layer base {
+  * {
+    border-color: var(--color-border);
+  }
+
+  html {
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+    font-feature-settings: "cv11", "ss01", "ss03";
+  }
+
+  .font-mono,
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+@layer utilities {
+  .glass {
+    background-color: color-mix(in oklab, var(--background) 72%, transparent);
+    backdrop-filter: saturate(140%) blur(14px);
+    -webkit-backdrop-filter: saturate(140%) blur(14px);
+  }
+
+  .ai-gradient {
+    background: linear-gradient(
+      135deg,
+      color-mix(in oklab, var(--ai) 14%, transparent),
+      color-mix(in oklab, var(--ai) 4%, transparent)
+    );
+  }
+
+  .ai-border {
+    border: 1px solid color-mix(in oklab, var(--ai) 30%, transparent);
+  }
+
+  /* Soft, premium AI surface — lower contrast, more breathable than ai-gradient */
+  .ai-surface {
+    background:
+      radial-gradient(
+        120% 140% at 0% 0%,
+        color-mix(in oklab, var(--ai) 10%, transparent),
+        transparent 55%
+      ),
+      linear-gradient(
+        180deg,
+        color-mix(in oklab, var(--ai) 5%, transparent),
+        color-mix(in oklab, var(--ai) 2%, transparent)
+      );
+    border: 1px solid color-mix(in oklab, var(--ai) 22%, transparent);
+  }
+
+  /* Animated thin top accent bar for AI sections */
+  .ai-rail {
+    position: relative;
+  }
+  .ai-rail::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 1px;
+    background: linear-gradient(
+      90deg,
+      transparent,
+      color-mix(in oklab, var(--ai) 60%, transparent),
+      transparent
+    );
+    background-size: 200% 100%;
+    animation: ai-rail-slide 6s ease-in-out infinite;
+    border-top-left-radius: inherit;
+    border-top-right-radius: inherit;
+    opacity: 0.7;
+  }
+  @keyframes ai-rail-slide {
+    0%,
+    100% {
+      background-position: 0% 0;
+    }
+    50% {
+      background-position: 100% 0;
+    }
+  }
+
+  /* Soft breathing dot used for "live" / thinking AI state */
+  .ai-dot {
+    position: relative;
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    border-radius: 9999px;
+    background: var(--ai);
+    box-shadow: 0 0 0 0 color-mix(in oklab, var(--ai) 60%, transparent);
+    animation: ai-pulse 2.4s ease-out infinite;
+  }
+  @keyframes ai-pulse {
+    0% {
+      box-shadow: 0 0 0 0 color-mix(in oklab, var(--ai) 50%, transparent);
+    }
+    70% {
+      box-shadow: 0 0 0 8px color-mix(in oklab, var(--ai) 0%, transparent);
+    }
+    100% {
+      box-shadow: 0 0 0 0 transparent;
+    }
+  }
+
+  /* Send button shimmer — only when "Ready to send" */
+  .ai-shimmer {
+    background-image: linear-gradient(
+      110deg,
+      var(--foreground) 0%,
+      var(--foreground) 40%,
+      color-mix(in oklab, var(--ai) 70%, var(--foreground)) 50%,
+      var(--foreground) 60%,
+      var(--foreground) 100%
+    );
+    background-size: 200% 100%;
+    animation: ai-shimmer-slide 3.6s ease-in-out infinite;
+  }
+  @keyframes ai-shimmer-slide {
+    0% {
+      background-position: 100% 0;
+    }
+    100% {
+      background-position: -100% 0;
+    }
+  }
+
+  /* Soft success "sweep" used after sending */
+  .success-sweep {
+    position: relative;
+    overflow: hidden;
+  }
+  .success-sweep::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      90deg,
+      transparent,
+      color-mix(in oklab, var(--success) 25%, transparent),
+      transparent
+    );
+    transform: translateX(-100%);
+    animation: success-sweep 700ms ease-out forwards;
+  }
+  @keyframes success-sweep {
+    to {
+      transform: translateX(100%);
+    }
+  }
+
+  .hover-lift {
+    transition:
+      transform 200ms ease,
+      box-shadow 200ms ease,
+      border-color 200ms ease;
+  }
+  .hover-lift:hover {
+    transform: translateY(-1px);
+    box-shadow: var(--shadow-elevated);
+  }
+
+  .pulse-success {
+    animation: pulse-success 600ms ease-out;
+  }
+  @keyframes pulse-success {
+    0% {
+      box-shadow: 0 0 0 0 color-mix(in oklab, var(--success) 60%, transparent);
+    }
+    100% {
+      box-shadow: 0 0 0 14px transparent;
+    }
+  }
+
+  .num {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.01em;
+  }
+
+  /* Score tick — subtle bump when a score changes */
+  .score-tick {
+    animation: score-tick 520ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  @keyframes score-tick {
+    0% {
+      transform: scale(1);
+    }
+    35% {
+      transform: scale(1.08);
+      filter: brightness(1.08);
+    }
+    100% {
+      transform: scale(1);
+    }
+  }
+
+  /* Count pulse — brief ring when a counter updates */
+  .count-pulse {
+    animation: count-pulse 700ms ease-out;
+  }
+  @keyframes count-pulse {
+    0% {
+      box-shadow: 0 0 0 0 color-mix(in oklab, var(--ai) 35%, transparent);
+    }
+    100% {
+      box-shadow: 0 0 0 10px transparent;
+    }
+  }
+
+  /* Brief banner — one-shot shimmer rail under the "AI-authored" hairline */
+  .brief-shimmer {
+    position: relative;
+    overflow: hidden;
+  }
+  .brief-shimmer::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      100deg,
+      transparent 30%,
+      color-mix(in oklab, var(--ai) 14%, transparent) 50%,
+      transparent 70%
+    );
+    transform: translateX(-100%);
+    animation: brief-shimmer 2.6s ease-out 0.4s 1 forwards;
+    pointer-events: none;
+  }
+  @keyframes brief-shimmer {
+    to {
+      transform: translateX(100%);
+    }
+  }
+
+  /* Benchmark crossover — subtle one-shot pulse for stage that crossed bench */
+  .bench-crossover {
+    animation: bench-cross 1100ms ease-out;
+  }
+  @keyframes bench-cross {
+    0% {
+      box-shadow: inset 0 0 0 0 color-mix(in oklab, var(--success) 30%, transparent);
+    }
+    40% {
+      box-shadow: inset 0 0 0 2px color-mix(in oklab, var(--success) 40%, transparent);
+    }
+    100% {
+      box-shadow: inset 0 0 0 0 transparent;
+    }
+  }
+
+  /* Reduced-motion respect for our custom keyframes */
+  @media (prefers-reduced-motion: reduce) {
+    .brief-shimmer::before,
+    .ai-shimmer,
+    .ai-dot,
+    .skeleton-shimmer::after,
+    .pulse-success,
+    .count-pulse,
+    .score-tick,
+    .bench-crossover {
+      animation: none !important;
+    }
+  }
+
+  /* Skeleton shimmer — calm, premium */
+  .skeleton-shimmer {
+    position: relative;
+    overflow: hidden;
+    background: color-mix(in oklab, var(--muted) 70%, transparent);
+  }
+  .skeleton-shimmer::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    transform: translateX(-100%);
+    background: linear-gradient(
+      90deg,
+      transparent,
+      color-mix(in oklab, var(--foreground) 5%, transparent),
+      transparent
+    );
+    animation: skeleton-slide 1.6s ease-in-out infinite;
+  }
+  @keyframes skeleton-slide {
+    100% {
+      transform: translateX(100%);
+    }
+  }
+
+  /* ======== V2 Launch — AI-native motion ======== */
+
+  /* Slow drifting gradient backdrop */
+  .v2-aurora {
+    background:
+      radial-gradient(
+        60% 50% at 20% 30%,
+        color-mix(in oklab, var(--ai) 14%, transparent),
+        transparent 70%
+      ),
+      radial-gradient(
+        50% 40% at 80% 20%,
+        color-mix(in oklab, var(--ai) 10%, transparent),
+        transparent 70%
+      ),
+      radial-gradient(
+        70% 60% at 60% 90%,
+        color-mix(in oklab, var(--bot) 8%, transparent),
+        transparent 70%
+      );
+    background-size:
+      200% 200%,
+      220% 220%,
+      240% 240%;
+    animation: v2-aurora 22s ease-in-out infinite;
+  }
+  @keyframes v2-aurora {
+    0%,
+    100% {
+      background-position:
+        0% 0%,
+        100% 0%,
+        50% 100%;
+    }
+    50% {
+      background-position:
+        100% 50%,
+        0% 80%,
+        30% 20%;
+    }
+  }
+
+  /* Moving data lines — diagonal grid that subtly slides */
+  .v2-datalines {
+    background-image:
+      linear-gradient(
+        115deg,
+        transparent 49.5%,
+        color-mix(in oklab, var(--ai) 18%, transparent) 50%,
+        transparent 50.5%
+      ),
+      linear-gradient(
+        115deg,
+        transparent 49.5%,
+        color-mix(in oklab, var(--ai) 10%, transparent) 50%,
+        transparent 50.5%
+      );
+    background-size:
+      220px 220px,
+      90px 90px;
+    background-position:
+      0 0,
+      0 0;
+    animation: v2-datalines 18s linear infinite;
+    opacity: 0.5;
+  }
+  @keyframes v2-datalines {
+    to {
+      background-position:
+        220px 0,
+        90px 0;
+    }
+  }
+
+  /* Big AI orb — breathing halo */
+  .v2-orb {
+    background:
+      radial-gradient(
+        circle at 35% 35%,
+        color-mix(in oklab, var(--ai) 75%, white) 0%,
+        color-mix(in oklab, var(--ai) 55%, transparent) 35%,
+        transparent 70%
+      ),
+      radial-gradient(
+        circle at 65% 70%,
+        color-mix(in oklab, var(--bot) 35%, transparent) 0%,
+        transparent 60%
+      );
+    box-shadow:
+      0 0 60px color-mix(in oklab, var(--ai) 40%, transparent),
+      0 0 120px color-mix(in oklab, var(--ai) 25%, transparent),
+      inset 0 0 40px color-mix(in oklab, white 30%, transparent);
+    animation: v2-orb-breath 6s ease-in-out infinite;
+  }
+  @keyframes v2-orb-breath {
+    0%,
+    100% {
+      transform: scale(1);
+      filter: brightness(1);
+    }
+    50% {
+      transform: scale(1.04);
+      filter: brightness(1.08);
+    }
+  }
+
+  /* Slow rotating ring around orb */
+  .v2-ring-spin {
+    animation: v2-ring-spin 28s linear infinite;
+  }
+  .v2-ring-spin-rev {
+    animation: v2-ring-spin 38s linear infinite reverse;
+  }
+  @keyframes v2-ring-spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  /* Floating chip around orb */
+  .v2-float {
+    animation: v2-float 7s ease-in-out infinite;
+  }
+  .v2-float-2 {
+    animation: v2-float 9s ease-in-out infinite;
+    animation-delay: -2s;
+  }
+  .v2-float-3 {
+    animation: v2-float 11s ease-in-out infinite;
+    animation-delay: -4s;
+  }
+  @keyframes v2-float {
+    0%,
+    100% {
+      transform: translateY(0);
+    }
+    50% {
+      transform: translateY(-8px);
+    }
+  }
+
+  /* Animated stroke for SVG neural lines (data flow) */
+  .v2-flow {
+    stroke-dasharray: 4 8;
+    animation: v2-flow 3.5s linear infinite;
+  }
+  @keyframes v2-flow {
+    to {
+      stroke-dashoffset: -36;
+    }
+  }
+
+  /* Hover glow on CTA buttons */
+  .v2-cta-glow {
+    position: relative;
+    transition:
+      transform 0.2s ease,
+      box-shadow 0.3s ease;
+  }
+  .v2-cta-glow:hover {
+    transform: translateY(-1px);
+    box-shadow:
+      0 0 0 1px color-mix(in oklab, var(--ai) 35%, transparent),
+      0 12px 30px -10px color-mix(in oklab, var(--ai) 50%, transparent);
+  }
+
+  /* Animated number flip-in on countdown change */
+  .v2-num-flip {
+    animation: v2-num-flip 380ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  @keyframes v2-num-flip {
+    0% {
+      transform: translateY(-30%);
+      opacity: 0;
+      filter: blur(2px);
+    }
+    100% {
+      transform: translateY(0);
+      opacity: 1;
+      filter: blur(0);
+    }
+  }
+
+  /* Soft pulse used by play button */
+  .v2-pulse-ring::before,
+  .v2-pulse-ring::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    border: 1px solid color-mix(in oklab, var(--ai) 50%, transparent);
+    animation: v2-pulse-ring 2.6s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+  }
+  .v2-pulse-ring::after {
+    animation-delay: 1.3s;
+  }
+  @keyframes v2-pulse-ring {
+    0% {
+      transform: scale(1);
+      opacity: 0.9;
+    }
+    100% {
+      transform: scale(1.7);
+      opacity: 0;
+    }
+  }
+
+  /* Conversation bubble entrance */
+  .v2-bubble-in {
+    animation: v2-bubble-in 520ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+  @keyframes v2-bubble-in {
+    0% {
+      opacity: 0;
+      transform: translateY(8px) scale(0.97);
+    }
+    100% {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+  }
+
+  /* Typing dots */
+  .v2-typing span {
+    display: inline-block;
+    width: 5px;
+    height: 5px;
+    margin-right: 3px;
+    border-radius: 9999px;
+    background: color-mix(in oklab, var(--muted-foreground) 60%, transparent);
+    animation: v2-typing 1.2s ease-in-out infinite;
+  }
+  .v2-typing span:nth-child(2) {
+    animation-delay: 0.15s;
+  }
+  .v2-typing span:nth-child(3) {
+    animation-delay: 0.3s;
+    margin-right: 0;
+  }
+  @keyframes v2-typing {
+    0%,
+    60%,
+    100% {
+      opacity: 0.3;
+      transform: translateY(0);
+    }
+    30% {
+      opacity: 1;
+      transform: translateY(-2px);
+    }
+  }
+
+  /* Conic glow border */
+  .v2-glow-border {
+    position: relative;
+  }
+  .v2-glow-border::before {
+    content: "";
+    position: absolute;
+    inset: -1px;
+    border-radius: inherit;
+    padding: 1px;
+    background: conic-gradient(
+      from 0deg,
+      color-mix(in oklab, var(--ai) 60%, transparent),
+      transparent 30%,
+      color-mix(in oklab, var(--bot) 50%, transparent) 60%,
+      transparent 80%,
+      color-mix(in oklab, var(--ai) 60%, transparent) 100%
+    );
+    -webkit-mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    animation: v2-ring-spin 14s linear infinite;
+    pointer-events: none;
+    opacity: 0.9;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .v2-aurora,
+    .v2-datalines,
+    .v2-orb,
+    .v2-ring-spin,
+    .v2-ring-spin-rev,
+    .v2-float,
+    .v2-float-2,
+    .v2-float-3,
+    .v2-flow,
+    .v2-num-flip,
+    .v2-pulse-ring::before,
+    .v2-pulse-ring::after,
+    .v2-bubble-in,
+    .v2-typing span,
+    .v2-glow-border::before {
+      animation: none !important;
+    }
+  }
+
+  /* ======== V2 Launch — Cinematic upgrade ======== */
+
+  /* Premium light-to-deep launch backdrop */
+  .v2-stage {
+    background:
+      radial-gradient(
+        80% 60% at 50% -10%,
+        color-mix(in oklab, var(--ai) 18%, transparent),
+        transparent 70%
+      ),
+      radial-gradient(
+        60% 50% at 100% 30%,
+        color-mix(in oklab, var(--bot) 10%, transparent),
+        transparent 70%
+      ),
+      linear-gradient(
+        180deg,
+        var(--background) 0%,
+        color-mix(in oklab, var(--ai) 4%, var(--background)) 60%,
+        var(--background) 100%
+      );
+  }
+
+  /* Subtle automotive motion lines streaking across the bg */
+  .v2-speedlines {
+    background-image:
+      linear-gradient(
+        90deg,
+        transparent 0%,
+        color-mix(in oklab, var(--ai) 22%, transparent) 50%,
+        transparent 100%
+      ),
+      linear-gradient(
+        90deg,
+        transparent 0%,
+        color-mix(in oklab, var(--ai) 14%, transparent) 50%,
+        transparent 100%
+      );
+    background-size:
+      320px 1px,
+      220px 1px;
+    background-repeat: no-repeat;
+    background-position:
+      -320px 30%,
+      -220px 65%;
+    animation: v2-speed 6s linear infinite;
+    opacity: 0.55;
+  }
+  @keyframes v2-speed {
+    to {
+      background-position:
+        120% 30%,
+        120% 65%;
+    }
+  }
+
+  /* Hero AI core — bigger, deeper, alive */
+  .v2-core {
+    background:
+      radial-gradient(
+        circle at 35% 30%,
+        oklch(98% 0.02 295) 0%,
+        color-mix(in oklab, var(--ai) 70%, white) 25%,
+        color-mix(in oklab, var(--ai) 60%, transparent) 55%,
+        transparent 75%
+      ),
+      radial-gradient(
+        circle at 65% 75%,
+        color-mix(in oklab, var(--bot) 35%, transparent) 0%,
+        transparent 60%
+      );
+    box-shadow:
+      0 0 60px color-mix(in oklab, var(--ai) 50%, transparent),
+      0 0 140px color-mix(in oklab, var(--ai) 35%, transparent),
+      0 0 240px color-mix(in oklab, var(--ai) 18%, transparent),
+      inset 0 0 60px color-mix(in oklab, white 35%, transparent);
+    animation: v2-core-breath 5s ease-in-out infinite;
+  }
+  @keyframes v2-core-breath {
+    0%,
+    100% {
+      transform: scale(1);
+      filter: brightness(1);
+    }
+    50% {
+      transform: scale(1.05);
+      filter: brightness(1.12);
+    }
+  }
+
+  /* Intelligence wave — radiating ring from core */
+  .v2-wave {
+    position: absolute;
+    inset: 0;
+    border-radius: 9999px;
+    border: 1px solid color-mix(in oklab, var(--ai) 45%, transparent);
+    animation: v2-wave 4s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+    opacity: 0;
+  }
+  .v2-wave-2 {
+    animation-delay: 1.3s;
+  }
+  .v2-wave-3 {
+    animation-delay: 2.6s;
+  }
+  @keyframes v2-wave {
+    0% {
+      transform: scale(0.6);
+      opacity: 0.8;
+    }
+    80% {
+      opacity: 0.15;
+    }
+    100% {
+      transform: scale(2.2);
+      opacity: 0;
+    }
+  }
+
+  /* Orbit container — slowly rotates the entire ring of agent chips */
+  .v2-orbit {
+    animation: v2-ring-spin 60s linear infinite;
+    transform-origin: center;
+  }
+  .v2-orbit-rev {
+    animation: v2-ring-spin 80s linear infinite reverse;
+  }
+  /* Counter-rotate child chips so labels stay upright */
+  .v2-orbit-counter {
+    animation: v2-ring-spin 60s linear infinite reverse;
+  }
+  .v2-orbit-rev .v2-orbit-counter {
+    animation: v2-ring-spin 80s linear infinite;
+  }
+
+  /* Pulsing agent node */
+  .v2-node-pulse {
+    animation: v2-node-pulse 3s ease-in-out infinite;
+  }
+  @keyframes v2-node-pulse {
+    0%,
+    100% {
+      box-shadow: 0 0 0 0 color-mix(in oklab, var(--ai) 0%, transparent);
+    }
+    50% {
+      box-shadow: 0 0 0 6px color-mix(in oklab, var(--ai) 18%, transparent);
+    }
+  }
+
+  /* Floating data label entrance + bobbing */
+  .v2-data-label {
+    animation:
+      v2-data-in 0.6s cubic-bezier(0.16, 1, 0.3, 1) both,
+      v2-float 8s ease-in-out infinite;
+  }
+  @keyframes v2-data-in {
+    from {
+      opacity: 0;
+      transform: translateY(6px) scale(0.95);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+  }
+
+  /* Big launch numerals — countdown */
+  .v2-launch-num {
+    background: linear-gradient(
+      180deg,
+      var(--foreground) 0%,
+      color-mix(in oklab, var(--foreground) 70%, var(--ai) 30%) 100%
+    );
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    color: transparent;
+    text-shadow: 0 0 40px color-mix(in oklab, var(--ai) 14%, transparent);
+  }
+
+  /* Glassmorphism card */
+  .v2-glass {
+    background: color-mix(in oklab, var(--card) 65%, transparent);
+    border: 1px solid color-mix(in oklab, var(--border) 90%, transparent);
+    backdrop-filter: saturate(160%) blur(14px);
+    -webkit-backdrop-filter: saturate(160%) blur(14px);
+  }
+
+  /* Cinematic feature card hover lines */
+  .v2-card-rays {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+  }
+  .v2-card-rays::after {
+    content: "";
+    position: absolute;
+    inset: -50%;
+    background: conic-gradient(
+      from 0deg at 50% 50%,
+      transparent 0deg,
+      color-mix(in oklab, var(--ai) 18%, transparent) 30deg,
+      transparent 60deg,
+      transparent 360deg
+    );
+    opacity: 0;
+    transition: opacity 0.4s ease;
+    animation: v2-ring-spin 18s linear infinite;
+    pointer-events: none;
+    z-index: -1;
+  }
+  .v2-card-rays:hover::after {
+    opacity: 1;
+  }
+
+  /* Marquee track for trust strip */
+  .v2-marquee {
+    animation: v2-marquee 40s linear infinite;
+  }
+  @keyframes v2-marquee {
+    from {
+      transform: translateX(0);
+    }
+    to {
+      transform: translateX(-50%);
+    }
+  }
+
+  /* Premium dark stage band (for the launch message section) */
+  .v2-stage-dark {
+    background:
+      radial-gradient(
+        60% 50% at 20% 0%,
+        color-mix(in oklab, var(--ai) 30%, transparent),
+        transparent 70%
+      ),
+      radial-gradient(
+        60% 50% at 80% 100%,
+        color-mix(in oklab, var(--bot) 20%, transparent),
+        transparent 70%
+      ),
+      linear-gradient(180deg, oklch(15% 0.018 275) 0%, oklch(12% 0.02 275) 100%);
+    color: oklch(95% 0.008 270);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .v2-speedlines,
+    .v2-core,
+    .v2-wave,
+    .v2-orbit,
+    .v2-orbit-rev,
+    .v2-orbit-counter,
+    .v2-node-pulse,
+    .v2-data-label,
+    .v2-card-rays::after,
+    .v2-marquee {
+      animation: none !important;
+    }
+  }
+}
+
+/* ====== Print: Executive briefing memo ====== */
+@media print {
+  @page {
+    size: Letter;
+    margin: 0.6in 0.6in 0.7in 0.6in;
+  }
+  html,
+  body {
+    background: #fff !important;
+    color: #111 !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .no-print {
+    display: none !important;
+  }
+  .print-only {
+    display: block !important;
+  }
+  .brief-memo {
+    box-shadow: none !important;
+    border: 0 !important;
+    background: #fff !important;
+    max-width: none !important;
+    padding: 0 !important;
+  }
+  .brief-memo section {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+  .brief-memo h1,
+  .brief-memo h2,
+  .brief-memo h3 {
+    break-after: avoid;
+  }
+  a {
+    color: inherit !important;
+    text-decoration: none !important;
+  }
+}
+.print-only {
+  display: none;
+}
+
+/* ============ Composer Control Bar animations (scoped) ============ */
+@keyframes ccb-press {
+  0% {
+    transform: scale(1);
+  }
+  40% {
+    transform: scale(0.98);
+  }
+  70% {
+    transform: scale(1.01);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+@keyframes ccb-kbd-pulse {
+  0%,
+  100% {
+    filter: brightness(1);
+  }
+  50% {
+    filter: brightness(1.15) saturate(1.2);
+  }
+}
+@keyframes ccb-sweep {
+  0% {
+    transform: translateX(-100%);
+    opacity: 0.9;
+  }
+  60% {
+    opacity: 0.9;
+  }
+  100% {
+    transform: translateX(100%);
+    opacity: 0;
+  }
+}
+@keyframes ccb-tint-from-right {
+  0% {
+    clip-path: inset(0 0 0 100%);
+  }
+  100% {
+    clip-path: inset(0 0 0 0%);
+  }
+}
+@keyframes ccb-tint-from-left {
+  0% {
+    clip-path: inset(0 100% 0 0);
+  }
+  100% {
+    clip-path: inset(0 0% 0 0);
+  }
+}
+@keyframes ccb-dot-pulse {
+  0% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.3);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+@keyframes ccb-event-in {
+  0% {
+    transform: translateY(8px);
+    opacity: 0;
+  }
+  100% {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+@keyframes ccb-event-highlight {
+  0% {
+    background-color: var(--muted);
+  }
+  100% {
+    background-color: transparent;
+  }
+}
+
+.ccb-press {
+  animation: ccb-press 180ms ease-out;
+}
+.ccb-kbd-pulse {
+  animation: ccb-kbd-pulse 200ms ease-out;
+}
+.ccb-sweep {
+  animation: ccb-sweep 200ms ease-out forwards;
+}
+.ccb-tint-right {
+  animation: ccb-tint-from-right 250ms ease-out forwards;
+}
+.ccb-tint-left {
+  animation: ccb-tint-from-left 250ms ease-out forwards;
+}
+.ccb-dot-pulse {
+  animation: ccb-dot-pulse 400ms ease-in-out;
+}
+.ccb-event-in {
+  animation: ccb-event-in 250ms ease-out;
+}
+.ccb-event-highlight {
+  animation: ccb-event-highlight 1.2s ease-out 200ms forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ccb-press,
+  .ccb-kbd-pulse,
+  .ccb-sweep,
+  .ccb-tint-right,
+  .ccb-tint-left,
+  .ccb-dot-pulse,
+  .ccb-event-in,
+  .ccb-event-highlight {
+    animation: none !important;
+  }
+}
+
+@keyframes ccb-drawer-up {
+  from {
+    transform: translateY(100%);
+    opacity: 0.6;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  @keyframes ccb-drawer-up {
+    from {
+      transform: none;
+      opacity: 1;
+    }
+    to {
+      transform: none;
+      opacity: 1;
+    }
+  }
+}
+
+/* ===== Drivee mascot (Composer Control Bar) ===== */
+@keyframes drivee-bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-2px);
+  }
+}
+@keyframes drivee-bob-idle {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-1px);
+  }
+}
+@keyframes drivee-wheel-spin {
+  to {
+    transform: rotate(-360deg);
+  }
+}
+@keyframes drivee-sparkle-pulse {
+  0%,
+  100% {
+    opacity: 0.45;
+    transform: translate(-50%, 0) scale(0.9);
+  }
+  50% {
+    opacity: 1;
+    transform: translate(-50%, -1px) scale(1.1);
+  }
+}
+@keyframes drivee-amber-pulse {
+  0%,
+  100% {
+    opacity: 0.6;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+@keyframes drivee-hazard-left {
+  0%,
+  49.9% {
+    opacity: 1;
+  }
+  50%,
+  100% {
+    opacity: 0.15;
+  }
+}
+@keyframes drivee-hazard-right {
+  0%,
+  49.9% {
+    opacity: 0.15;
+  }
+  50%,
+  100% {
+    opacity: 1;
+  }
+}
+
+.drivee-bob {
+  animation: drivee-bob 2.5s ease-in-out infinite;
+}
+.drivee-bob-idle {
+  animation: drivee-bob-idle 1.5s ease-in-out infinite;
+}
+.drivee-wheel {
+  transform-origin: 50% 50%;
+  animation: drivee-wheel-spin 3s linear infinite;
+}
+.drivee-sparkle {
+  animation: drivee-sparkle-pulse 2s ease-in-out infinite;
+}
+.drivee-amber {
+  animation: drivee-amber-pulse 1.5s ease-in-out infinite;
+}
+.drivee-hzL {
+  animation: drivee-hazard-left 1s steps(1, end) infinite;
+}
+.drivee-hzR {
+  animation: drivee-hazard-right 1s steps(1, end) infinite;
+}
+
+/* All mascot state layers cross-fade <250ms */
+.drivee-layer {
+  transition: opacity 200ms ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .drivee-bob,
+  .drivee-bob-idle,
+  .drivee-wheel,
+  .drivee-sparkle,
+  .drivee-amber,
+  .drivee-hzL,
+  .drivee-hzR {
+    animation: none !important;
+  }
+  .drivee-layer {
+    transition: none !important;
+  }
+}
+
+/* Composer Control Bar buttons — light, deliberate */
+.ccb-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border-radius: 6px;
+  font-weight: 500;
+  font-size: 13px;
+  line-height: 1;
+  border: 1px solid transparent;
+  transition:
+    background-color 160ms ease-out,
+    border-color 160ms ease-out;
+}
+.ccb-btn-violet {
+  background-color: color-mix(in oklab, var(--ai) 8%, transparent);
+  border-color: color-mix(in oklab, var(--ai) 60%, transparent);
+  color: var(--ai);
+}
+.ccb-btn-violet:hover {
+  background-color: color-mix(in oklab, var(--ai) 14%, transparent);
+  border-color: color-mix(in oklab, var(--ai) 80%, transparent);
+}
+.ccb-btn-violet-primary {
+  background-color: color-mix(in oklab, var(--ai) 12%, transparent);
+}
+.ccb-btn-violet-primary:hover {
+  background-color: color-mix(in oklab, var(--ai) 18%, transparent);
+}
+.ccb-btn-slate {
+  background-color: color-mix(in oklab, var(--muted-foreground) 8%, transparent);
+  border-color: color-mix(in oklab, var(--muted-foreground) 30%, transparent);
+  color: var(--foreground);
+}
+.ccb-btn-slate:hover {
+  background-color: color-mix(in oklab, var(--muted-foreground) 14%, transparent);
+  border-color: color-mix(in oklab, var(--muted-foreground) 45%, transparent);
+}
+
+.ccb-input {
+  width: 100%;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 8px 10px;
+  font-size: 13px;
+  color: var(--foreground);
+  background: var(--card);
+}
+.ccb-input:focus {
+  outline: none;
+  border-color: var(--ai);
+  box-shadow: 0 0 0 3px color-mix(in oklab, var(--ai) 15%, transparent);
+}
+
+@keyframes ccb-msg-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.ccb-msg-in {
+  animation: ccb-msg-in 200ms ease-out;
+}
+
+@keyframes ai-sync-shimmer {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(100%);
+  }
+}
+@keyframes ai-sync-wiggle {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  25% {
+    transform: rotate(-8deg);
+  }
+  75% {
+    transform: rotate(8deg);
+  }
+}
+
+/* ============ Sofia Knowledge Base tokens ============ */
+:root {
+  --glow-ai: 0 0 40px color-mix(in oklab, var(--ai) 35%, transparent);
+  --gradient-ai: linear-gradient(135deg, var(--ai), color-mix(in oklab, var(--ai) 80%, var(--bot)));
+}
+.dark {
+  --glow-ai: 0 0 40px color-mix(in oklab, var(--ai) 35%, transparent);
+  --gradient-ai: linear-gradient(135deg, var(--ai), color-mix(in oklab, var(--ai) 80%, var(--bot)));
+}
+
+@keyframes pulse-glow {
+  0%,
+  100% {
+    box-shadow: 0 0 12px color-mix(in oklab, var(--ai) 35%, transparent);
+  }
+  50% {
+    box-shadow: 0 0 22px color-mix(in oklab, var(--ai) 60%, transparent);
+  }
+}
+@keyframes shimmer-once {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+.animate-fade-up {
+  animation: v2-bubble-in 0.35s ease-out both;
+}
+.animate-pulse-glow {
+  animation: pulse-glow 3s ease-in-out infinite;
+}
+.animate-typing-dot {
+  animation: v2-typing 1.1s ease-in-out infinite;
+}
+.animate-shimmer-once {
+  background-image: linear-gradient(
+    90deg,
+    transparent 0%,
+    color-mix(in oklab, var(--ai) 18%, transparent) 50%,
+    transparent 100%
+  );
+  background-size: 200% 100%;
+  background-repeat: no-repeat;
+  animation: shimmer-once 1.1s ease-out 1;
+}
+@media (prefers-reduced-motion: reduce) {
+  .animate-fade-up,
+  .animate-pulse-glow,
+  .animate-typing-dot,
+  .animate-shimmer-once {
+    animation: none !important;
+  }
+}

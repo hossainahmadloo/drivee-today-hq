@@ -1,0 +1,190 @@
+import {
+  Pause,
+  Play,
+  Settings2,
+  Activity,
+  Users,
+  Clock,
+  MoreHorizontal,
+  Copy,
+  BarChart3,
+} from "lucide-react";
+import { motion, AnimatePresence } from "framer-motion";
+import { useEffect, useRef, useState } from "react";
+import { toast } from "sonner";
+import { PanelCard } from "@/components/ui/panel";
+import { StatusBadge, type StatusTone } from "@/components/ui/status-badge";
+import type { Workflow } from "@/lib/workflows-data";
+
+const MotionPanelCard = motion.create(PanelCard);
+
+const statusStyle: Record<Workflow["status"], { tone: StatusTone; label: string }> = {
+  active: { tone: "positive", label: "Active" },
+  paused: { tone: "warning", label: "Paused" },
+  draft: { tone: "neutral", label: "Draft" },
+};
+
+export function ActiveWorkflowsGrid({
+  workflows,
+  onSelect,
+  onToggle,
+}: {
+  workflows: Workflow[];
+  onSelect: (id: string) => void;
+  onToggle: (id: string) => void;
+}) {
+  if (workflows.length === 0) {
+    return (
+      <PanelCard className="flex flex-col items-center justify-center p-8 text-center">
+        <Activity className="mx-auto h-5 w-5 text-muted-foreground" />
+        <p className="mt-2 text-[13px] font-semibold text-foreground">No workflows yet</p>
+        <p className="mt-1 text-[12px] text-muted-foreground">
+          Activate a recommended template above to get started.
+        </p>
+      </PanelCard>
+    );
+  }
+  return (
+    <motion.div layout className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
+      <AnimatePresence initial={false}>
+        {workflows.map((w) => {
+          const s = statusStyle[w.status];
+          return (
+            <MotionPanelCard
+              key={w.id}
+              layout
+              initial={{ opacity: 0, y: 8, scale: 0.98 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.97 }}
+              transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
+              onClick={() => onSelect(w.id)}
+              interactive
+              className="group"
+            >
+              <div className="flex items-start justify-between gap-2">
+                <div className="min-w-0">
+                  <div className="flex items-center gap-1.5">
+                    <StatusBadge tone={s.tone}>{s.label}</StatusBadge>
+                    <span className="text-[10px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
+                      · {w.category}
+                    </span>
+                  </div>
+                  <h3 className="mt-1 truncate text-[14px] font-semibold text-foreground">
+                    {w.name}
+                  </h3>
+                  <p className="mt-0.5 line-clamp-2 text-[11.5px] text-muted-foreground">
+                    {w.description}
+                  </p>
+                </div>
+                <div className="flex shrink-0 items-center gap-1">
+                  <button
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onToggle(w.id);
+                    }}
+                    className="flex h-7 w-7 items-center justify-center rounded-md border border-border bg-background text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+                    aria-label={w.status === "active" ? "Pause" : "Activate"}
+                  >
+                    {w.status === "active" ? (
+                      <Pause className="h-3 w-3" />
+                    ) : (
+                      <Play className="h-3 w-3" />
+                    )}
+                  </button>
+                  <MoreMenu workflowName={w.name} />
+                </div>
+              </div>
+
+              <div className="mt-3 grid grid-cols-3 gap-2 rounded-lg border border-border/60 bg-muted/30 p-2 text-[10.5px]">
+                <Metric icon={Users} label="Enrolled" value={w.enrolled.toLocaleString()} />
+                {w.replyLift !== undefined ? (
+                  <Metric label="Reply lift" value={`+${w.replyLift}%`} tone="success" />
+                ) : (
+                  <Metric label="Type" value="Trigger" />
+                )}
+                <Metric icon={Clock} label="Saved" value={`${w.timeSavedHrs}h`} tone="ai" />
+              </div>
+
+              <div className="mt-2.5 flex items-center justify-between text-[10.5px] text-muted-foreground">
+                <span>Last: {w.lastRun}</span>
+                <span className="inline-flex items-center gap-1 text-foreground/70 group-hover:text-foreground">
+                  <Settings2 className="h-3 w-3" /> Edit
+                </span>
+              </div>
+            </MotionPanelCard>
+          );
+        })}
+      </AnimatePresence>
+    </motion.div>
+  );
+}
+
+function MoreMenu({ workflowName }: { workflowName: string }) {
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const onDoc = (e: MouseEvent) => {
+      if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false);
+    };
+    document.addEventListener("mousedown", onDoc);
+    return () => document.removeEventListener("mousedown", onDoc);
+  }, []);
+  return (
+    <div ref={ref} className="relative" onClick={(e) => e.stopPropagation()}>
+      <button
+        onClick={() => setOpen((o) => !o)}
+        className="flex h-7 w-7 items-center justify-center rounded-md border border-border bg-background text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+        aria-label="More"
+      >
+        <MoreHorizontal className="h-3 w-3" />
+      </button>
+      {open && (
+        <div className="absolute right-0 top-full z-20 mt-1 w-44 overflow-hidden rounded-lg border border-border bg-popover shadow-elevated">
+          <button
+            onClick={() => {
+              toast.success(`Duplicated "${workflowName}"`);
+              setOpen(false);
+            }}
+            className="flex w-full items-center gap-2 px-3 py-2 text-left text-[12px] text-foreground hover:bg-muted"
+          >
+            <Copy className="h-3 w-3" /> Duplicate
+          </button>
+          <button
+            onClick={() => {
+              toast("Analytics opening soon", {
+                description: "Per-step reply, conversion, and drop-off.",
+              });
+              setOpen(false);
+            }}
+            className="flex w-full items-center gap-2 px-3 py-2 text-left text-[12px] text-foreground hover:bg-muted"
+          >
+            <BarChart3 className="h-3 w-3" /> View analytics
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function Metric({
+  icon: Icon,
+  label,
+  value,
+  tone,
+}: {
+  icon?: React.ComponentType<{ className?: string }>;
+  label: string;
+  value: string;
+  tone?: "success" | "ai";
+}) {
+  const toneCls =
+    tone === "success" ? "text-success" : tone === "ai" ? "text-ai" : "text-foreground";
+  return (
+    <div className="flex flex-col">
+      <div className="flex items-center gap-1 text-[9.5px] font-semibold uppercase tracking-wider text-muted-foreground">
+        {Icon && <Icon className="h-2.5 w-2.5" />} {label}
+      </div>
+      <div className={`num mt-0.5 text-[12.5px] font-semibold ${toneCls}`}>{value}</div>
+    </div>
+  );
+}
