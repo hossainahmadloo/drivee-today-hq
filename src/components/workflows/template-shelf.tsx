@@ -22,7 +22,7 @@ export function TemplateShelf({
 }) {
   return (
     <Panel
-      title="Drivee · Recommended playbooks"
+      title="Recommended playbooks"
       icon={<span className="ai-dot" aria-hidden />}
       count={templates.length}
       action={

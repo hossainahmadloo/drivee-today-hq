@@ -311,7 +311,7 @@ export function AppSidebar() {
             <Link
               to="/"
               className="relative flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-ai via-primary to-ai"
-              aria-label="Drivee home"
+              aria-label="Drive Command home"
             >
               <svg
                 viewBox="0 0 24 24"
@@ -342,9 +342,9 @@ export function AppSidebar() {
               <div className="absolute -inset-px rounded-lg bg-gradient-to-br from-white/20 to-transparent" />
             </div>
             <div className="flex min-w-0 flex-1 items-center gap-1.5">
-              <span className="text-base font-semibold tracking-tight">Drivee</span>
+              <span className="text-base font-semibold tracking-tight">Drive</span>
               <span className="rounded-md bg-ai-soft px-1.5 py-0.5 text-2xs font-bold uppercase tracking-wider text-ai">
-                AI
+                CMD
               </span>
             </div>
           </Link>
