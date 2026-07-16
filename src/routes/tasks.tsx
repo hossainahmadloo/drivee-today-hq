@@ -782,8 +782,7 @@ function TasksPage() {
             tone="positive"
             tasks={filterFacets(completedAll).sort(
               (a, b) =>
-                new Date(b.completedAt ?? 0).getTime() -
-                new Date(a.completedAt ?? 0).getTime(),
+                new Date(b.completedAt ?? 0).getTime() - new Date(a.completedAt ?? 0).getTime(),
             )}
             emptyLabel="Nothing completed yet."
             renderRow={(t) => (
