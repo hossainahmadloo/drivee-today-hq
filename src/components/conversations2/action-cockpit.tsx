@@ -508,6 +508,7 @@ export const ActionCockpit = forwardRef<
         open={drawer === "appointments" && (apptMode === "create" || apptMode === "edit")}
         mode={apptMode === "edit" ? "edit" : "create"}
         types={APPT_TYPES}
+        customerName={_leadName}
         initial={
           editingApptId
             ? (() => {
