@@ -356,3 +356,94 @@ function Field({ label, children }: { label: ReactNode; children: ReactNode }) {
     </div>
   );
 }
+
+// Parse formats like "Tue, Apr 1" or ISO into a Date. Anchor to current year.
+function parseApptDate(value: string): Date | undefined {
+  if (!value) return undefined;
+  const year = new Date().getFullYear();
+  const attempts = [
+    () => parse(value, "EEE, MMM d", new Date(year, 0, 1)),
+    () => parse(value, "MMM d", new Date(year, 0, 1)),
+    () => new Date(value),
+  ];
+  for (const fn of attempts) {
+    const d = fn();
+    if (isValid(d)) return d;
+  }
+  return undefined;
+}
+
+function DateTimePicker({
+  date,
+  time,
+  onChange,
+}: {
+  date: string;
+  time: string;
+  onChange: (date: string, time: string) => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const selected = parseApptDate(date);
+  const label = `${date || "Pick a date"} · ${time || "Time"}`;
+  return (
+    <Popover open={open} onOpenChange={setOpen}>
+      <PopoverTrigger asChild>
+        <button
+          type="button"
+          className={cn(
+            "flex h-9 w-full items-center justify-between gap-2 rounded-md border border-border bg-card px-3 text-left text-[12.5px] text-foreground transition-colors hover:bg-muted focus:border-ai/40 focus:outline-none focus:ring-1 focus:ring-ai/30",
+          )}
+        >
+          <span className="inline-flex items-center gap-2">
+            <CalendarIcon className="h-3.5 w-3.5 text-muted-foreground" />
+            {label}
+          </span>
+          <ChevronDown className="h-3.5 w-3.5 text-muted-foreground" />
+        </button>
+      </PopoverTrigger>
+      <PopoverContent
+        align="start"
+        className="pointer-events-auto w-auto p-0"
+        sideOffset={6}
+      >
+        <div className="flex">
+          <Calendar
+            mode="single"
+            selected={selected}
+            onSelect={(d) => {
+              if (!d) return;
+              onChange(format(d, "EEE, MMM d"), time);
+            }}
+            initialFocus
+            className="pointer-events-auto p-3"
+          />
+          <div className="flex w-32 flex-col border-l border-border">
+            <div className="flex items-center gap-1.5 border-b border-border px-3 py-2 text-[10.5px] font-semibold uppercase tracking-wider text-muted-foreground">
+              <Clock className="h-3 w-3" /> Time
+            </div>
+            <div className="max-h-[260px] overflow-y-auto p-2">
+              {APPT_TIME_SLOTS.map((slot) => {
+                const active = slot === time;
+                return (
+                  <button
+                    key={slot}
+                    type="button"
+                    onClick={() => onChange(date, slot)}
+                    className={cn(
+                      "mb-1 block w-full rounded-md px-2 py-1.5 text-left text-[11.5px] font-medium transition-colors",
+                      active
+                        ? "bg-ai text-ai-foreground"
+                        : "text-foreground/80 hover:bg-muted",
+                    )}
+                  >
+                    {slot}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+      </PopoverContent>
+    </Popover>
+  );
+}
