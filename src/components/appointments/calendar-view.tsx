@@ -169,51 +169,57 @@ export function CalendarView({
                 key={key}
                 type="button"
                 onClick={() => setSelectedDate(day)}
-                className={`group min-h-[96px] border-b border-border p-1.5 text-left transition-colors ${
+                className={`group relative min-h-[104px] border-b border-border p-1.5 pt-6 text-left align-top transition-all hover:z-20 hover:shadow-lg hover:ring-1 hover:ring-ai/30 ${
                   isLastCol ? "" : "border-r"
-                } ${isSelected ? "bg-ai-soft/40" : "hover:bg-muted/40"}`}
+                } ${isSelected ? "bg-ai-soft/40" : "bg-card hover:bg-card"}`}
               >
-                <div className="flex items-center justify-between">
-                  <span
-                    className={`num inline-flex h-5 min-w-[20px] items-center justify-center rounded-full px-1 text-[11px] font-semibold ${
-                      todayCell
-                        ? "bg-foreground text-background"
-                        : isSelected
-                          ? "text-foreground"
-                          : "text-foreground/80"
-                    }`}
+                <span
+                  className={`num absolute left-1.5 top-1 inline-flex h-5 min-w-[20px] items-center justify-center rounded-full px-1 text-[11px] font-semibold ${
+                    todayCell
+                      ? "bg-foreground text-background"
+                      : isSelected
+                        ? "text-foreground"
+                        : "text-foreground/80"
+                  }`}
+                >
+                  {day.getDate()}
+                </span>
+                {atRisk > 0 && (
+                  <StatusBadge
+                    tone="critical"
+                    className="absolute right-1.5 top-1 gap-0.5 px-1 py-px text-[9.5px]"
                   >
-                    {day.getDate()}
-                  </span>
-                  {atRisk > 0 && (
-                    <StatusBadge tone="critical" className="gap-0.5 px-1 py-px text-[9.5px]">
-                      <AlertTriangle className="h-2 w-2" />
-                      {atRisk}
-                    </StatusBadge>
-                  )}
-                </div>
-                <div className="mt-1 space-y-0.5">
-                  {visible.map((apt) => (
-                    <div
-                      key={apt.id}
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        onSelect(apt.id);
-                      }}
-                      className="flex items-center gap-1 truncate rounded px-1 py-0.5 text-[10px] font-medium text-foreground/85 transition-colors hover:bg-background"
-                    >
-                      <span
-                        className={`h-1.5 w-1.5 shrink-0 rounded-full ${stageDot[apt.stage]}`}
+                    <AlertTriangle className="h-2 w-2" />
+                    {atRisk}
+                  </StatusBadge>
+                )}
+                <div className="space-y-1">
+                  {/* Collapsed preview */}
+                  <div className="space-y-1 group-hover:hidden">
+                    {visible.map((apt) => (
+                      <AppointmentChip
+                        key={apt.id}
+                        apt={apt}
+                        onSelect={onSelect}
                       />
-                      <span className="num truncate text-muted-foreground">{apt.time}</span>
-                      <span className="truncate">{apt.customer.split(" ")[0]}</span>
-                    </div>
-                  ))}
-                  {extra > 0 && (
-                    <span className="block pl-1 text-[10px] font-medium text-muted-foreground">
-                      +{extra} more
-                    </span>
-                  )}
+                    ))}
+                    {extra > 0 && (
+                      <span className="block pl-1 text-[10px] font-medium text-muted-foreground">
+                        +{extra} more
+                      </span>
+                    )}
+                  </div>
+                  {/* Expanded on hover */}
+                  <div className="hidden space-y-1 group-hover:block">
+                    {dayApts.map((apt) => (
+                      <AppointmentChip key={apt.id} apt={apt} onSelect={onSelect} />
+                    ))}
+                    {dayApts.length === 0 && (
+                      <span className="block pl-1 text-[10px] text-muted-foreground/70">
+                        No events
+                      </span>
+                    )}
+                  </div>
                 </div>
               </button>
             );
@@ -221,8 +227,8 @@ export function CalendarView({
         </PanelCard>
       </Panel>
 
-      {/* Side panel */}
-      <div className="space-y-4">
+      {/* Side panel — combined status + schedule */}
+      <div className="space-y-3">
         <Panel title={dateLabel}>
           <p className="num px-1 text-[11px] text-muted-foreground">
             {selectedAppts.length} appointment{selectedAppts.length === 1 ? "" : "s"}
@@ -243,54 +249,79 @@ export function CalendarView({
               );
             })}
           </div>
-        </Panel>
 
-        <Panel title="Schedule">
-          <PanelCard className="max-h-[460px] divide-y divide-border/60 overflow-y-auto p-0">
-            {selectedAppts.length === 0 && (
-              <div className="px-4 py-8 text-center text-[12px] text-muted-foreground">
-                No appointments this day
-              </div>
-            )}
-            {selectedAppts.map((apt) => (
-              <button
-                key={apt.id}
-                onClick={() => onSelect(apt.id)}
-                className="flex w-full items-center gap-3 px-3 py-2.5 text-left transition-colors hover:bg-muted/40"
-              >
-                <div className="flex w-12 shrink-0 flex-col items-end">
-                  <span className="num text-[11px] font-semibold text-foreground">
-                    {apt.time.replace(/\s?(AM|PM)/, "")}
-                  </span>
-                  <span className="text-[9.5px] font-medium text-muted-foreground">
-                    {apt.time.includes("PM") ? "PM" : "AM"}
-                  </span>
+          <div className="mt-3">
+            <p className="mb-1.5 px-1 text-[10.5px] font-semibold uppercase tracking-wide text-muted-foreground">
+              Schedule
+            </p>
+            <PanelCard className="max-h-[460px] divide-y divide-border/60 overflow-y-auto p-0">
+              {selectedAppts.length === 0 && (
+                <div className="px-4 py-8 text-center text-[12px] text-muted-foreground">
+                  No appointments this day
                 </div>
-                <span
-                  className={`h-8 w-[2px] shrink-0 rounded-full ${stageDot[apt.stage]}`}
-                  aria-hidden
-                />
-                <div className="min-w-0 flex-1">
-                  <div className="flex items-center gap-1.5">
-                    <span className="truncate text-[12.5px] font-semibold text-foreground">
-                      {apt.customer}
+              )}
+              {selectedAppts.map((apt) => (
+                <button
+                  key={apt.id}
+                  onClick={() => onSelect(apt.id)}
+                  className="flex w-full items-center gap-3 px-3 py-2.5 text-left transition-colors hover:bg-muted/40"
+                >
+                  <div className="flex w-12 shrink-0 flex-col items-end">
+                    <span className="num text-[11px] font-semibold text-foreground">
+                      {apt.time.replace(/\s?(AM|PM)/, "")}
                     </span>
-                    {apt.priority === "high" && (
-                      <StatusBadge tone="ai" className="shrink-0 px-1 py-px text-[9px]">
-                        Hot
-                      </StatusBadge>
-                    )}
+                    <span className="text-[9.5px] font-medium text-muted-foreground">
+                      {apt.time.includes("PM") ? "PM" : "AM"}
+                    </span>
                   </div>
-                  <p className="truncate text-[11px] text-muted-foreground">
-                    {apt.purpose} · {apt.vehicle}
-                  </p>
-                </div>
-                <ShowProbability value={apt.showProbability} size="sm" />
-              </button>
-            ))}
-          </PanelCard>
+                  <span
+                    className={`h-8 w-[2px] shrink-0 rounded-full ${stageDot[apt.stage]}`}
+                    aria-hidden
+                  />
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-center gap-1.5">
+                      <span className="truncate text-[12.5px] font-semibold text-foreground">
+                        {apt.customer}
+                      </span>
+                      {apt.priority === "high" && (
+                        <StatusBadge tone="ai" className="shrink-0 px-1 py-px text-[9px]">
+                          Hot
+                        </StatusBadge>
+                      )}
+                    </div>
+                    <p className="truncate text-[11px] text-muted-foreground">
+                      {apt.purpose} · {apt.vehicle}
+                    </p>
+                  </div>
+                  <ShowProbability value={apt.showProbability} size="sm" />
+                </button>
+              ))}
+            </PanelCard>
+          </div>
         </Panel>
       </div>
+    </div>
+  );
+}
+
+function AppointmentChip({
+  apt,
+  onSelect,
+}: {
+  apt: Appointment;
+  onSelect: (id: string) => void;
+}) {
+  return (
+    <div
+      onClick={(e) => {
+        e.stopPropagation();
+        onSelect(apt.id);
+      }}
+      className="flex items-center gap-1 truncate rounded-md border border-border/70 bg-background px-1.5 py-1 text-[10px] font-medium text-foreground/85 shadow-[0_1px_0_rgba(0,0,0,0.02)] transition-colors hover:border-ai/40 hover:bg-ai-soft/50"
+    >
+      <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${stageDot[apt.stage]}`} />
+      <span className="num truncate text-muted-foreground">{apt.time}</span>
+      <span className="truncate">{apt.customer.split(" ")[0]}</span>
     </div>
   );
 }
