@@ -506,6 +506,19 @@ export function ConversationWorkspace({
             </button>
             <button
               type="button"
+              onClick={() => setSearchOpen((v) => !v)}
+              className={`inline-flex h-6 w-6 items-center justify-center rounded transition-colors ${
+                searchOpen
+                  ? "bg-muted text-foreground"
+                  : "text-muted-foreground hover:bg-muted hover:text-foreground"
+              }`}
+              aria-label="Search in conversation"
+              title="Search in conversation (⌘F)"
+            >
+              <Search className="h-3 w-3" />
+            </button>
+            <button
+              type="button"
               onClick={() => setDeleteOpen(true)}
               className="inline-flex h-6 w-6 items-center justify-center rounded text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-destructive"
               aria-label="Delete lead"
