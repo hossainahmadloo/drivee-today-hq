@@ -155,6 +155,11 @@ export function LeadSlideover({ lead, onClose }: { lead: Lead | null; onClose: (
         onClose={onClose}
       />
 
+      {/* Quick context — under customer info */}
+      <div className="shrink-0 border-b border-border bg-background px-5 py-3">
+        <LeadContextCards lead={lead} />
+      </div>
+
       {/* Body — scrollable working area */}
       <div className="flex-1 overflow-y-auto px-5 py-4">
         {/* Drivee · conversation summary — intelligence hero */}
