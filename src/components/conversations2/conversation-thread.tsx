@@ -1342,38 +1342,57 @@ function WidgetOfflinePanel({
 function MessageThread({
   messages,
   channel = "Text",
+  searchQuery = "",
   onCancelScheduled,
   onEditScheduled,
   onReply,
 }: {
   messages: ThreadMessage[];
   channel?: "Text" | "Call" | "Email" | "Facebook" | "Widget" | "Activity";
+  searchQuery?: string;
   onCancelScheduled?: (id: string) => void;
   onEditScheduled?: (id: string) => void;
   onReply?: (m: ThreadMessage) => void;
 }) {
   const filtered = useMemo(() => {
+    let base: ThreadMessage[];
     if (channel === "Activity") return messages;
     if (channel === "Call") {
-      return messages.filter(
+      base = messages.filter(
         (m) => m.role === "call" || (m.role === "system" && m.eventKind === "handoff"),
       );
+    } else if (channel === "Email") {
+      base = messages.filter((m) => m.role === "email");
+    } else if (channel === "Facebook") {
+      base = messages.filter((m) => m.role === "facebook");
+    } else if (channel === "Widget") {
+      base = messages.filter((m) => m.role === "widget");
+    } else {
+      // Text: hide call/email/facebook/widget bubbles (keep system events)
+      base = messages.filter(
+        (m) =>
+          m.role !== "call" && m.role !== "email" && m.role !== "facebook" && m.role !== "widget",
+      );
     }
-    if (channel === "Email") {
-      return messages.filter((m) => m.role === "email");
-    }
-    if (channel === "Facebook") {
-      return messages.filter((m) => m.role === "facebook");
-    }
-    if (channel === "Widget") {
-      return messages.filter((m) => m.role === "widget");
-    }
-    // Text: hide call/email/facebook/widget bubbles (keep system events so context isn't lost)
-    return messages.filter(
-      (m) =>
-        m.role !== "call" && m.role !== "email" && m.role !== "facebook" && m.role !== "widget",
-    );
-  }, [messages, channel]);
+    const q = searchQuery.trim().toLowerCase();
+    if (!q) return base;
+    return base.filter((m) => {
+      const hay = [
+        m.text,
+        m.eventTitle,
+        m.eventDetail,
+        m.emailSubject,
+        m.author,
+        ...(m.transcript?.map((t) => t.text) ?? []),
+      ]
+        .filter(Boolean)
+        .join(" ")
+        .toLowerCase();
+      return hay.includes(q);
+    });
+  }, [messages, channel, searchQuery]);
+
+  const query = searchQuery.trim();
 
   const scrollRef = useRef<HTMLDivElement>(null);
   const prevLenRef = useRef(filtered.length);
