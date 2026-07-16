@@ -1411,7 +1411,14 @@ function MessageThread({
 
   return (
     <div ref={scrollRef} className="min-h-0 flex-1 overflow-y-auto bg-background px-6 py-5">
-      {filtered.length === 0 ? (
+      {query && (
+        <div className="mb-3 text-[11.5px] text-muted-foreground">
+          {filtered.length === 0
+            ? `No messages match "${query}"`
+            : `${filtered.length} match${filtered.length === 1 ? "" : "es"} for "${query}"`}
+        </div>
+      )}
+      {filtered.length === 0 && !query ? (
         <div className="flex h-full items-center justify-center">
           <div className="rounded-xl border border-dashed border-border bg-card/50 px-6 py-8 text-center">
             {channel === "Facebook" ? (
