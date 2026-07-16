@@ -233,6 +233,7 @@ export function QuickAddModal({ open, onClose, task, lockedCustomer }: Props) {
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               placeholder="What needs to happen?"
+              data-walkthrough="task-title"
               className="w-full rounded-md border border-border bg-background px-3 py-2 text-[14px] outline-none focus:border-ai focus:ring-1 focus:ring-ai"
             />
           </div>
@@ -400,6 +401,7 @@ export function QuickAddModal({ open, onClose, task, lockedCustomer }: Props) {
             <button
               onClick={handleSave}
               disabled={!title.trim()}
+              data-walkthrough="task-save"
               className="inline-flex items-center gap-1 rounded-md bg-ai px-3 py-1.5 text-[12px] font-semibold text-ai-foreground disabled:opacity-40"
             >
               {isEdit ? "Save changes" : "Add task"}
