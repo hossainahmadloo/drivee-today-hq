@@ -20,6 +20,7 @@ import { SubscriptionProvider } from "../components/subscription-context";
 import { SubscriptionPaywall } from "../components/subscription-paywall";
 import { SubscriptionBanner } from "../components/subscription-banner";
 import { SubscriptionDebugPanel } from "../components/subscription-debug-panel";
+import { WalkthroughProvider } from "../components/walkthrough/walkthrough";
 
 function NotFoundComponent() {
   return (
@@ -136,16 +137,18 @@ function RootComponent() {
             <SoldProvider>
               <SidebarProvider>
                 <CommandPaletteProvider>
-                  <AppSidebar />
-                  <SidebarInset className="min-h-dvh bg-background text-foreground">
-                    <SubscriptionBanner />
-                    <AppHeader />
-                    <SubscriptionPaywall>
-                      <Outlet />
-                    </SubscriptionPaywall>
-                  </SidebarInset>
-                  <TasksShortcuts />
-                  <SubscriptionDebugPanel />
+                  <WalkthroughProvider>
+                    <AppSidebar />
+                    <SidebarInset className="min-h-dvh bg-background text-foreground">
+                      <SubscriptionBanner />
+                      <AppHeader />
+                      <SubscriptionPaywall>
+                        <Outlet />
+                      </SubscriptionPaywall>
+                    </SidebarInset>
+                    <TasksShortcuts />
+                    <SubscriptionDebugPanel />
+                  </WalkthroughProvider>
                 </CommandPaletteProvider>
               </SidebarProvider>
             </SoldProvider>

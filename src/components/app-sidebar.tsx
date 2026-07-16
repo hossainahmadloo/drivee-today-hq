@@ -21,6 +21,8 @@ import {
   Target,
   Brain,
   X,
+  GraduationCap,
+  BookOpen,
 } from "lucide-react";
 import {
   Sidebar,
@@ -36,6 +38,7 @@ import {
   useSidebar,
 } from "@/components/ui/sidebar";
 import { useTasks } from "./tasks/tasks-context";
+import { useWalkthrough, TOPICS } from "./walkthrough/walkthrough";
 
 type NavItem = {
   label: string;
@@ -246,6 +249,8 @@ export function AppSidebar() {
     { label: "Support", to: "/support", icon: HelpCircle },
   ];
 
+  const { openPicker, start } = useWalkthrough();
+
   const isActive = (path: string) => currentPath === path;
 
   const renderItem = (item: NavItem) => {
@@ -406,6 +411,54 @@ export function AppSidebar() {
           )}
           <SidebarGroupContent>
             <SidebarMenu>{admin.map(renderItem)}</SidebarMenu>
+          </SidebarGroupContent>
+        </SidebarGroup>
+
+        <SidebarGroup className="pt-1">
+          {!collapsed && (
+            <SidebarGroupLabel className="px-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground/70">
+              Learn
+            </SidebarGroupLabel>
+          )}
+          <SidebarGroupContent>
+            <SidebarMenu>
+              <SidebarMenuItem>
+                <SidebarMenuButton
+                  tooltip={collapsed ? "Walkthroughs" : undefined}
+                  onClick={() => {
+                    closeMobile();
+                    openPicker();
+                  }}
+                  className="group/item h-9 transition-all duration-300 ease-out group-data-[collapsible=icon]:[&>svg]:size-5"
+                >
+                  <GraduationCap
+                    className={`h-5 w-5 shrink-0 ${collapsed ? "text-muted-foreground/50 group-hover/item:scale-110" : ""}`}
+                    strokeWidth={1.75}
+                  />
+                  <span className="flex-1 truncate text-sm">Walkthroughs</span>
+                  {!collapsed && (
+                    <span className="rounded-md bg-ai-soft px-1.5 py-0.5 text-2xs font-bold uppercase tracking-wider text-ai">
+                      New
+                    </span>
+                  )}
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+              {!collapsed &&
+                TOPICS.map((t) => (
+                  <SidebarMenuItem key={t.id}>
+                    <SidebarMenuButton
+                      onClick={() => {
+                        closeMobile();
+                        start(t.id);
+                      }}
+                      className="group/item h-8 pl-8 text-muted-foreground hover:text-foreground"
+                    >
+                      <BookOpen className="h-3.5 w-3.5 shrink-0" strokeWidth={1.75} />
+                      <span className="flex-1 truncate text-[13px]">{t.title}</span>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                ))}
+            </SidebarMenu>
           </SidebarGroupContent>
         </SidebarGroup>
       </SidebarContent>

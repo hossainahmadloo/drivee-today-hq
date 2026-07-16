@@ -506,6 +506,7 @@ function TasksPage() {
         </div>
         <button
           onClick={() => setAdding(true)}
+          data-walkthrough="new-task"
           className="inline-flex items-center gap-1.5 rounded-md bg-foreground px-3 py-1.5 text-[12px] font-semibold text-background hover:opacity-90"
         >
           <Plus className="h-3.5 w-3.5" /> New task
