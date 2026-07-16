@@ -55,6 +55,7 @@ import {
   Check,
   Activity,
   MoreHorizontal,
+  Search,
 } from "lucide-react";
 import {
   DropdownMenu,
