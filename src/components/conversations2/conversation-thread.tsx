@@ -55,6 +55,7 @@ import {
   Check,
   Activity,
   MoreHorizontal,
+  Search,
 } from "lucide-react";
 import {
   DropdownMenu,
@@ -326,6 +327,20 @@ export function ConversationWorkspace({
     "Text" | "Call" | "Email" | "Facebook" | "Widget" | "Activity"
   >("Text");
 
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState("");
+  const searchInputRef = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    if (searchOpen) {
+      searchInputRef.current?.focus();
+      searchInputRef.current?.select();
+    }
+  }, [searchOpen]);
+  useEffect(() => {
+    setSearchQuery("");
+    setSearchOpen(false);
+  }, [lead.id]);
+
   const unreadByChannel = useMemo(() => {
     const channelOf = (
       m: ThreadMessage,
@@ -488,6 +503,19 @@ export function ConversationWorkspace({
               title="Edit lead info"
             >
               <Pencil className="h-3 w-3" />
+            </button>
+            <button
+              type="button"
+              onClick={() => setSearchOpen((v) => !v)}
+              className={`inline-flex h-6 w-6 items-center justify-center rounded transition-colors ${
+                searchOpen
+                  ? "bg-muted text-foreground"
+                  : "text-muted-foreground hover:bg-muted hover:text-foreground"
+              }`}
+              aria-label="Search in conversation"
+              title="Search in conversation (⌘F)"
+            >
+              <Search className="h-3 w-3" />
             </button>
             <button
               type="button"
@@ -670,9 +698,49 @@ export function ConversationWorkspace({
       </div>
 
       {/* (d) Message thread */}
+      {searchOpen && (
+        <div className="flex items-center gap-2 border-b border-border bg-muted/40 px-6 py-2">
+          <Search className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
+          <input
+            ref={searchInputRef}
+            type="text"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Escape") {
+                setSearchQuery("");
+                setSearchOpen(false);
+              }
+            }}
+            placeholder="Search messages in this conversation…"
+            className="min-w-0 flex-1 bg-transparent text-[12.5px] text-foreground placeholder:text-muted-foreground focus:outline-none"
+          />
+          {searchQuery && (
+            <button
+              type="button"
+              onClick={() => setSearchQuery("")}
+              className="text-[11px] text-muted-foreground hover:text-foreground"
+            >
+              Clear
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={() => {
+              setSearchQuery("");
+              setSearchOpen(false);
+            }}
+            className="inline-flex h-5 w-5 items-center justify-center rounded text-muted-foreground hover:bg-muted hover:text-foreground"
+            aria-label="Close search"
+          >
+            <X className="h-3 w-3" />
+          </button>
+        </div>
+      )}
       <MessageThread
         messages={messages}
         channel={channel}
+        searchQuery={searchOpen ? searchQuery : ""}
         onCancelScheduled={onCancelScheduled}
         onEditScheduled={handleEditScheduled}
         onReply={handleReply}
@@ -1274,38 +1342,57 @@ function WidgetOfflinePanel({
 function MessageThread({
   messages,
   channel = "Text",
+  searchQuery = "",
   onCancelScheduled,
   onEditScheduled,
   onReply,
 }: {
   messages: ThreadMessage[];
   channel?: "Text" | "Call" | "Email" | "Facebook" | "Widget" | "Activity";
+  searchQuery?: string;
   onCancelScheduled?: (id: string) => void;
   onEditScheduled?: (id: string) => void;
   onReply?: (m: ThreadMessage) => void;
 }) {
   const filtered = useMemo(() => {
+    let base: ThreadMessage[];
     if (channel === "Activity") return messages;
     if (channel === "Call") {
-      return messages.filter(
+      base = messages.filter(
         (m) => m.role === "call" || (m.role === "system" && m.eventKind === "handoff"),
       );
+    } else if (channel === "Email") {
+      base = messages.filter((m) => m.role === "email");
+    } else if (channel === "Facebook") {
+      base = messages.filter((m) => m.role === "facebook");
+    } else if (channel === "Widget") {
+      base = messages.filter((m) => m.role === "widget");
+    } else {
+      // Text: hide call/email/facebook/widget bubbles (keep system events)
+      base = messages.filter(
+        (m) =>
+          m.role !== "call" && m.role !== "email" && m.role !== "facebook" && m.role !== "widget",
+      );
     }
-    if (channel === "Email") {
-      return messages.filter((m) => m.role === "email");
-    }
-    if (channel === "Facebook") {
-      return messages.filter((m) => m.role === "facebook");
-    }
-    if (channel === "Widget") {
-      return messages.filter((m) => m.role === "widget");
-    }
-    // Text: hide call/email/facebook/widget bubbles (keep system events so context isn't lost)
-    return messages.filter(
-      (m) =>
-        m.role !== "call" && m.role !== "email" && m.role !== "facebook" && m.role !== "widget",
-    );
-  }, [messages, channel]);
+    const q = searchQuery.trim().toLowerCase();
+    if (!q) return base;
+    return base.filter((m) => {
+      const hay = [
+        m.text,
+        m.eventTitle,
+        m.eventDetail,
+        m.emailSubject,
+        m.author,
+        ...(m.transcript?.map((t) => t.text) ?? []),
+      ]
+        .filter(Boolean)
+        .join(" ")
+        .toLowerCase();
+      return hay.includes(q);
+    });
+  }, [messages, channel, searchQuery]);
+
+  const query = searchQuery.trim();
 
   const scrollRef = useRef<HTMLDivElement>(null);
   const prevLenRef = useRef(filtered.length);
@@ -1324,7 +1411,14 @@ function MessageThread({
 
   return (
     <div ref={scrollRef} className="min-h-0 flex-1 overflow-y-auto bg-background px-6 py-5">
-      {filtered.length === 0 ? (
+      {query && (
+        <div className="mb-3 text-[11.5px] text-muted-foreground">
+          {filtered.length === 0
+            ? `No messages match "${query}"`
+            : `${filtered.length} match${filtered.length === 1 ? "" : "es"} for "${query}"`}
+        </div>
+      )}
+      {filtered.length === 0 && !query ? (
         <div className="flex h-full items-center justify-center">
           <div className="rounded-xl border border-dashed border-border bg-card/50 px-6 py-8 text-center">
             {channel === "Facebook" ? (
