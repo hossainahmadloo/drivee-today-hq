@@ -698,9 +698,49 @@ export function ConversationWorkspace({
       </div>
 
       {/* (d) Message thread */}
+      {searchOpen && (
+        <div className="flex items-center gap-2 border-b border-border bg-muted/40 px-6 py-2">
+          <Search className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
+          <input
+            ref={searchInputRef}
+            type="text"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Escape") {
+                setSearchQuery("");
+                setSearchOpen(false);
+              }
+            }}
+            placeholder="Search messages in this conversation…"
+            className="min-w-0 flex-1 bg-transparent text-[12.5px] text-foreground placeholder:text-muted-foreground focus:outline-none"
+          />
+          {searchQuery && (
+            <button
+              type="button"
+              onClick={() => setSearchQuery("")}
+              className="text-[11px] text-muted-foreground hover:text-foreground"
+            >
+              Clear
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={() => {
+              setSearchQuery("");
+              setSearchOpen(false);
+            }}
+            className="inline-flex h-5 w-5 items-center justify-center rounded text-muted-foreground hover:bg-muted hover:text-foreground"
+            aria-label="Close search"
+          >
+            <X className="h-3 w-3" />
+          </button>
+        </div>
+      )}
       <MessageThread
         messages={messages}
         channel={channel}
+        searchQuery={searchOpen ? searchQuery : ""}
         onCancelScheduled={onCancelScheduled}
         onEditScheduled={handleEditScheduled}
         onReply={handleReply}
