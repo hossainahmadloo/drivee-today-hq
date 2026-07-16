@@ -4,6 +4,7 @@ import { BdcView } from "@/components/views/bdc-view";
 import { ManagerView } from "@/components/views/manager-view";
 import { OwnerView } from "@/components/views/owner-view";
 import { SofiaHuddle } from "@/components/sofia-huddle";
+import { WalkthroughLauncher } from "@/components/walkthrough/walkthrough";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -29,6 +30,7 @@ function TodayPage() {
         {role === "manager" && <ManagerView />}
         {role === "owner" && <OwnerView />}
       </div>
+      <WalkthroughLauncher />
     </main>
   );
 }
