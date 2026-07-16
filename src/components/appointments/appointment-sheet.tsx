@@ -1,10 +1,14 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react";
-import { Calendar, Car, Check, MapPin, Sparkles, User } from "lucide-react";
+import { CalendarIcon, Car, Check, ChevronDown, Clock, MapPin, Sparkles, User } from "lucide-react";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { SearchableSelect, type SearchableOption } from "./searchable-select";
 import { leads2 } from "@/lib/leads2-data";
 import { DEALER_INVENTORY } from "@/components/conversations2/context-rail/constants";
 import { TEAM } from "@/lib/team";
+import { Calendar } from "@/components/ui/calendar";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { cn } from "@/lib/utils";
+import { format, parse, isValid } from "date-fns";
 
 const APPT_LOCATIONS = [
   "Showroom · Avenel, NJ",
@@ -22,6 +26,7 @@ const APPT_LOCATIONS = [
 // ============================================================
 
 export type AppointmentDraft = {
+  title: string;
   date: string;
   time: string;
   type: string;
@@ -72,6 +77,8 @@ export interface AppointmentSheetProps {
   eyebrow?: string;
   /** Title shown in sheet header. */
   title?: string;
+  /** Customer name used to auto-generate the appointment title. */
+  customerName?: string;
   onClose: () => void;
   onSubmit: (draft: AppointmentDraft) => void;
   onCancelAppointment?: () => void;
@@ -85,6 +92,7 @@ export function AppointmentSheet({
   types = DEFAULT_APPT_TYPES,
   eyebrow,
   title,
+  customerName,
   onClose,
   onSubmit,
   onCancelAppointment,
@@ -99,22 +107,40 @@ export function AppointmentSheet({
   const [notes, setNotes] = useState(initial?.notes ?? "");
   const [customer, setCustomer] = useState(initial?.customer ?? "");
   const [vehicle, setVehicle] = useState(initial?.vehicle ?? "");
+  const activeCustomer = (showCustomerVehicle ? customer : "") || customerName || "";
+  const autoTitle = (p: string, c: string) => (c ? `${p} with ${c}` : p);
+  const [apptTitle, setApptTitle] = useState(
+    initial?.title ?? autoTitle(initial?.type ?? types[0], activeCustomer),
+  );
+  const [titleEdited, setTitleEdited] = useState(!!initial?.title);
 
   useEffect(() => {
     if (!open) return;
-    setType(initial?.type ?? types[0]);
+    const nextType = initial?.type ?? types[0];
+    setType(nextType);
     setDate(initial?.date ?? APPT_SUGGESTED_SLOTS[0].date);
     setTime(initial?.time ?? APPT_SUGGESTED_SLOTS[0].time);
     setAssignedTo(initial?.assignedTo ?? "Sarah Chen");
     setLocation(initial?.location ?? DEFAULT_APPT_LOCATION);
     setNotes(initial?.notes ?? "");
-    setCustomer(initial?.customer ?? "");
+    const nextCustomer = initial?.customer ?? "";
+    setCustomer(nextCustomer);
     setVehicle(initial?.vehicle ?? "");
+    const seedCustomer = (showCustomerVehicle ? nextCustomer : "") || customerName || "";
+    setApptTitle(initial?.title ?? autoTitle(nextType, seedCustomer));
+    setTitleEdited(!!initial?.title);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, initial]);
 
+  // Auto-regenerate the title when purpose / customer changes, unless the user edited it.
+  useEffect(() => {
+    if (titleEdited) return;
+    setApptTitle(autoTitle(type, activeCustomer));
+  }, [type, activeCustomer, titleEdited]);
+
   const handleSubmit = () => {
     onSubmit({
+      title: apptTitle.trim() || autoTitle(type, activeCustomer),
       date,
       time,
       type,
@@ -216,34 +242,38 @@ export function AppointmentSheet({
             </div>
           </Field>
 
-          <div className="grid grid-cols-2 gap-3">
-            <Field label="Date">
-              <input value={date} onChange={(e) => setDate(e.target.value)} className={inputCls} />
-            </Field>
-            <Field label="Time">
-              <input value={time} onChange={(e) => setTime(e.target.value)} className={inputCls} />
-            </Field>
-          </div>
+          <Field
+            label={
+              <div className="flex items-center justify-between">
+                <span>Title</span>
+                {!titleEdited && activeCustomer ? (
+                  <span className="inline-flex items-center gap-1 text-[9.5px] font-medium normal-case tracking-normal text-ai">
+                    <Sparkles className="h-2.5 w-2.5" /> auto
+                  </span>
+                ) : null}
+              </div>
+            }
+          >
+            <input
+              value={apptTitle}
+              onChange={(e) => {
+                setApptTitle(e.target.value);
+                setTitleEdited(true);
+              }}
+              placeholder={autoTitle(type, activeCustomer)}
+              className={inputCls}
+            />
+          </Field>
 
-          <Field label="Time slots">
-            <div className="grid grid-cols-5 gap-1.5">
-              {APPT_TIME_SLOTS.map((slot) => {
-                const selected = time === slot;
-                return (
-                  <button
-                    key={slot}
-                    onClick={() => setTime(slot)}
-                    className={`rounded-md border px-1.5 py-1.5 text-[11px] font-medium transition-colors ${
-                      selected
-                        ? "border-ai bg-ai text-ai-foreground"
-                        : "border-border bg-card text-muted-foreground hover:border-ai/40 hover:text-foreground"
-                    }`}
-                  >
-                    {slot}
-                  </button>
-                );
-              })}
-            </div>
+          <Field label="When">
+            <DateTimePicker
+              date={date}
+              time={time}
+              onChange={(nextDate, nextTime) => {
+                setDate(nextDate);
+                setTime(nextTime);
+              }}
+            />
           </Field>
 
           <div className="grid grid-cols-2 gap-3">
