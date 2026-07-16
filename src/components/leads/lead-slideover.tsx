@@ -138,55 +138,7 @@ export function LeadSlideover({ lead, onClose }: { lead: Lead | null; onClose: (
           aiEmailSubject={aiEmailSubject}
           aiEmailBody={aiEmailBody}
           onClose={onClose}
-          contextPanel={
-            <>
-              <div className="rounded-lg border border-border bg-card p-3 shadow-soft">
-                <div className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
-                  Lead score
-                </div>
-                <div className="mt-1.5 flex items-center gap-2">
-                  <ScorePill score={lead.score} size="sm" />
-                  <span className="num text-[12.5px] font-semibold text-foreground">
-                    {lead.score}/100
-                  </span>
-                </div>
-              </div>
-              <div className="rounded-lg border border-border bg-card p-3 shadow-soft">
-                <div className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
-                  Vehicle
-                </div>
-                <div className="mt-1 text-[12.5px] font-semibold text-foreground">
-                  {lead.vehicle}
-                </div>
-                <div className="text-[11px] text-muted-foreground">{lead.source}</div>
-              </div>
-              <div className="rounded-lg border border-border bg-card p-3 shadow-soft">
-                <div className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
-                  Best contact
-                </div>
-                <div className="mt-1.5 flex items-center gap-1.5">
-                  {lead.bestContactMethod === "call" && (
-                    <>
-                      <Phone className="h-3.5 w-3.5 text-ai" />
-                      <span className="text-[12.5px] font-semibold text-foreground">Call</span>
-                    </>
-                  )}
-                  {lead.bestContactMethod === "text" && (
-                    <>
-                      <MessageSquare className="h-3.5 w-3.5 text-ai" />
-                      <span className="text-[12.5px] font-semibold text-foreground">Text</span>
-                    </>
-                  )}
-                  {lead.bestContactMethod === "email" && (
-                    <>
-                      <Mail className="h-3.5 w-3.5 text-ai" />
-                      <span className="text-[12.5px] font-semibold text-foreground">Email</span>
-                    </>
-                  )}
-                </div>
-              </div>
-            </>
-          }
+          contextPanel={<LeadContextCards lead={lead} />}
         />
       )}
     >
