@@ -62,7 +62,6 @@ export function AppointmentsCard({ lead }: AppointmentsCardProps) {
         open={dialogOpen}
         onClose={() => setDialogOpen(false)}
         initial={appointment}
-        customerName={lead.name}
         onSave={handleSave}
         onCancel={handleCancel}
       />
