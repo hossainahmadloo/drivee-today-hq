@@ -359,10 +359,6 @@ function TasksPage() {
   const selected = selectedId ? (mine.find((t) => t.id === selectedId) ?? null) : null;
   const handbackTask = handbackId ? (mine.find((t) => t.id === handbackId) ?? null) : null;
 
-  useEffect(() => {
-    if (!selectedId && recommended) setSelectedId(recommended.id);
-  }, [recommended, selectedId]);
-
   const activeFacetCount = statusFilter.size + sourceFilter.size + typeFilter.size + dueFilter.size;
 
   const clearAllFacets = () => {
