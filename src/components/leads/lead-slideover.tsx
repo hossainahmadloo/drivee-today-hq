@@ -402,6 +402,54 @@ export function LeadSlideover({ lead, onClose }: { lead: Lead | null; onClose: (
   );
 }
 
+function LeadContextCards({ lead }: { lead: Lead }) {
+  return (
+    <div className="grid grid-cols-3 gap-3">
+      <div className="rounded-lg border border-border bg-card p-2.5 shadow-soft">
+        <div className="text-[9.5px] font-semibold uppercase tracking-wider text-muted-foreground">
+          Lead score
+        </div>
+        <div className="mt-1 flex items-center gap-1.5">
+          <ScorePill score={lead.score} size="sm" />
+          <span className="num text-[12px] font-semibold text-foreground">{lead.score}/100</span>
+        </div>
+      </div>
+      <div className="rounded-lg border border-border bg-card p-2.5 shadow-soft">
+        <div className="text-[9.5px] font-semibold uppercase tracking-wider text-muted-foreground">
+          Vehicle
+        </div>
+        <div className="mt-1 truncate text-[12px] font-semibold text-foreground">{lead.vehicle}</div>
+        <div className="truncate text-[10.5px] text-muted-foreground">{lead.source}</div>
+      </div>
+      <div className="rounded-lg border border-border bg-card p-2.5 shadow-soft">
+        <div className="text-[9.5px] font-semibold uppercase tracking-wider text-muted-foreground">
+          Best contact
+        </div>
+        <div className="mt-1 flex items-center gap-1.5">
+          {lead.bestContactMethod === "call" && (
+            <>
+              <Phone className="h-3.5 w-3.5 text-ai" />
+              <span className="text-[12px] font-semibold text-foreground">Call</span>
+            </>
+          )}
+          {lead.bestContactMethod === "text" && (
+            <>
+              <MessageSquare className="h-3.5 w-3.5 text-ai" />
+              <span className="text-[12px] font-semibold text-foreground">Text</span>
+            </>
+          )}
+          {lead.bestContactMethod === "email" && (
+            <>
+              <Mail className="h-3.5 w-3.5 text-ai" />
+              <span className="text-[12px] font-semibold text-foreground">Email</span>
+            </>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
 function parseVehicleString(s: string) {
   const m = s.match(/^(\d{4})\s+(\S+)\s+(.*)$/);
   if (!m) return { year: new Date().getFullYear(), make: "", model: s, condition: "used" as const };
