@@ -938,6 +938,46 @@ const SUMMARY_TONE: Record<"warning" | "danger" | "ai" | "success", StatusTone> 
   success: "positive",
 };
 
+const COLUMN_TONE: Record<"warning" | "ai" | "positive" | "neutral", string> = {
+  warning: "bg-warning",
+  ai: "bg-ai",
+  positive: "bg-success",
+  neutral: "bg-muted-foreground/50",
+};
+
+function StatusColumn({
+  title,
+  tone,
+  tasks,
+  emptyLabel,
+  renderRow,
+}: {
+  title: string;
+  tone: "warning" | "ai" | "positive" | "neutral";
+  tasks: Task[];
+  emptyLabel: string;
+  renderRow: (t: Task) => React.ReactNode;
+}) {
+  return (
+    <section className="flex min-w-0 flex-col rounded-2xl border border-border bg-card/40">
+      <header className="flex items-center gap-2 border-b border-border/60 px-3 py-2.5">
+        <span className={cn("h-1.5 w-1.5 rounded-full", COLUMN_TONE[tone])} aria-hidden />
+        <h2 className="text-[11.5px] font-semibold uppercase tracking-wider text-muted-foreground">
+          {title}
+        </h2>
+        <span className="text-[11px] font-medium text-muted-foreground/70">· {tasks.length}</span>
+      </header>
+      {tasks.length === 0 ? (
+        <div className="px-4 py-8 text-center text-[12px] text-muted-foreground">{emptyLabel}</div>
+      ) : (
+        <ul className="divide-y divide-border/60">
+          <AnimatePresence initial={false}>{tasks.map((t) => renderRow(t))}</AnimatePresence>
+        </ul>
+      )}
+    </section>
+  );
+}
+
 function SummaryChip({
   label,
   tone,
