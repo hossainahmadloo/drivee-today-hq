@@ -26,6 +26,8 @@ import {
   SlidersHorizontal,
   ChevronLeft,
   ChevronRight,
+  ChevronDown,
+  ArrowDownAZ,
 } from "lucide-react";
 import { toast } from "sonner";
 import { Panel, PanelCard } from "@/components/ui/panel";
@@ -944,6 +946,41 @@ const COLUMN_TONE: Record<"warning" | "ai" | "positive" | "neutral", string> = {
   neutral: "bg-muted-foreground/50",
 };
 
+type ColumnSort =
+  | "due-asc"
+  | "due-desc"
+  | "title-asc"
+  | "title-desc"
+  | "type"
+  | "source";
+
+const SORT_OPTIONS: { value: ColumnSort; label: string }[] = [
+  { value: "due-asc", label: "Due date (soonest)" },
+  { value: "due-desc", label: "Due date (latest)" },
+  { value: "title-asc", label: "Title (A–Z)" },
+  { value: "title-desc", label: "Title (Z–A)" },
+  { value: "type", label: "Type" },
+  { value: "source", label: "Source" },
+];
+
+function sortTasks(list: Task[], sort: ColumnSort): Task[] {
+  const arr = list.slice();
+  switch (sort) {
+    case "due-asc":
+      return arr.sort(sortByDue);
+    case "due-desc":
+      return arr.sort((a, b) => -sortByDue(a, b));
+    case "title-asc":
+      return arr.sort((a, b) => a.title.localeCompare(b.title));
+    case "title-desc":
+      return arr.sort((a, b) => b.title.localeCompare(a.title));
+    case "type":
+      return arr.sort((a, b) => inferType(a).localeCompare(inferType(b)));
+    case "source":
+      return arr.sort((a, b) => a.source.localeCompare(b.source));
+  }
+}
+
 function StatusColumn({
   title,
   tone,
@@ -957,22 +994,115 @@ function StatusColumn({
   emptyLabel: string;
   renderRow: (t: Task) => React.ReactNode;
 }) {
+  const [collapsed, setCollapsed] = useState(false);
+  const [typeFilter, setTypeFilter] = useState<Set<TaskType>>(new Set());
+  const [sort, setSort] = useState<ColumnSort>("due-asc");
+
+  const filtered = useMemo(
+    () => (typeFilter.size === 0 ? tasks : tasks.filter((t) => typeFilter.has(inferType(t)))),
+    [tasks, typeFilter],
+  );
+  const visible = useMemo(() => sortTasks(filtered, sort), [filtered, sort]);
+  const activeFilters = typeFilter.size;
+
   return (
     <section className="flex min-w-0 flex-col rounded-2xl border border-border bg-card/40">
-      <header className="flex items-center gap-2 border-b border-border/60 px-3 py-2.5">
-        <span className={cn("h-1.5 w-1.5 rounded-full", COLUMN_TONE[tone])} aria-hidden />
-        <h2 className="text-[11.5px] font-semibold uppercase tracking-wider text-muted-foreground">
-          {title}
-        </h2>
-        <span className="text-[11px] font-medium text-muted-foreground/70">· {tasks.length}</span>
+      <header className="flex items-center gap-2 border-b border-border/60 px-3 py-2">
+        <button
+          onClick={() => setCollapsed((v) => !v)}
+          className="inline-flex items-center gap-1.5 text-left"
+          aria-expanded={!collapsed}
+          aria-label={collapsed ? `Expand ${title}` : `Collapse ${title}`}
+        >
+          <ChevronDown
+            className={cn(
+              "h-3.5 w-3.5 text-muted-foreground transition-transform",
+              collapsed && "-rotate-90",
+            )}
+          />
+          <span className={cn("h-1.5 w-1.5 rounded-full", COLUMN_TONE[tone])} aria-hidden />
+          <h2 className="text-[11.5px] font-semibold uppercase tracking-wider text-muted-foreground">
+            {title}
+          </h2>
+          <span className="text-[11px] font-medium text-muted-foreground/70">
+            · {visible.length}
+            {activeFilters > 0 && tasks.length !== visible.length && (
+              <span className="opacity-60"> / {tasks.length}</span>
+            )}
+          </span>
+        </button>
+
+        <div className="ml-auto flex items-center gap-1">
+          <Popover>
+            <PopoverTrigger asChild>
+              <button
+                title="Filter by type"
+                className={cn(
+                  "inline-flex items-center gap-1 rounded-md border border-transparent px-1.5 py-1 text-[11px] text-muted-foreground hover:bg-muted hover:text-foreground",
+                  activeFilters > 0 && "border-ai/40 bg-ai-soft/40 text-ai hover:bg-ai-soft/60",
+                )}
+              >
+                <SlidersHorizontal className="h-3 w-3" />
+                {activeFilters > 0 && (
+                  <span className="text-[10px] font-semibold">{activeFilters}</span>
+                )}
+              </button>
+            </PopoverTrigger>
+            <PopoverContent align="end" className="w-[240px] p-3 space-y-2">
+              <FacetChipGroup
+                label="Task type"
+                value={typeFilter}
+                options={TYPE_OPTIONS}
+                onChange={setTypeFilter}
+              />
+              {activeFilters > 0 && (
+                <button
+                  onClick={() => setTypeFilter(new Set())}
+                  className="text-[11px] text-muted-foreground hover:text-foreground"
+                >
+                  Clear
+                </button>
+              )}
+            </PopoverContent>
+          </Popover>
+
+          <Popover>
+            <PopoverTrigger asChild>
+              <button
+                title="Sort"
+                className="inline-flex items-center gap-1 rounded-md border border-transparent px-1.5 py-1 text-[11px] text-muted-foreground hover:bg-muted hover:text-foreground"
+              >
+                <ArrowDownAZ className="h-3 w-3" />
+              </button>
+            </PopoverTrigger>
+            <PopoverContent align="end" className="w-[200px] p-1">
+              {SORT_OPTIONS.map((o) => (
+                <button
+                  key={o.value}
+                  onClick={() => setSort(o.value)}
+                  className={cn(
+                    "flex w-full items-center justify-between rounded px-2 py-1.5 text-left text-[12px] hover:bg-muted",
+                    sort === o.value && "bg-muted font-medium text-foreground",
+                  )}
+                >
+                  {o.label}
+                  {sort === o.value && <span className="text-ai">•</span>}
+                </button>
+              ))}
+            </PopoverContent>
+          </Popover>
+        </div>
       </header>
-      {tasks.length === 0 ? (
-        <div className="px-4 py-8 text-center text-[12px] text-muted-foreground">{emptyLabel}</div>
-      ) : (
-        <ul className="divide-y divide-border/60">
-          <AnimatePresence initial={false}>{tasks.map((t) => renderRow(t))}</AnimatePresence>
-        </ul>
-      )}
+      {!collapsed &&
+        (visible.length === 0 ? (
+          <div className="px-4 py-8 text-center text-[12px] text-muted-foreground">
+            {tasks.length === 0 ? emptyLabel : "No tasks match this filter."}
+          </div>
+        ) : (
+          <ul className="divide-y divide-border/60">
+            <AnimatePresence initial={false}>{visible.map((t) => renderRow(t))}</AnimatePresence>
+          </ul>
+        ))}
     </section>
   );
 }
