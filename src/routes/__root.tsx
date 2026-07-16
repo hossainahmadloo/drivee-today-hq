@@ -53,12 +53,12 @@ export const Route = createRootRoute({
       {
         name: "description",
         content:
-          "Drive Command is a calm, action-first dealership workspace. See what matters now, take the next best action in seconds.",
+          "Your daily command center for leads, appointments, and AI-driven priorities.",
       },
       { property: "og:title", content: "Today — Drive Command" },
       {
         property: "og:description",
-        content: "AI smart assistant for dealership lead management.",
+        content: "Your daily command center for leads, appointments, and AI-driven priorities.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
