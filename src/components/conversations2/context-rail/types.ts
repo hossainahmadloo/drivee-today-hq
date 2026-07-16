@@ -5,6 +5,7 @@ export interface Appointment {
   location: string;
   status: "Confirmed" | "Pending" | "Rescheduled";
   bookedBy: "AI" | "Human";
+  title?: string;
 }
 
 export type AppointmentType = Appointment["type"];
