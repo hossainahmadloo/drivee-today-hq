@@ -327,6 +327,20 @@ export function ConversationWorkspace({
     "Text" | "Call" | "Email" | "Facebook" | "Widget" | "Activity"
   >("Text");
 
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState("");
+  const searchInputRef = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    if (searchOpen) {
+      searchInputRef.current?.focus();
+      searchInputRef.current?.select();
+    }
+  }, [searchOpen]);
+  useEffect(() => {
+    setSearchQuery("");
+    setSearchOpen(false);
+  }, [lead.id]);
+
   const unreadByChannel = useMemo(() => {
     const channelOf = (
       m: ThreadMessage,
