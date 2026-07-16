@@ -33,6 +33,7 @@ import { StatusBadge, type StatusTone } from "@/components/ui/status-badge";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Dialog, DialogContent } from "@/components/ui/dialog";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -357,10 +358,6 @@ function TasksPage() {
 
   const selected = selectedId ? (mine.find((t) => t.id === selectedId) ?? null) : null;
   const handbackTask = handbackId ? (mine.find((t) => t.id === handbackId) ?? null) : null;
-
-  useEffect(() => {
-    if (!selectedId && recommended) setSelectedId(recommended.id);
-  }, [recommended, selectedId]);
 
   const activeFacetCount = statusFilter.size + sourceFilter.size + typeFilter.size + dueFilter.size;
 
@@ -721,138 +718,112 @@ function TasksPage() {
         task={editingId ? (mine.find((t) => t.id === editingId) ?? null) : null}
       />
 
-      {/* Two-column work surface */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <div className="lg:col-span-8 min-w-0 space-y-5">
-          {/* Select-all bar */}
-          {pageItems.length > 0 && (
-            <div className="flex items-center justify-between text-[11.5px] text-muted-foreground -mb-2">
-              <label className="inline-flex items-center gap-2 cursor-pointer">
-                <Checkbox
-                  checked={allPageSelected ? true : somePageSelected ? "indeterminate" : false}
-                  onCheckedChange={togglePageSelection}
-                />
-                Select page
-              </label>
-              <span>
-                Showing {rangeStart}–{rangeEnd} of {total}
-              </span>
-            </div>
-          )}
-
-          {pageItems.length > 0 && (
-            <Panel title={showArchived ? "Archived" : "Tasks"} count={pageItems.length}>
-              <PanelCard className="overflow-hidden p-0">
-                <ul className="divide-y divide-border/60">
-                  <AnimatePresence initial={false}>
-                    {pageItems.map((t) =>
-                      t.kind === "handoff" && t.handoffStatus !== "returned" && !showArchived ? (
-                        <HandoffRowItem
-                          key={t.id}
-                          task={t}
-                          selected={selectedId === t.id}
-                          bulkSelected={bulk.has(t.id)}
-                          onToggleBulk={() => toggleOne(t.id)}
-                          onSelect={() => setSelectedId(t.id)}
-                          onReturn={() => setHandbackId(t.id)}
-                          onArchive={() => handleArchive(t)}
-                        />
-                      ) : (
-                        <TaskRowItem
-                          key={t.id}
-                          task={t}
-                          selected={selectedId === t.id}
-                          bulkSelected={bulk.has(t.id)}
-                          onToggleBulk={() => toggleOne(t.id)}
-                          onSelect={() => setSelectedId(t.id)}
-                          onComplete={() => handleComplete(t)}
-                          onArchive={!showArchived ? () => handleArchive(t) : undefined}
-                          archivedView={showArchived}
-                          onRestore={showArchived ? () => handleRestore(t) : undefined}
-                        />
-                      ),
-                    )}
-                  </AnimatePresence>
-                </ul>
-              </PanelCard>
-            </Panel>
-          )}
-
-          {pageItems.length === 0 && (
-            <PanelCard className="border-dashed px-6 py-12 text-center">
-              <CheckCircle2 className="mx-auto h-6 w-6 text-success" />
-              <p className="mt-2 text-[13px] font-medium">
-                {showArchived ? "Nothing archived." : "All clear."}
-              </p>
-              <p className="mt-1 text-[12px] text-muted-foreground">No tasks match your filters.</p>
-            </PanelCard>
-          )}
-
-          {/* Pagination */}
-
-          {total > 0 && (
-            <div className="flex items-center justify-between gap-3 pt-2 text-[12px] text-muted-foreground">
-              <div className="flex items-center gap-2">
-                <span>Rows</span>
-                <select
-                  value={pageSize}
-                  onChange={(e) => {
-                    setPageSize(Number(e.target.value) as PageSize);
-                    setPage(1);
-                  }}
-                  className="h-7 rounded-md border border-border bg-card px-1.5 text-[12px]"
-                >
-                  {PAGE_SIZES.map((n) => (
-                    <option key={n} value={n}>
-                      {n}
-                    </option>
-                  ))}
-                </select>
-              </div>
-              <div className="flex items-center gap-1">
-                <span className="mr-2">
-                  Page {safePage} of {totalPages}
-                </span>
-                <button
-                  disabled={safePage <= 1}
-                  onClick={() => setPage((p) => Math.max(1, p - 1))}
-                  className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-border bg-card disabled:opacity-40 hover:bg-muted"
-                  aria-label="Previous page"
-                >
-                  <ChevronLeft className="h-3.5 w-3.5" />
-                </button>
-                <button
-                  disabled={safePage >= totalPages}
-                  onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-                  className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-border bg-card disabled:opacity-40 hover:bg-muted"
-                  aria-label="Next page"
-                >
-                  <ChevronRight className="h-3.5 w-3.5" />
-                </button>
-              </div>
-            </div>
-          )}
-        </div>
-
-        {/* Right detail panel */}
-        <aside className="lg:col-span-4">
-          <div className="lg:sticky lg:top-20">
-            <DetailPanel
-              task={selected}
-              onClose={() => setSelectedId(null)}
-              onComplete={(t) => handleComplete(t)}
-              onEdit={(t) => setEditingId(t.id)}
-              onSnooze={(t) => {
-                snooze(t.id);
-                toast("Snoozed until tomorrow 9:00 AM");
-              }}
-              onReturnToAi={(t) => setHandbackId(t.id)}
-              onArchive={(t) => handleArchive(t)}
-              onRestore={(t) => handleRestore(t)}
+      {/* Status columns */}
+      {showArchived ? (
+        <StatusColumn
+          title="Archived"
+          tone="neutral"
+          tasks={tabPool}
+          emptyLabel="Nothing archived."
+          renderRow={(t) => (
+            <TaskRowItem
+              key={t.id}
+              task={t}
+              selected={selectedId === t.id}
+              bulkSelected={bulk.has(t.id)}
+              onToggleBulk={() => toggleOne(t.id)}
+              onSelect={() => setSelectedId(t.id)}
+              onComplete={() => handleComplete(t)}
+              archivedView
+              onRestore={() => handleRestore(t)}
             />
-          </div>
-        </aside>
-      </div>
+          )}
+        />
+      ) : (
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+          <StatusColumn
+            title="Open"
+            tone="warning"
+            tasks={filterFacets(openAll).sort(sortByDue)}
+            emptyLabel="No open tasks."
+            renderRow={(t) => (
+              <TaskRowItem
+                key={t.id}
+                task={t}
+                selected={selectedId === t.id}
+                bulkSelected={bulk.has(t.id)}
+                onToggleBulk={() => toggleOne(t.id)}
+                onSelect={() => setSelectedId(t.id)}
+                onComplete={() => handleComplete(t)}
+                onArchive={() => handleArchive(t)}
+              />
+            )}
+          />
+          <StatusColumn
+            title="Handoffs"
+            tone="ai"
+            tasks={filterFacets(handoffAll)}
+            emptyLabel="No paused handoffs."
+            renderRow={(t) => (
+              <HandoffRowItem
+                key={t.id}
+                task={t}
+                selected={selectedId === t.id}
+                bulkSelected={bulk.has(t.id)}
+                onToggleBulk={() => toggleOne(t.id)}
+                onSelect={() => setSelectedId(t.id)}
+                onReturn={() => setHandbackId(t.id)}
+                onArchive={() => handleArchive(t)}
+              />
+            )}
+          />
+          <StatusColumn
+            title="Completed"
+            tone="positive"
+            tasks={filterFacets(completedAll).sort(
+              (a, b) =>
+                new Date(b.completedAt ?? 0).getTime() - new Date(a.completedAt ?? 0).getTime(),
+            )}
+            emptyLabel="Nothing completed yet."
+            renderRow={(t) => (
+              <TaskRowItem
+                key={t.id}
+                task={t}
+                selected={selectedId === t.id}
+                bulkSelected={bulk.has(t.id)}
+                onToggleBulk={() => toggleOne(t.id)}
+                onSelect={() => setSelectedId(t.id)}
+                onComplete={() => handleComplete(t)}
+                onArchive={() => handleArchive(t)}
+              />
+            )}
+          />
+        </div>
+      )}
+
+      {/* Cockpit dialog */}
+      <Dialog
+        open={!!selected}
+        onOpenChange={(open) => {
+          if (!open) setSelectedId(null);
+        }}
+      >
+        <DialogContent className="max-w-lg p-0 overflow-hidden border-0 bg-transparent shadow-none">
+          <DetailPanel
+            task={selected}
+            onClose={() => setSelectedId(null)}
+            onComplete={(t) => handleComplete(t)}
+            onEdit={(t) => setEditingId(t.id)}
+            onSnooze={(t) => {
+              snooze(t.id);
+              toast("Snoozed until tomorrow 9:00 AM");
+            }}
+            onReturnToAi={(t) => setHandbackId(t.id)}
+            onArchive={(t) => handleArchive(t)}
+            onRestore={(t) => handleRestore(t)}
+          />
+        </DialogContent>
+      </Dialog>
 
       <SyncSofiaDialog
         task={handbackTask}
@@ -965,6 +936,46 @@ const SUMMARY_TONE: Record<"warning" | "danger" | "ai" | "success", StatusTone> 
   ai: "ai",
   success: "positive",
 };
+
+const COLUMN_TONE: Record<"warning" | "ai" | "positive" | "neutral", string> = {
+  warning: "bg-warning",
+  ai: "bg-ai",
+  positive: "bg-success",
+  neutral: "bg-muted-foreground/50",
+};
+
+function StatusColumn({
+  title,
+  tone,
+  tasks,
+  emptyLabel,
+  renderRow,
+}: {
+  title: string;
+  tone: "warning" | "ai" | "positive" | "neutral";
+  tasks: Task[];
+  emptyLabel: string;
+  renderRow: (t: Task) => React.ReactNode;
+}) {
+  return (
+    <section className="flex min-w-0 flex-col rounded-2xl border border-border bg-card/40">
+      <header className="flex items-center gap-2 border-b border-border/60 px-3 py-2.5">
+        <span className={cn("h-1.5 w-1.5 rounded-full", COLUMN_TONE[tone])} aria-hidden />
+        <h2 className="text-[11.5px] font-semibold uppercase tracking-wider text-muted-foreground">
+          {title}
+        </h2>
+        <span className="text-[11px] font-medium text-muted-foreground/70">· {tasks.length}</span>
+      </header>
+      {tasks.length === 0 ? (
+        <div className="px-4 py-8 text-center text-[12px] text-muted-foreground">{emptyLabel}</div>
+      ) : (
+        <ul className="divide-y divide-border/60">
+          <AnimatePresence initial={false}>{tasks.map((t) => renderRow(t))}</AnimatePresence>
+        </ul>
+      )}
+    </section>
+  );
+}
 
 function SummaryChip({
   label,
