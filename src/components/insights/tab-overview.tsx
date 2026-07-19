@@ -510,6 +510,7 @@ export function TabOverview() {
         <Panel
           title="Pipeline exposure"
           className="lg:col-span-2"
+          info="Highlights deals that have stalled and may need AI or rep intervention."
           action={<StatusBadge tone="warning">7 at risk</StatusBadge>}
         >
           <h3 className="px-1 text-[15px] font-semibold tracking-tight text-foreground">
