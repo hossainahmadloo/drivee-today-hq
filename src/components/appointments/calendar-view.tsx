@@ -160,7 +160,7 @@ export function CalendarView({
             const dayApts = aptsByDay.get(key) ?? [];
             const isSelected = isSameDay(day, selectedDate);
             const todayCell = isToday(day);
-            const visible = dayApts.slice(0, 3);
+            const visible = dayApts.slice(0, 2);
             const extra = dayApts.length - visible.length;
             const atRisk = dayApts.filter((a) => a.stage === "At Risk").length;
             const isLastCol = (i + 1) % 7 === 0;
