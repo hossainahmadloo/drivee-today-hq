@@ -44,10 +44,22 @@ export const Route = createFileRoute("/appointments")({
 const filters = ["All", "Today", "This week", "At risk", "No-show", "Unconfirmed"] as const;
 type Filter = (typeof filters)[number];
 
+const sortOptions = [
+  { key: "time", label: "Time", icon: Clock },
+  { key: "customer", label: "Customer", icon: User },
+  { key: "vehicle", label: "Vehicle", icon: Car },
+  { key: "stage", label: "Stage", icon: Tag },
+  { key: "rep", label: "Rep", icon: Briefcase },
+] as const;
+type SortKey = (typeof sortOptions)[number]["key"];
+type SortDir = "asc" | "desc";
+
 function AppointmentsPage() {
   const [view, setView] = useState<"pipeline" | "list" | "calendar">("pipeline");
   const [filter, setFilter] = useState<Filter>("Today");
   const [search, setSearch] = useState("");
+  const [sortKey, setSortKey] = useState<SortKey>("time");
+  const [sortDir, setSortDir] = useState<SortDir>("asc");
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [interveneId, setInterveneId] = useState<string | null>(null);
   const [newOpen, setNewOpen] = useState(false);
