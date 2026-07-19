@@ -105,7 +105,7 @@ function SettingsPage() {
           </aside>
 
           <section className="min-w-0">
-            <div className="max-w-[880px]">
+            <div className={section === "email-message" ? "max-w-[1200px]" : "max-w-[880px]"}>
               <AnimatePresence mode="wait">
                 <motion.div
                   key={section}
