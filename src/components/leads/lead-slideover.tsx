@@ -367,15 +367,24 @@ export function LeadSlideover({ lead, onClose }: { lead: Lead | null; onClose: (
           </div>
         </div>
 
-        {/* Lower context — compact supporting block */}
-        <div className="mt-2 grid grid-cols-2 gap-x-4 gap-y-2.5 rounded-xl border border-border bg-card/50 px-4 py-3 text-[11.5px]">
-          <Meta label="Assigned rep" value={lead.rep} />
-          <Meta label="Stage" value={lead.status} />
-          <Meta label="Source" value={lead.source} />
-          <Meta label="Preferred channel" value={lead.channel} />
-          <Meta label="Last activity" value={lead.lastActivityRel} />
-          <Meta label="Created" value={lead.createdAt} />
-          <Meta label="Budget" value={`$${lead.budget.toLocaleString()}`} />
+        {/* Lower context — topic cards */}
+        <div className="mt-4 grid grid-cols-2 gap-3">
+          <ContextCard icon={User} label="Assigned rep" value={lead.rep} />
+          <ContextCard icon={Tag} label="Stage" value={lead.status} />
+          <ContextCard icon={TrendingUp} label="Source" value={lead.source} />
+          <ContextCard
+            icon={lead.channel === "SMS" ? MessageSquare : lead.channel === "Email" ? Mail : Phone}
+            label="Preferred channel"
+            value={lead.channel}
+          />
+          <ContextCard icon={Clock} label="Last activity" value={lead.lastActivityRel} />
+          <ContextCard icon={Calendar} label="Created" value={lead.createdAt} />
+          <ContextCard
+            icon={DollarSign}
+            label="Budget"
+            value={`$${lead.budget.toLocaleString()}`}
+            className="col-span-2"
+          />
         </div>
 
         <div className="mt-4 flex justify-end">
