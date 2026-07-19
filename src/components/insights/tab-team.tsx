@@ -61,7 +61,11 @@ export function TabTeam() {
   return (
     <div className="space-y-4">
       {/* Soft team summary */}
-      <Panel title="Team contribution" icon={<Heart className="h-3 w-3 text-ai" />}>
+      <Panel
+        title="Team contribution"
+        icon={<Heart className="h-3 w-3 text-ai" />}
+        info="Groups reps by performance trend to guide coaching focus and 1:1s."
+      >
         <div className="flex flex-wrap items-start justify-between gap-4 px-1">
           <div>
             <h3 className="text-[16px] font-semibold tracking-tight text-foreground">
