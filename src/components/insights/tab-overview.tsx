@@ -413,6 +413,7 @@ export function TabOverview() {
         <Panel
           title="This week"
           className="lg:col-span-2"
+          info="Tracks lead volume, appointments set, and vehicles sold day-by-day so you can spot demand patterns."
           action={
             <div className="flex items-center gap-3 text-[11px] text-muted-foreground">
               <span className="flex items-center gap-1.5">
