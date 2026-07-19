@@ -228,19 +228,9 @@ export function CustomerDrawerHeader({
                     </span>
                   )}
             </div>
-            {(meta?.primary || meta?.items?.length) && !inComm && (
-              <div className="mt-1 flex flex-wrap items-center gap-x-1 gap-y-0.5 text-[11px] text-muted-foreground">
-                {meta.primary && (
-                  <span className="num font-semibold text-foreground/75">{meta.primary}</span>
-                )}
-                {meta.items?.map((node, i) => (
-                  <span key={i} className="flex items-center gap-1">
-                    <span aria-hidden className="text-foreground/30">
-                      ·
-                    </span>
-                    {node}
-                  </span>
-                ))}
+            {!inComm && (
+              <div className="mt-0.5 text-[11.5px] text-muted-foreground">
+                <span className="truncate">{customer.phone}</span>
               </div>
             )}
             {inComm && (
@@ -277,8 +267,25 @@ export function CustomerDrawerHeader({
         </div>
       </div>
 
-      {/* Optional context cards rendered directly under the name/metadata. */}
+      {/* Optional context cards rendered directly under the phone number. */}
       {belowMeta && <div className="px-5 pb-3">{belowMeta}</div>}
+
+      {/* Metadata row (lead id, source, created, …) rendered under context cards. */}
+      {(meta?.primary || meta?.items?.length) && !inComm && (
+        <div className="px-5 pb-3 flex flex-wrap items-center gap-x-1 gap-y-0.5 text-[11px] text-muted-foreground">
+          {meta.primary && (
+            <span className="num font-semibold text-foreground/75">{meta.primary}</span>
+          )}
+          {meta.items?.map((node, i) => (
+            <span key={i} className="flex items-center gap-1">
+              <span aria-hidden className="text-foreground/30">
+                ·
+              </span>
+              {node}
+            </span>
+          ))}
+        </div>
+      )}
 
       {/* Communication action row — Text / Email / Call. Hidden inside workspace. */}
       {!inComm && <CommActionRow />}
