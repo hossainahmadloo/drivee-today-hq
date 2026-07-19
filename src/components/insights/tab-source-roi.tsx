@@ -22,6 +22,7 @@ import {
 } from "lucide-react";
 import { Panel, PanelCard } from "@/components/ui/panel";
 import { StatusBadge, type StatusTone } from "@/components/ui/status-badge";
+import { ChartInfo } from "@/components/insights/chart-info";
 import { sourceRows, type BenchVerdict, type SourceRow, type Trend } from "@/lib/insights-data";
 
 const benchTone: Record<BenchVerdict, StatusTone> = {
