@@ -1,17 +1,19 @@
 import * as React from "react";
 
 import { cn } from "@/lib/utils";
+import { ChartInfo } from "@/components/insights/chart-info";
 
 interface PanelProps extends React.HTMLAttributes<HTMLElement> {
   title: string;
   count?: number;
   icon?: React.ReactNode;
   action?: React.ReactNode;
+  info?: string;
 }
 
 /** Zone container — the middle step of the surface ladder (canvas → panel → card). */
 const Panel = React.forwardRef<HTMLElement, PanelProps>(
-  ({ title, count, icon, action, className, children, ...props }, ref) => (
+  ({ title, count, icon, action, info, className, children, ...props }, ref) => (
     <section
       ref={ref}
       className={cn("rounded-xl border border-panel-border bg-panel p-3", className)}
@@ -29,7 +31,10 @@ const Panel = React.forwardRef<HTMLElement, PanelProps>(
             </span>
           )}
         </div>
-        {action && <div className="flex shrink-0 items-center gap-1">{action}</div>}
+        <div className="flex shrink-0 items-center gap-1">
+          {info && <ChartInfo text={info} />}
+          {action}
+        </div>
       </div>
       <div className="space-y-2">{children}</div>
     </section>
