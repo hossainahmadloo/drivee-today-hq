@@ -1,7 +1,5 @@
 import { motion } from "framer-motion";
 import {
-  ArrowDownRight,
-  ArrowUpRight,
   CalendarX2,
   Minus,
   RotateCcw,
