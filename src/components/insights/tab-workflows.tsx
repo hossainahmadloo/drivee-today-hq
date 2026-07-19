@@ -98,6 +98,7 @@ export function TabWorkflows() {
       {/* Workflow ranking */}
       <Panel
         title="Which workflows are paying off"
+        info="Workflows ranked by attributed revenue, sales influenced, and hours saved."
         action={
           <button className="inline-flex items-center gap-1 text-[11.5px] font-medium text-muted-foreground transition-colors hover:text-foreground">
             Manage in Workflows <ArrowRight className="h-3 w-3" />
