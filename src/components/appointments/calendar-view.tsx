@@ -160,7 +160,7 @@ export function CalendarView({
             const dayApts = aptsByDay.get(key) ?? [];
             const isSelected = isSameDay(day, selectedDate);
             const todayCell = isToday(day);
-            const visible = dayApts.slice(0, 3);
+            const visible = dayApts.slice(0, 2);
             const extra = dayApts.length - visible.length;
             const atRisk = dayApts.filter((a) => a.stage === "At Risk").length;
             const isLastCol = (i + 1) % 7 === 0;
@@ -194,9 +194,9 @@ export function CalendarView({
                     {atRisk}
                   </StatusBadge>
                 )}
-                <div className="space-y-1 overflow-hidden transition-all duration-300 ease-out max-h-[120px] group-hover:max-h-[480px]">
+                <div className="space-y-0.5 overflow-hidden transition-all duration-150 ease-out max-h-[72px] group-hover:max-h-[480px]">
                   {dayApts.length === 0 ? (
-                    <div className="overflow-hidden transition-all duration-300 ease-out max-h-0 opacity-0 group-hover:max-h-10 group-hover:opacity-100">
+                    <div className="overflow-hidden transition-all duration-150 ease-out max-h-0 opacity-0 group-hover:max-h-10 group-hover:opacity-100">
                       <span className="block pl-1 text-[10px] text-muted-foreground/70">
                         No events
                       </span>
@@ -207,15 +207,15 @@ export function CalendarView({
                         <div
                           key={apt.id}
                           className={cn(
-                            "overflow-hidden transition-all duration-300 ease-out",
-                            idx >= 3 && "max-h-0 opacity-0 group-hover:max-h-16 group-hover:opacity-100"
+                            "overflow-hidden transition-all duration-150 ease-out",
+                            idx >= 2 && "max-h-0 opacity-0 group-hover:max-h-14 group-hover:opacity-100"
                           )}
                         >
                           <AppointmentChip apt={apt} onSelect={onSelect} />
                         </div>
                       ))}
                       {extra > 0 && (
-                        <div className="overflow-hidden transition-all duration-300 ease-out max-h-5 opacity-100 group-hover:max-h-0 group-hover:opacity-0">
+                        <div className="overflow-hidden transition-all duration-150 ease-out max-h-5 opacity-100 group-hover:max-h-0 group-hover:opacity-0">
                           <span className="block pl-1 text-[10px] font-medium text-muted-foreground">
                             +{extra} more
                           </span>
@@ -320,7 +320,7 @@ function AppointmentChip({
         e.stopPropagation();
         onSelect(apt.id);
       }}
-      className="flex items-center gap-1 truncate rounded-md border border-border/70 bg-background px-1.5 py-1 text-[10px] font-medium text-foreground/85 shadow-[0_1px_0_rgba(0,0,0,0.02)] transition-colors hover:border-ai/40 hover:bg-ai-soft/50"
+      className="flex items-center gap-1 truncate rounded-md border border-border/70 bg-background px-1.5 py-0.5 text-[10px] font-medium text-foreground/85 shadow-[0_1px_0_rgba(0,0,0,0.02)] transition-colors hover:border-ai/40 hover:bg-ai-soft/50"
     >
       <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${stageDot[apt.stage]}`} />
       <span className="num truncate text-muted-foreground">{apt.time}</span>
