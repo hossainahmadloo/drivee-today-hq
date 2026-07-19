@@ -44,7 +44,7 @@ const stages: Stage[] = [
     fromPrev: 81,
     benchmark: 68,
     trend: "up",
-    trendDelta: "+5 pts",
+    trendDelta: "+5%",
     note: "First 2-way reply within 24h",
   },
   {
@@ -54,7 +54,7 @@ const stages: Stage[] = [
     fromPrev: 37,
     benchmark: 28,
     trend: "up",
-    trendDelta: "+4 pts",
+    trendDelta: "+4%",
   },
   {
     key: "confirm",
@@ -72,7 +72,7 @@ const stages: Stage[] = [
     fromPrev: 87,
     benchmark: 78,
     trend: "up",
-    trendDelta: "+3 pts",
+    trendDelta: "+3%",
   },
   {
     key: "sold",
@@ -81,7 +81,7 @@ const stages: Stage[] = [
     fromPrev: 38,
     benchmark: 36,
     trend: "up",
-    trendDelta: "+1 pt",
+    trendDelta: "+1%",
   },
 ];
 
@@ -212,7 +212,7 @@ export function TabFunnel() {
                           }`}
                         >
                           {diff > 0 ? "+" : ""}
-                          {diff} pts
+                          {diff}%
                         </span>
                       )}
                     </div>
@@ -232,7 +232,7 @@ export function TabFunnel() {
           label="Biggest leak"
           headline={`${biggestLeak.from} → ${biggestLeak.to}`}
           metric={`${biggestLeak.fromPrev}% vs ${biggestLeak.benchmark}% bench`}
-          detail={`Lost ${biggestLeak.leak.toLocaleString()} (${Math.round(biggestLeak.leakPct)}%) at this step. ${biggestLeak.delta < 0 ? `That's ${Math.abs(biggestLeak.delta)} pts behind industry.` : "Inside industry range, but the largest absolute drop in your funnel."}`}
+          detail={`Lost ${biggestLeak.leak.toLocaleString()} (${Math.round(biggestLeak.leakPct)}%) at this step. ${biggestLeak.delta < 0 ? `That's ${Math.abs(biggestLeak.delta)}% behind industry.` : "Inside industry range, but the largest absolute drop in your funnel."}`}
           action="Audit this stage"
         />
         <DropoffCard
@@ -250,7 +250,7 @@ export function TabFunnel() {
           label="Strongest stage"
           headline={`${strength.from} → ${strength.to}`}
           metric={`${strength.fromPrev}% vs ${strength.benchmark}% bench`}
-          detail={`+${strength.delta} pts above industry — protect this with the workflow that's driving it.`}
+          detail={`+${strength.delta}% above industry — protect this with the workflow that's driving it.`}
           action="See driver"
         />
       </section>
