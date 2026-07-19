@@ -332,6 +332,30 @@ export function ConversationWorkspace({
 
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
+  const [mediaOpen, setMediaOpen] = useState(false);
+  const sharedMedia = useMemo(() => {
+    const items: {
+      media: MediaItem;
+      messageId: string;
+      author: string;
+      time?: string;
+      date?: string;
+    }[] = [];
+    messages.forEach((m) => {
+      if (!m.media?.length) return;
+      m.media.forEach((media) => {
+        if (media.uploading) return;
+        items.push({
+          media,
+          messageId: m.id,
+          author: authorOf(m) || m.author || "—",
+          time: m.time,
+          date: m.date,
+        });
+      });
+    });
+    return items;
+  }, [messages]);
   const searchInputRef = useRef<HTMLInputElement>(null);
   useEffect(() => {
     if (searchOpen) {
