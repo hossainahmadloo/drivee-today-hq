@@ -170,6 +170,8 @@ export function CustomerDrawerHeader({
   badgeContent,
   /** Metadata under the name (id, source, created, appointment context, …). */
   meta,
+  /** Optional content rendered under the metadata row (e.g. context cards). */
+  belowMeta,
   /** Open in new / external link click. */
   onOpenExternal,
   /** Close drawer. */
@@ -178,6 +180,7 @@ export function CustomerDrawerHeader({
   badge?: { label: string; tone?: "neutral" | "success" | "warning" | "destructive" | "ai" };
   badgeContent?: React.ReactNode;
   meta?: HeaderMeta;
+  belowMeta?: React.ReactNode;
   onOpenExternal?: () => void;
   onClose: () => void;
 }) {
