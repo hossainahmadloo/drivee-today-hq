@@ -88,6 +88,7 @@ export function TabAiImpact() {
       {/* AI vs manual chart */}
       <Panel
         title="AI vs manual touches"
+        info="Weekly split of AI-handled vs manually sent customer touches."
         action={
           <div className="flex items-center gap-3 text-[11px] text-muted-foreground">
             <span className="flex items-center gap-1.5">
