@@ -4,7 +4,6 @@ import { PolarAngleAxis, PolarGrid, Radar, RadarChart, ResponsiveContainer } fro
 import { ArrowRight, Heart, Sparkles, Users } from "lucide-react";
 import { Panel, PanelCard } from "@/components/ui/panel";
 import { StatusBadge, type StatusTone } from "@/components/ui/status-badge";
-import { ChartInfo } from "@/components/insights/chart-info";
 import { repRows, type BenchVerdict, type RepRow } from "@/lib/insights-data";
 
 // Soft, non-punitive labels aligned with Coach module
