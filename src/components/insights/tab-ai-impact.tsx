@@ -333,7 +333,11 @@ function SaveRateCard() {
   const offset = c - (aiSaveRate / 100) * c;
 
   return (
-    <Panel title="AI save rate" icon={<ShieldCheck className="h-3 w-3 text-ai" />}>
+    <Panel
+      title="AI save rate"
+      icon={<ShieldCheck className="h-3 w-3 text-ai" />}
+      info="Share of at-risk leads or appointments recovered through AI outreach."
+    >
       <h3 className="px-1 text-[14px] font-semibold tracking-tight text-foreground">
         Stalled leads brought back to life
       </h3>
