@@ -1,8 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
-import { Sparkles, MessageSquare } from "lucide-react";
+import { Sparkles, MessageSquare, Archive, ArrowUpRight, X } from "lucide-react";
 
 import { Panel, PanelCard } from "@/components/ui/panel";
+import { Sheet, SheetContent } from "@/components/ui/sheet";
 
 export const Route = createFileRoute("/teams")({
   head: () => ({
@@ -147,6 +148,8 @@ type Filter = "All threads" | "Mentioning me" | "Unread";
 
 function TeamsPage() {
   const [filter, setFilter] = useState<Filter>("All threads");
+  const [activeThread, setActiveThread] = useState<Thread | null>(null);
+  const [archivedOpen, setArchivedOpen] = useState(false);
 
   const threads = mockThreads.filter((t) => {
     if (filter === "Unread") return t.unread > 0;
@@ -172,29 +175,39 @@ function TeamsPage() {
           title="Threads"
           count={threads.length}
           action={
-            <div className="inline-flex rounded-md border border-border bg-muted p-0.5">
-              {(["All threads", "Mentioning me", "Unread"] as Filter[]).map((f) => (
-                <button
-                  key={f}
-                  onClick={() => setFilter(f)}
-                  className={`rounded px-3 py-1 text-[12px] font-medium transition-colors ${
-                    filter === f
-                      ? "bg-card text-foreground shadow-sm"
-                      : "text-muted-foreground hover:text-foreground"
-                  }`}
-                >
-                  {f}
-                </button>
-              ))}
+            <div className="flex items-center gap-2">
+              <div className="inline-flex rounded-md border border-border bg-muted p-0.5">
+                {(["All threads", "Mentioning me", "Unread"] as Filter[]).map((f) => (
+                  <button
+                    key={f}
+                    onClick={() => setFilter(f)}
+                    className={`rounded px-3 py-1 text-[12px] font-medium transition-colors ${
+                      filter === f
+                        ? "bg-card text-foreground shadow-sm"
+                        : "text-muted-foreground hover:text-foreground"
+                    }`}
+                  >
+                    {f}
+                  </button>
+                ))}
+              </div>
+              <button
+                onClick={() => setArchivedOpen(true)}
+                className="inline-flex items-center gap-1.5 rounded-md border border-border bg-card px-2.5 py-1 text-[12px] font-medium text-muted-foreground transition-colors hover:text-foreground"
+              >
+                <Archive className="h-3.5 w-3.5" />
+                Archived
+              </button>
             </div>
           }
         >
           <PanelCard className="flex flex-col divide-y divide-border/60 overflow-hidden p-0">
             {threads.map((t) => (
-              <a
+              <button
                 key={t.id}
-                href={`/conversations2?lead=${t.leadId}#team`}
-                className="group flex items-center gap-4 px-3.5 py-2.5 transition-colors hover:bg-muted/40"
+                type="button"
+                onClick={() => setActiveThread(t)}
+                className="group flex items-center gap-4 px-3.5 py-2.5 text-left transition-colors hover:bg-muted/40"
               >
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-2">
@@ -243,7 +256,7 @@ function TeamsPage() {
                     </span>
                   )}
                 </div>
-              </a>
+              </button>
             ))}
           </PanelCard>
         </Panel>
@@ -253,12 +266,128 @@ function TeamsPage() {
           <span className="text-[11px] text-muted-foreground">
             Threads archive when deals are marked Sold or Lost.
           </span>
-          <button className="text-[11px] font-medium text-muted-foreground hover:text-foreground hover:underline">
-            View archived threads
-          </button>
           <div className="h-px flex-1 bg-border" />
         </div>
       </div>
+
+      <ThreadDetailSheet
+        thread={activeThread}
+        onClose={() => setActiveThread(null)}
+      />
+
+      <Sheet open={archivedOpen} onOpenChange={setArchivedOpen}>
+        <SheetContent side="right" className="w-full sm:max-w-md">
+          <div className="flex h-full flex-col">
+            <div className="flex items-center gap-2 border-b border-border px-5 py-4">
+              <Archive className="h-4 w-4 text-muted-foreground" />
+              <h3 className="text-sm font-semibold text-foreground">Archived threads</h3>
+            </div>
+            <div className="flex-1 overflow-y-auto p-5 text-sm text-muted-foreground">
+              No archived threads yet. Threads move here automatically when deals are marked Sold or Lost.
+            </div>
+          </div>
+        </SheetContent>
+      </Sheet>
     </div>
+  );
+}
+
+function ThreadDetailSheet({
+  thread,
+  onClose,
+}: {
+  thread: Thread | null;
+  onClose: () => void;
+}) {
+  return (
+    <Sheet open={!!thread} onOpenChange={(o) => !o && onClose()}>
+      <SheetContent side="right" className="w-full sm:max-w-lg p-0">
+        {thread && (
+          <div className="flex h-full flex-col">
+            <div className="border-b border-border px-5 py-4">
+              <div className="flex items-start justify-between gap-3">
+                <div className="min-w-0">
+                  <div className="flex items-center gap-2">
+                    <MessageSquare className="h-3.5 w-3.5 text-muted-foreground" />
+                    <span className="truncate text-[14px] font-bold text-foreground">
+                      {thread.channel}
+                    </span>
+                  </div>
+                  <p className="mt-1 text-[12px] text-muted-foreground">
+                    {thread.customer} · {thread.vehicle} ·{" "}
+                    <span className="font-medium text-foreground">{thread.stage}</span>
+                  </p>
+                </div>
+                <button
+                  onClick={onClose}
+                  className="rounded-md p-1 text-muted-foreground hover:bg-muted hover:text-foreground"
+                  aria-label="Close"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
+              <div className="mt-3 flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <span className="text-[11px] text-muted-foreground">Members</span>
+                  <div className="flex -space-x-1">
+                    {thread.members.map((m, i) => (
+                      <div
+                        key={i}
+                        className={`flex h-5 w-5 items-center justify-center rounded-full ring-2 ring-card text-[9px] font-semibold text-white ${m.color}`}
+                      >
+                        {m.initials}
+                      </div>
+                    ))}
+                  </div>
+                </div>
+                <a
+                  href={`/conversations2?lead=${thread.leadId}#team`}
+                  className="inline-flex items-center gap-1.5 rounded-md border border-border bg-card px-2.5 py-1 text-[12px] font-medium text-foreground transition-colors hover:bg-muted"
+                >
+                  Open conversation
+                  <ArrowUpRight className="h-3.5 w-3.5" />
+                </a>
+              </div>
+            </div>
+            <div className="flex-1 space-y-3 overflow-y-auto px-5 py-4">
+              <div className="flex items-start gap-2">
+                <div
+                  className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[10px] font-semibold text-white ${thread.previewAuthor.color}`}
+                >
+                  {thread.previewAuthor.isSofia ? (
+                    <Sparkles className="h-3 w-3" />
+                  ) : (
+                    thread.previewAuthor.initials
+                  )}
+                </div>
+                <div className="min-w-0">
+                  <div className="flex items-center gap-2">
+                    <span className="text-[12px] font-semibold text-foreground">
+                      {thread.previewAuthor.name}
+                    </span>
+                    <span className="text-[11px] text-muted-foreground">{thread.time}</span>
+                  </div>
+                  <p className="mt-0.5 text-[13px] leading-relaxed text-foreground">
+                    {thread.preview}
+                  </p>
+                </div>
+              </div>
+            </div>
+            <div className="border-t border-border p-4">
+              <textarea
+                placeholder="Reply to the team…"
+                className="w-full resize-none rounded-md border border-border bg-card px-3 py-2 text-[13px] text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-ring"
+                rows={3}
+              />
+              <div className="mt-2 flex justify-end">
+                <button className="rounded-md bg-primary px-3 py-1.5 text-[12px] font-medium text-primary-foreground hover:bg-primary/90">
+                  Send
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+      </SheetContent>
+    </Sheet>
   );
 }
