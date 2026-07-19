@@ -238,6 +238,7 @@ function PaceTracker() {
     <Panel
       title="Weekly pace"
       className="h-full"
+      info="Compares actual appointments booked against your daily target."
       action={<StatusBadge tone="positive">{pacePct}% of target</StatusBadge>}
     >
       <h3 className="px-1 text-[15px] font-semibold tracking-tight text-foreground">
