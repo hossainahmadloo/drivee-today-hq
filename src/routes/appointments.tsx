@@ -193,6 +193,16 @@ function AppointmentsPage() {
               <CalendarDays className="h-3 w-3" /> Calendar
             </button>
           </div>
+
+          {view === "list" && (
+            <SortControl
+              sortKey={sortKey}
+              sortDir={sortDir}
+              onKeyChange={setSortKey}
+              onDirChange={setSortDir}
+            />
+          )}
+
           <button
             onClick={() => setNewOpen(true)}
             className="flex items-center gap-1 rounded-lg bg-foreground px-2.5 py-1.5 text-[12px] font-semibold text-background shadow-soft transition-opacity hover:opacity-90"
