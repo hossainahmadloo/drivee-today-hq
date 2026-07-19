@@ -88,6 +88,9 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { LeadSlideover } from "@/components/leads/lead-slideover";
+import { leads as allLeadsData } from "@/lib/leads-data";
+import type { Lead, LeadStatus } from "@/lib/leads-data";
 
 export type MessageRole =
   | "customer"
@@ -430,6 +433,55 @@ export function ConversationWorkspace({
   }, [lead.id]);
   const tempCurrent = tempOptions.find((t) => t.key === temperature)!;
 
+  const [leadPanelOpen, setLeadPanelOpen] = useState(false);
+  const leadForPanel: Lead = useMemo(() => {
+    const displayName = `${contact.firstName} ${contact.lastName}`.trim() || lead.name;
+    const match = allLeadsData.find(
+      (l) => l.customer.toLowerCase() === displayName.toLowerCase(),
+    );
+    if (match) return match;
+    const stageToStatus: Record<FunnelStage, LeadStatus> = {
+      Fresh: "New",
+      Contacted: "Working",
+      Engaged: "Working",
+      Hot: "Working",
+      Appt: "Appt set",
+      Sold: "Sold",
+    };
+    const initials = displayName
+      .split(" ")
+      .map((p) => p[0])
+      .filter(Boolean)
+      .slice(0, 2)
+      .join("")
+      .toUpperCase();
+    return {
+      id: lead.id,
+      customer: displayName,
+      initials: initials || "??",
+      email: contact.email,
+      phone: contact.phone,
+      vehicle: lead.vehicle,
+      budget: 0,
+      status: stageToStatus[activeStage] ?? "Working",
+      source: "AutoTrader",
+      rep: "Unassigned",
+      lastActivity: "Recent activity",
+      lastActivityRel: lead.lastActivity,
+      channel: "SMS",
+      score: 78,
+      scoreReasons: ["Active in conversation"],
+      scoreBreakdown: [
+        { label: "Engagement", weight: 40 },
+        { label: "Recency", weight: 38 },
+      ],
+      nextAction: "Follow up",
+      segments: [],
+      createdAt: "recently",
+      bestContactMethod: "text",
+    };
+  }, [lead.id, lead.name, lead.vehicle, lead.lastActivity, activeStage, contact]);
+
   return (
     <div className="flex min-w-0 flex-1 flex-col bg-background md:min-w-[var(--workspace-min)]">
       {/* (a) Lead Header Strip */}
@@ -437,7 +489,14 @@ export function ConversationWorkspace({
         <div className="flex items-start justify-between gap-4">
           <div className="min-w-0">
             <h1 className="text-xl font-semibold text-foreground">
-              {`${contact.firstName} ${contact.lastName}`.trim() || lead.name}
+              <button
+                type="button"
+                onClick={() => setLeadPanelOpen(true)}
+                className="rounded-sm text-left transition-colors hover:text-ai focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                title="Open lead details"
+              >
+                {`${contact.firstName} ${contact.lastName}`.trim() || lead.name}
+              </button>
             </h1>
             <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-muted-foreground">
               <span className="inline-flex items-center gap-1">
