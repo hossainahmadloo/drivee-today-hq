@@ -60,7 +60,11 @@ export function TabTeam() {
   return (
     <div className="space-y-4">
       {/* Soft team summary */}
-      <Panel title="Team contribution" icon={<Heart className="h-3 w-3 text-ai" />}>
+      <Panel
+        title="Team contribution"
+        icon={<Heart className="h-3 w-3 text-ai" />}
+        info="Groups reps by performance trend to guide coaching focus and 1:1s."
+      >
         <div className="flex flex-wrap items-start justify-between gap-4 px-1">
           <div>
             <h3 className="text-[16px] font-semibold tracking-tight text-foreground">
@@ -99,6 +103,7 @@ export function TabTeam() {
       {/* Roster scorecard */}
       <Panel
         title="Roster"
+        info="Soft scorecard of rep activity — not a leaderboard."
         action={
           <span className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
             <Users className="h-3 w-3" /> {repRows.length} reps
@@ -201,7 +206,7 @@ function ResponseDistribution({
     { key: "slow", label: "Over 15 min", count: dist.slow, tone: "bg-ai", text: "text-ai" },
   ];
   return (
-    <Panel title="Response time">
+    <Panel title="Response time" info="Distribution of first-reply speed across the team.">
       <h3 className="px-1 text-[14px] font-semibold tracking-tight text-foreground">
         Where the team lands on first reply
       </h3>
@@ -248,7 +253,7 @@ function ResponseDistribution({
 
 function SkillRadar({ data }: { data: { skill: string; value: number }[] }) {
   return (
-    <Panel title="Team skills">
+    <Panel title="Team skills" info="Aggregated skill strengths and growth areas across the team.">
       <h3 className="px-1 text-[14px] font-semibold tracking-tight text-foreground">
         Strengths and growth areas
       </h3>
@@ -283,7 +288,7 @@ function SkillRadar({ data }: { data: { skill: string; value: number }[] }) {
 function Coverage({ data }: { data: { day: string; staffed: number; demand: number }[] }) {
   const max = Math.max(...data.flatMap((d) => [d.staffed, d.demand])) + 1;
   return (
-    <Panel title="Coverage & utilization">
+    <Panel title="Coverage & utilization" info="Compares scheduled staff to expected lead demand by day.">
       <h3 className="px-1 text-[14px] font-semibold tracking-tight text-foreground">
         Staffing vs lead demand
       </h3>

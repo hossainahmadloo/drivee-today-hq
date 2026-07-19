@@ -87,6 +87,7 @@ export function TabAiImpact() {
       {/* AI vs manual chart */}
       <Panel
         title="AI vs manual touches"
+        info="Weekly split of AI-handled vs manually sent customer touches."
         action={
           <div className="flex items-center gap-3 text-[11px] text-muted-foreground">
             <span className="flex items-center gap-1.5">
@@ -331,7 +332,11 @@ function SaveRateCard() {
   const offset = c - (aiSaveRate / 100) * c;
 
   return (
-    <Panel title="AI save rate" icon={<ShieldCheck className="h-3 w-3 text-ai" />}>
+    <Panel
+      title="AI save rate"
+      icon={<ShieldCheck className="h-3 w-3 text-ai" />}
+      info="Share of at-risk leads or appointments recovered through AI outreach."
+    >
       <h3 className="px-1 text-[14px] font-semibold tracking-tight text-foreground">
         Stalled leads brought back to life
       </h3>
@@ -403,7 +408,11 @@ function ResponseTimeCard() {
     { label: "With Drivee", v: after, fill: "var(--ai)" },
   ];
   return (
-    <Panel title="Response time lift" icon={<Zap className="h-3 w-3 text-ai" />}>
+    <Panel
+      title="Response time lift"
+      icon={<Zap className="h-3 w-3 text-ai" />}
+      info="How AI-first replies reduce average first response time."
+    >
       <h3 className="px-1 text-[14px] font-semibold tracking-tight text-foreground">
         First-reply speed, with vs without
       </h3>
@@ -455,7 +464,11 @@ function HandoffEffectiveness() {
     { label: "Escalated to human", value: "2%" },
   ];
   return (
-    <Panel title="AI handoff effectiveness" icon={<Bot className="h-3 w-3 text-ai" />}>
+    <Panel
+      title="AI handoff effectiveness"
+      icon={<Bot className="h-3 w-3 text-ai" />}
+      info="Quality of AI-to-rep handoffs, including context score and rep takeover time."
+    >
       <h3 className="px-1 text-[14px] font-semibold tracking-tight text-foreground">
         Reps trust what AI sends
       </h3>
@@ -498,6 +511,7 @@ function WorkflowAutomation() {
     <Panel
       title="Workflow automation"
       icon={<Zap className="h-3 w-3 text-ai" />}
+      info="Touches and revenue influenced by active automations this week."
       className="lg:col-span-3"
     >
       <div className="flex items-end justify-between px-1">
@@ -540,6 +554,7 @@ function NoShowRecoveryImpact() {
     <Panel
       title="No-show recovery impact"
       icon={<CalendarX2 className="h-3 w-3 text-warning" />}
+      info="Appointments rescheduled and revenue recovered from missed appointments."
       className="lg:col-span-2"
     >
       <h3 className="px-1 text-[14px] font-semibold tracking-tight text-foreground">

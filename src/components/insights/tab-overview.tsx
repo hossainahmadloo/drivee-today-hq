@@ -28,6 +28,7 @@ import {
 } from "lucide-react";
 import { Panel, PanelCard } from "@/components/ui/panel";
 import { StatusBadge } from "@/components/ui/status-badge";
+import { ChartInfo } from "@/components/insights/chart-info";
 import { trafficSeries } from "@/lib/insights-data";
 
 type Bench = "above" | "at" | "below";
@@ -44,6 +45,7 @@ type Metric = {
   icon: React.ElementType;
   spark: { v: number }[];
   positive: boolean; // does the trend direction count as good
+  info: string;
 };
 
 const metrics: Metric[] = [
@@ -58,6 +60,7 @@ const metrics: Metric[] = [
     icon: Users,
     positive: true,
     spark: [320, 340, 360, 350, 380, 395, 412].map((v) => ({ v })),
+    info: "Total inbound lead volume across all sources and channels.",
   },
   {
     id: "response",
@@ -70,6 +73,7 @@ const metrics: Metric[] = [
     icon: Clock,
     positive: true,
     spark: [18, 16, 14, 12, 11, 10, 8].map((v) => ({ v })),
+    info: "Average first-response time to new leads.",
   },
   {
     id: "appt",
@@ -82,6 +86,7 @@ const metrics: Metric[] = [
     icon: CalendarCheck,
     positive: true,
     spark: [22, 24, 25, 26, 27, 28, 30].map((v) => ({ v })),
+    info: "Share of leads that scheduled an appointment.",
   },
   {
     id: "show",
@@ -94,6 +99,7 @@ const metrics: Metric[] = [
     icon: Target,
     positive: true,
     spark: [62, 64, 66, 65, 68, 70, 71].map((v) => ({ v })),
+    info: "Confirmed appointments that actually showed up.",
   },
   {
     id: "close",
@@ -106,6 +112,7 @@ const metrics: Metric[] = [
     icon: TrendingUp,
     positive: true,
     spark: [34, 35, 36, 36, 37, 38, 38].map((v) => ({ v })),
+    info: "Share of appointments that converted to a sale.",
   },
   {
     id: "rev",
@@ -118,6 +125,7 @@ const metrics: Metric[] = [
     icon: DollarSign,
     positive: true,
     spark: [98, 110, 118, 124, 132, 140, 148].map((v) => ({ v })),
+    info: "Attributed revenue from leads handled this period.",
   },
   {
     id: "gross",
@@ -130,6 +138,7 @@ const metrics: Metric[] = [
     icon: Sparkles,
     positive: true,
     spark: [2680, 2700, 2710, 2740, 2780, 2810, 2840].map((v) => ({ v })),
+    info: "Average front-end gross profit per vehicle sold.",
   },
   {
     id: "ai",
@@ -142,6 +151,7 @@ const metrics: Metric[] = [
     icon: Bot,
     positive: true,
     spark: [42, 46, 50, 54, 57, 60, 62].map((v) => ({ v })),
+    info: "Inbound touches where AI assisted or handled the reply.",
   },
 ];
 
@@ -174,10 +184,13 @@ function MetricCard({ m, i }: { m: Metric; i: number }) {
           </span>
           <span className="text-[11.5px] font-medium text-muted-foreground">{m.label}</span>
         </div>
-        <span className={`flex items-center gap-1 text-[10.5px] font-medium ${benchTone[m.bench]}`}>
-          <span className={`h-1.5 w-1.5 rounded-full ${benchDot[m.bench]}`} />
-          {m.bench === "above" ? "Above" : m.bench === "at" ? "At" : "Below"}
-        </span>
+        <div className="flex items-center gap-1">
+          <ChartInfo text={m.info} />
+          <span className={`flex items-center gap-1 text-[10.5px] font-medium ${benchTone[m.bench]}`}>
+            <span className={`h-1.5 w-1.5 rounded-full ${benchDot[m.bench]}`} />
+            {m.bench === "above" ? "Above" : m.bench === "at" ? "At" : "Below"}
+          </span>
+        </div>
       </div>
 
       <div className="flex items-end justify-between gap-2">
@@ -225,6 +238,7 @@ function PaceTracker() {
     <Panel
       title="Weekly pace"
       className="h-full"
+      info="Compares actual appointments booked against your daily target."
       action={<StatusBadge tone="positive">{pacePct}% of target</StatusBadge>}
     >
       <h3 className="px-1 text-[15px] font-semibold tracking-tight text-foreground">
@@ -297,6 +311,7 @@ function NoShowRecovery() {
     <Panel
       title="No-show recovery"
       icon={<CalendarX2 className="h-3 w-3 text-warning" />}
+      info="Shows how many missed appointments were reached, rescheduled, and recovered to sold."
       action={
         <span className="rounded-md border border-border bg-card px-1.5 py-0.5 font-mono text-[11px] font-semibold text-foreground">
           {total} this wk
@@ -400,6 +415,7 @@ export function TabOverview() {
         <Panel
           title="This week"
           className="lg:col-span-2"
+          info="Tracks lead volume, appointments set, and vehicles sold day-by-day so you can spot demand patterns."
           action={
             <div className="flex items-center gap-3 text-[11px] text-muted-foreground">
               <span className="flex items-center gap-1.5">
@@ -494,6 +510,7 @@ export function TabOverview() {
         <Panel
           title="Pipeline exposure"
           className="lg:col-span-2"
+          info="Highlights deals that have stalled and may need AI or rep intervention."
           action={<StatusBadge tone="warning">7 at risk</StatusBadge>}
         >
           <h3 className="px-1 text-[15px] font-semibold tracking-tight text-foreground">

@@ -119,6 +119,7 @@ export function TabFunnel() {
     <div className="space-y-4">
       <Panel
         title="Conversion funnel"
+        info="Lead-to-sale flow with industry benchmarks at each stage."
         action={
           <div className="flex items-center gap-3 text-[11px] text-muted-foreground">
             <span className="inline-flex items-center gap-1.5">
@@ -322,7 +323,11 @@ function NoShowFunnel() {
   const recoveryRate = Math.round((recoveredSold / noShows) * 100);
 
   return (
-    <Panel title="No-show recovery" icon={<CalendarX2 className="h-3 w-3 text-warning" />}>
+    <Panel
+      title="No-show recovery"
+      icon={<CalendarX2 className="h-3 w-3 text-warning" />}
+      info="Second-chance funnel for missed appointments."
+    >
       <div className="flex flex-wrap items-end justify-between gap-3 px-1">
         <div>
           <h3 className="text-[16px] font-semibold tracking-tight text-foreground">

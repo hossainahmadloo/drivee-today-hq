@@ -97,6 +97,7 @@ export function TabWorkflows() {
       {/* Workflow ranking */}
       <Panel
         title="Which workflows are paying off"
+        info="Workflows ranked by attributed revenue, sales influenced, and hours saved."
         action={
           <button className="inline-flex items-center gap-1 text-[11.5px] font-medium text-muted-foreground transition-colors hover:text-foreground">
             Manage in Workflows <ArrowRight className="h-3 w-3" />
@@ -261,6 +262,7 @@ function CadenceHeatmap() {
     <Panel
       title="Cadence heatmap"
       className="lg:col-span-2"
+      info="When automated touches are sent most often across days and time blocks."
       action={<span className="text-[11px] text-muted-foreground">Touches sent · last 7 days</span>}
     >
       <h3 className="px-1 text-[14px] font-semibold tracking-tight text-foreground">
@@ -384,6 +386,7 @@ function TriggerActivity() {
   return (
     <Panel
       title="Trigger activity"
+      info="Events that caused automations to fire this week."
       action={
         <span className="text-[11px] text-muted-foreground">
           {total.toLocaleString()} events this week
