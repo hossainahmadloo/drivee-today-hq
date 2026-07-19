@@ -409,7 +409,11 @@ function ResponseTimeCard() {
     { label: "With Drivee", v: after, fill: "var(--ai)" },
   ];
   return (
-    <Panel title="Response time lift" icon={<Zap className="h-3 w-3 text-ai" />}>
+    <Panel
+      title="Response time lift"
+      icon={<Zap className="h-3 w-3 text-ai" />}
+      info="How AI-first replies reduce average first response time."
+    >
       <h3 className="px-1 text-[14px] font-semibold tracking-tight text-foreground">
         First-reply speed, with vs without
       </h3>
