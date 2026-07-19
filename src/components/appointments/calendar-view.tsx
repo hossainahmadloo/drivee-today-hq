@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import { ChevronLeft, ChevronRight, AlertTriangle } from "lucide-react";
+import { cn } from "@/lib/utils";
 import type { Appointment, ApptStage } from "@/lib/appointments-data";
 import { Panel, PanelCard } from "@/components/ui/panel";
 import { StatusBadge } from "@/components/ui/status-badge";
@@ -193,33 +194,33 @@ export function CalendarView({
                     {atRisk}
                   </StatusBadge>
                 )}
-                <div className="space-y-1">
-                  {/* Collapsed preview */}
-                  <div className="space-y-1 group-hover:hidden">
-                    {visible.map((apt) => (
-                      <AppointmentChip
-                        key={apt.id}
-                        apt={apt}
-                        onSelect={onSelect}
-                      />
-                    ))}
-                    {extra > 0 && (
-                      <span className="block pl-1 text-[10px] font-medium text-muted-foreground">
-                        +{extra} more
-                      </span>
-                    )}
-                  </div>
-                  {/* Expanded on hover */}
-                  <div className="hidden space-y-1 group-hover:block">
-                    {dayApts.map((apt) => (
-                      <AppointmentChip key={apt.id} apt={apt} onSelect={onSelect} />
-                    ))}
-                    {dayApts.length === 0 && (
-                      <span className="block pl-1 text-[10px] text-muted-foreground/70">
-                        No events
-                      </span>
-                    )}
-                  </div>
+                <div className="space-y-1 overflow-hidden transition-all duration-300 ease-out max-h-[120px] group-hover:max-h-[480px]">
+                  {dayApts.length === 0 ? (
+                    <span className="block pl-1 text-[10px] text-muted-foreground/70">
+                      No events
+                    </span>
+                  ) : (
+                    <>
+                      {dayApts.map((apt, idx) => (
+                        <div
+                          key={apt.id}
+                          className={cn(
+                            "overflow-hidden transition-all duration-300 ease-out",
+                            idx >= 3 && "max-h-0 opacity-0 group-hover:max-h-16 group-hover:opacity-100"
+                          )}
+                        >
+                          <AppointmentChip apt={apt} onSelect={onSelect} />
+                        </div>
+                      ))}
+                      {extra > 0 && (
+                        <div className="overflow-hidden transition-all duration-300 ease-out max-h-5 opacity-100 group-hover:max-h-0 group-hover:opacity-0">
+                          <span className="block pl-1 text-[10px] font-medium text-muted-foreground">
+                            +{extra} more
+                          </span>
+                        </div>
+                      )}
+                    </>
+                  )}
                 </div>
               </button>
             );
