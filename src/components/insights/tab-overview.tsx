@@ -60,6 +60,7 @@ const metrics: Metric[] = [
     icon: Users,
     positive: true,
     spark: [320, 340, 360, 350, 380, 395, 412].map((v) => ({ v })),
+    info: "Total inbound lead volume across all sources and channels.",
   },
   {
     id: "response",
@@ -72,6 +73,7 @@ const metrics: Metric[] = [
     icon: Clock,
     positive: true,
     spark: [18, 16, 14, 12, 11, 10, 8].map((v) => ({ v })),
+    info: "Average first-response time to new leads.",
   },
   {
     id: "appt",
@@ -84,6 +86,7 @@ const metrics: Metric[] = [
     icon: CalendarCheck,
     positive: true,
     spark: [22, 24, 25, 26, 27, 28, 30].map((v) => ({ v })),
+    info: "Share of leads that scheduled an appointment.",
   },
   {
     id: "show",
@@ -96,6 +99,7 @@ const metrics: Metric[] = [
     icon: Target,
     positive: true,
     spark: [62, 64, 66, 65, 68, 70, 71].map((v) => ({ v })),
+    info: "Confirmed appointments that actually showed up.",
   },
   {
     id: "close",
@@ -108,6 +112,7 @@ const metrics: Metric[] = [
     icon: TrendingUp,
     positive: true,
     spark: [34, 35, 36, 36, 37, 38, 38].map((v) => ({ v })),
+    info: "Share of appointments that converted to a sale.",
   },
   {
     id: "rev",
@@ -120,6 +125,7 @@ const metrics: Metric[] = [
     icon: DollarSign,
     positive: true,
     spark: [98, 110, 118, 124, 132, 140, 148].map((v) => ({ v })),
+    info: "Attributed revenue from leads handled this period.",
   },
   {
     id: "gross",
@@ -132,6 +138,7 @@ const metrics: Metric[] = [
     icon: Sparkles,
     positive: true,
     spark: [2680, 2700, 2710, 2740, 2780, 2810, 2840].map((v) => ({ v })),
+    info: "Average front-end gross profit per vehicle sold.",
   },
   {
     id: "ai",
@@ -144,6 +151,7 @@ const metrics: Metric[] = [
     icon: Bot,
     positive: true,
     spark: [42, 46, 50, 54, 57, 60, 62].map((v) => ({ v })),
+    info: "Inbound touches where AI assisted or handled the reply.",
   },
 ];
 
