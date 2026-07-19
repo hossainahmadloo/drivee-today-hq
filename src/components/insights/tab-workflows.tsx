@@ -263,6 +263,7 @@ function CadenceHeatmap() {
     <Panel
       title="Cadence heatmap"
       className="lg:col-span-2"
+      info="When automated touches are sent most often across days and time blocks."
       action={<span className="text-[11px] text-muted-foreground">Touches sent · last 7 days</span>}
     >
       <h3 className="px-1 text-[14px] font-semibold tracking-tight text-foreground">
