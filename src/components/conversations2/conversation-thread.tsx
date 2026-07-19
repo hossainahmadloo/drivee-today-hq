@@ -626,9 +626,6 @@ export function ConversationWorkspace({
           </div>
         </div>
 
-        <Dialog open={editOpen} onOpenChange={setEditOpen}>
-          {/* placeholder to anchor patch */}
-        </Dialog>
         <Dialog open={mediaOpen} onOpenChange={setMediaOpen}>
           <DialogContent className="sm:max-w-[640px]">
             <DialogHeader>
