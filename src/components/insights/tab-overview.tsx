@@ -184,10 +184,13 @@ function MetricCard({ m, i }: { m: Metric; i: number }) {
           </span>
           <span className="text-[11.5px] font-medium text-muted-foreground">{m.label}</span>
         </div>
-        <span className={`flex items-center gap-1 text-[10.5px] font-medium ${benchTone[m.bench]}`}>
-          <span className={`h-1.5 w-1.5 rounded-full ${benchDot[m.bench]}`} />
-          {m.bench === "above" ? "Above" : m.bench === "at" ? "At" : "Below"}
-        </span>
+        <div className="flex items-center gap-1">
+          <ChartInfo text={m.info} />
+          <span className={`flex items-center gap-1 text-[10.5px] font-medium ${benchTone[m.bench]}`}>
+            <span className={`h-1.5 w-1.5 rounded-full ${benchDot[m.bench]}`} />
+            {m.bench === "above" ? "Above" : m.bench === "at" ? "At" : "Below"}
+          </span>
+        </div>
       </div>
 
       <div className="flex items-end justify-between gap-2">
