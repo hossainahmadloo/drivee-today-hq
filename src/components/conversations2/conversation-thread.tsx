@@ -673,6 +673,11 @@ export function ConversationWorkspace({
           }}
         />
 
+        <LeadSlideover
+          lead={leadPanelOpen ? leadForPanel : null}
+          onClose={() => setLeadPanelOpen(false)}
+        />
+
         {/* Funnel progress */}
         <div className="mt-4 flex items-center gap-1.5">
           {stageOrder.map((s, i) => {
