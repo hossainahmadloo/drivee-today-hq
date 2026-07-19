@@ -13,7 +13,6 @@ import { DealershipProfilePage } from "@/components/settings/pages/dealership-pr
 import { ChannelsPage } from "@/components/settings/pages/channels";
 import { AiCustomizationPage } from "@/components/settings/pages/ai-customization";
 import { EmailMessagePage } from "@/components/settings/pages/email-message";
-import { EmailSignaturePage } from "@/components/settings/pages/email-signature";
 import { SmsMessagePage } from "@/components/settings/pages/sms-message";
 import { SpecialRulesPage } from "@/components/settings/pages/special-rules";
 import { UserManagementPage } from "@/components/settings/pages/user-management";
@@ -27,7 +26,6 @@ const VALID_SECTIONS: SettingsSectionId[] = [
   "billing",
   "ai-customization",
   "email-message",
-  "email-signature",
   "sms-message",
   "technical-questions",
   "special-rules",
@@ -70,8 +68,6 @@ function SettingsPage() {
         return <AiCustomizationPage />;
       case "email-message":
         return <EmailMessagePage />;
-      case "email-signature":
-        return <EmailSignaturePage />;
       case "sms-message":
         return <SmsMessagePage />;
       case "special-rules":
@@ -105,7 +101,7 @@ function SettingsPage() {
           </aside>
 
           <section className="min-w-0">
-            <div className="max-w-[880px]">
+            <div className={section === "email-message" ? "max-w-[1200px]" : "max-w-[880px]"}>
               <AnimatePresence mode="wait">
                 <motion.div
                   key={section}

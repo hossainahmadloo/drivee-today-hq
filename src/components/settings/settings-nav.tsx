@@ -23,7 +23,6 @@ export type SettingsSectionId =
   | "billing"
   | "ai-customization"
   | "email-message"
-  | "email-signature"
   | "sms-message"
   | "technical-questions"
   | "special-rules"
@@ -66,7 +65,6 @@ export const settingsGroups: SettingsNavGroup[] = [
     items: [
       { id: "ai-customization", label: "AI Customization", icon: SlidersHorizontal },
       { id: "email-message", label: "Email Message", icon: Mail },
-      { id: "email-signature", label: "Email Signature", icon: Mail },
       { id: "sms-message", label: "SMS Message", icon: MessageSquare },
       { id: "technical-questions", label: "Technical Questions", icon: ListChecks },
       { id: "special-rules", label: "Special Rules", icon: ListTodo },

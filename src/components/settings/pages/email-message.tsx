@@ -1,6 +1,6 @@
-import { useRef, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
-import { Info, Plus, Check, X } from "lucide-react";
+import { Info, Plus, Check, X, Building2, Phone, Mail, MapPin } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -16,6 +16,8 @@ import {
 } from "@/components/ui/dialog";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { Panel } from "@/components/ui/panel";
+import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
+import { Badge } from "@/components/ui/badge";
 import { SettingsSaveBar } from "../save-bar";
 
 function Token({ children }: { children: React.ReactNode }) {
@@ -28,102 +30,114 @@ function Token({ children }: { children: React.ReactNode }) {
 
 const TOKEN_PILLS = [
   "[Customer Name]",
-  "[Car Make & Model]",
-  "[Car Link]",
-  "[Your Name]",
-  "[Car Sentence]",
-  "[Dealership Name]",
+  "[Vehicle]",
+  "[Link]",
+  "[Dealer Name]",
+  "[Sofia]",
 ];
 
-type Template = { id: string; subject: React.ReactNode; body: React.ReactNode };
+type Template = { id: string; subject: string; body: string };
 
 const TEMPLATES: Template[] = [
   {
     id: "t1",
-    subject: (
-      <>
-        Inquiry on the <Token>[Vehicle]</Token> at <Token>[Dealer Name]</Token>
-      </>
-    ),
-    body: (
-      <>
-        Dear <Token>[Customer Name]</Token>, thank you for your inquiry on the{" "}
-        <Token>[Vehicle]</Token>. If you have any specific questions or would like to arrange a test
-        drive, please don't hesitate to let me know. We're happy to assist you at every step.
-      </>
-    ),
+    subject: "Inquiry on the [Vehicle] at [Dealer Name]",
+    body: "Dear [Customer Name], thank you for your inquiry on the [Vehicle]. If you have any specific questions or would like to arrange a test drive, please don't hesitate to let me know. We're happy to assist you at every step.",
   },
   {
     id: "t2",
-    subject: (
-      <>
-        Let's talk about the <Token>[Vehicle]</Token> you liked
-      </>
-    ),
-    body: (
-      <>
-        Hey <Token>[Customer Name]</Token>, thanks for checking out the <Token>[Vehicle]</Token> at{" "}
-        <Token>[Dealer Name]</Token>. We've got it ready for you. <Token>[Link]</Token> If you want
-        to take it for a spin or ask anything about it, just shoot me a message. Looking forward to
-        hearing from you.
-      </>
-    ),
+    subject: "Let's talk about the [Vehicle] you liked",
+    body: "Hey [Customer Name], thanks for checking out the [Vehicle] at [Dealer Name]. We've got it ready for you. [Link] If you want to take it for a spin or ask anything about it, just shoot me a message. Looking forward to hearing from you.",
   },
   {
     id: "t3",
-    subject: (
-      <>
-        Availability and finance options for the <Token>[Vehicle]</Token>
-      </>
-    ),
-    body: (
-      <>
-        Hello <Token>[Customer Name]</Token>, the <Token>[Vehicle]</Token> you're interested in is
-        currently available. <Token>[Link]</Token> You can find more details there. We also offer
-        various finance packages that may suit your needs. Please let me know if you would like more
-        details or to arrange a test drive.
-      </>
-    ),
+    subject: "Availability and finance options for the [Vehicle]",
+    body: "Hello [Customer Name], the [Vehicle] you're interested in is currently available. [Link] You can find more details there. We also offer various finance packages that may suit your needs. Please let me know if you would like more details or to arrange a test drive.",
   },
   {
     id: "t4",
-    subject: (
-      <>
-        <Token>[Vehicle]</Token> — perfect match for you
-      </>
-    ),
-    body: (
-      <>
-        Hi <Token>[Customer Name]</Token>, I'm excited to let you know about the{" "}
-        <Token>[Vehicle]</Token> you inquired about. <Token>[Link]</Token> Check it out here. Let me
-        know if you'd like more photos or a video walk-around.
-      </>
-    ),
+    subject: "[Vehicle] — perfect match for you",
+    body: "Hi [Customer Name], I'm excited to let you know about the [Vehicle] you inquired about. [Link] Check it out here. Let me know if you'd like more photos or a video walk-around.",
   },
 ];
 
-// Render plain text body interpolating bracket tokens as <Token> pills.
-function renderBody(text: string) {
+// Render text interpolating bracket tokens as <Token> pills.
+function renderTokens(text: string) {
   const parts = text.split(/(\[[^\]]+\])/g);
   return parts.map((p, i) =>
     /^\[[^\]]+\]$/.test(p) ? <Token key={i}>{p}</Token> : <span key={i}>{p}</span>,
   );
 }
 
+// Replace tokens with sample data for the live preview.
+const SAMPLE: Record<string, string> = {
+  "[Customer Name]": "John Smith",
+  "[Vehicle]": "2024 Honda Civic Sport",
+  "[Car Make & Model]": "2024 Honda Civic",
+  "[Car Link]": "drivecommand.com/inv/civic-2024",
+  "[Link]": "drivecommand.com/inv/civic-2024",
+  "[Your Name]": "Sofia",
+  "[Sofia]": "Sofia",
+  "[Car Sentence]": "a sporty 2024 Honda Civic in Radiant Red",
+  "[Dealership Name]": "Drive Command",
+  "[Dealer Name]": "Drive Command",
+};
+function fillSample(text: string) {
+  return text.replace(/\[[^\]]+\]/g, (m) => SAMPLE[m] ?? m);
+}
+
 type CustomEmail = { id: string; title: string; body: string };
 
+type Signature = {
+  id: string;
+  name: string;
+  website: string;
+  phone: string;
+  email: string;
+  address: string;
+};
+
+const INITIAL_SIGS: Signature[] = [
+  {
+    id: "s1",
+    name: "Drive Command",
+    website: "drivecommand.com",
+    phone: "+1 (757) 276-9538",
+    email: "contact@drivecommand.com",
+    address: "3031 Tisch Way #110, San Jose, CA 95128",
+  },
+  {
+    id: "s2",
+    name: "Sunset Auto Group",
+    website: "sunsetauto.com",
+    phone: "+1 (415) 555-0188",
+    email: "sales@sunsetauto.com",
+    address: "200 Market St, San Francisco, CA 94105",
+  },
+];
+
+const EMPTY_SIG = { name: "", website: "", phone: "", email: "", address: "" };
+
 export function EmailMessagePage() {
+  // Templates + custom emails
   const [customEmails, setCustomEmails] = useState<CustomEmail[]>([]);
-  const [selected, setSelected] = useState<string>("t1");
+  const [selectedTemplate, setSelectedTemplate] = useState<string>("t1");
   const [dirty, setDirty] = useState(false);
 
+  // Custom email dialog
   const [open, setOpen] = useState(false);
   const [title, setTitle] = useState("");
   const [body, setBody] = useState("");
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
-  const pick = (id: string) => {
-    setSelected(id);
+  // Signatures
+  const [signatures, setSignatures] = useState<Signature[]>(INITIAL_SIGS);
+  const [selectedSig, setSelectedSig] = useState<string>("s1");
+  const [adding, setAdding] = useState(false);
+  const [sigForm, setSigForm] = useState(EMPTY_SIG);
+
+  const pickTemplate = (id: string) => {
+    setSelectedTemplate(id);
     setDirty(true);
   };
 
@@ -145,10 +159,10 @@ export function EmailMessagePage() {
     setBody("");
   };
 
-  const submit = () => {
+  const submitCustom = () => {
     const id = `custom_${Date.now()}`;
     setCustomEmails((arr) => [...arr, { id, title: title.trim(), body: body.trim() }]);
-    setSelected(id);
+    setSelectedTemplate(id);
     setDirty(true);
     setOpen(false);
     resetDialog();
@@ -156,6 +170,27 @@ export function EmailMessagePage() {
   };
 
   const canSubmit = title.trim().length > 0 && body.trim().length > 0;
+
+  const saveSignature = () => {
+    if (!sigForm.name) return;
+    const id = `s${Date.now()}`;
+    setSignatures((s) => [...s, { id, ...sigForm }]);
+    setSigForm(EMPTY_SIG);
+    setAdding(false);
+    setDirty(true);
+    toast.success("Signature added");
+  };
+
+  // Resolve currently selected message (template or custom) for the preview.
+  const currentMessage = useMemo(() => {
+    const t = TEMPLATES.find((x) => x.id === selectedTemplate);
+    if (t) return { subject: t.subject, body: t.body };
+    const c = customEmails.find((x) => x.id === selectedTemplate);
+    if (c) return { subject: c.title, body: c.body };
+    return { subject: "welcome to [Dealer Name]", body: "Hello, this is a custom email message." };
+  }, [selectedTemplate, customEmails]);
+
+  const currentSig = signatures.find((s) => s.id === selectedSig) ?? signatures[0];
 
   return (
     <TooltipProvider>
@@ -171,144 +206,350 @@ export function EmailMessagePage() {
                   <Info className="h-3.5 w-3.5 cursor-help text-muted-foreground" />
                 </TooltipTrigger>
                 <TooltipContent>
-                  Sofia uses these templates as a starting point for outreach. Tokens in brackets
-                  are replaced at send time.
+                  Configure templates, custom messages, and signatures. The preview updates live.
                 </TooltipContent>
               </Tooltip>
             </div>
+            <p className="mt-1 text-sm text-muted-foreground">
+              Tokens in brackets are replaced with real values at send time.
+            </p>
           </div>
         </header>
 
-        <div className="space-y-6">
-          {/* Custom Email */}
-          <Panel
-            title="Custom Email"
-            action={
-              <Button
-                size="sm"
-                className="bg-ai text-ai-foreground hover:bg-ai/90"
-                onClick={() => setOpen(true)}
-              >
-                <Plus className="h-4 w-4" />
-                Create Custom Email
-              </Button>
-            }
-          >
-            <div className="space-y-3">
-              {customEmails.length === 0 ? (
-                <button
-                  type="button"
-                  onClick={() => pick("custom-placeholder")}
-                  className={`block w-full max-w-[440px] cursor-pointer rounded-lg border bg-card p-4 text-left transition-all ${
-                    selected === "custom-placeholder"
-                      ? "border-ai bg-ai-soft/40 ring-1 ring-ai/20"
-                      : "border-border hover:border-ai/40"
-                  }`}
-                >
-                  <div className="text-[12.5px] font-semibold text-foreground">
-                    Subject: welcome to <Token>[Dealer Name]</Token>
-                  </div>
-                  <div className="mt-1.5 text-[12.5px] text-foreground/85">
-                    Hello, this is a custom email message.
-                  </div>
-                  <div className="mt-3 flex justify-end">
-                    {selected === "custom-placeholder" ? (
-                      <Button size="sm" className="bg-ai text-ai-foreground hover:bg-ai/90">
-                        <Check className="h-3.5 w-3.5" />
-                        Selected
-                      </Button>
-                    ) : (
-                      <Button variant="outline" size="sm">
-                        Select
-                      </Button>
-                    )}
-                  </div>
-                </button>
-              ) : (
-                customEmails.map((e) => {
-                  const active = selected === e.id;
-                  return (
-                    <button
-                      key={e.id}
-                      type="button"
-                      onClick={() => pick(e.id)}
-                      className={`block w-full max-w-[440px] cursor-pointer rounded-lg border bg-card p-4 text-left transition-all ${
-                        active
-                          ? "border-ai bg-ai-soft/40 ring-1 ring-ai/20"
-                          : "border-border hover:border-ai/40"
-                      }`}
-                    >
-                      <div className="text-[12.5px] font-semibold text-foreground">
-                        Subject: {e.title}
-                      </div>
-                      <div className="mt-1.5 whitespace-pre-wrap text-[12.5px] text-foreground/85">
-                        {renderBody(e.body)}
-                      </div>
-                      <div className="mt-3 flex justify-end">
-                        {active ? (
-                          <Button size="sm" className="bg-ai text-ai-foreground hover:bg-ai/90">
-                            <Check className="h-3.5 w-3.5" />
-                            Selected
-                          </Button>
-                        ) : (
-                          <Button variant="outline" size="sm">
-                            Select
-                          </Button>
-                        )}
-                      </div>
-                    </button>
-                  );
-                })
-              )}
-            </div>
-          </Panel>
+        <div className="grid grid-cols-1 gap-6 xl:grid-cols-[1fr_400px]">
+          {/* Settings column */}
+          <div className="min-w-0">
+            <Tabs defaultValue="templates" className="w-full">
+              <TabsList className="grid w-full grid-cols-3">
+                <TabsTrigger value="templates">Templates</TabsTrigger>
+                <TabsTrigger value="custom">Custom</TabsTrigger>
+                <TabsTrigger value="signature">Signature</TabsTrigger>
+              </TabsList>
 
-          {/* Templates */}
-          <Panel title="Email Templates">
-            <p className="px-1 text-sm text-muted-foreground">
-              Pick the template Sofia will use as the default.
-            </p>
-            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-              {TEMPLATES.map((t) => {
-                const active = selected === t.id;
-                return (
-                  <button
-                    key={t.id}
-                    type="button"
-                    onClick={() => pick(t.id)}
-                    className={`flex cursor-pointer flex-col gap-3 rounded-lg border bg-card p-5 text-left transition-colors ${
-                      active
-                        ? "border-ai bg-ai-soft/40 ring-1 ring-ai/20"
-                        : "border-border hover:border-ai/40"
-                    }`}
-                  >
-                    <div className="text-[12.5px] font-semibold text-foreground">
-                      Subject: {t.subject}
-                    </div>
-                    <div className="text-[12.5px] leading-relaxed text-foreground/85">{t.body}</div>
-                    <div className="text-[12.5px] leading-relaxed text-foreground/85">
-                      Best regards,
-                      <br />
-                      <Token>[Sofia]</Token>
-                      <br />
-                      <Token>[Dealer Name]</Token>
-                    </div>
-                    {active ? (
-                      <Button size="sm" className="w-full bg-ai text-ai-foreground hover:bg-ai/90">
-                        <Check className="h-3.5 w-3.5" />
-                        Selected
-                      </Button>
+              {/* Templates */}
+              <TabsContent value="templates" className="mt-4">
+                <Panel title="Email Templates">
+                  <p className="px-1 text-sm text-muted-foreground">
+                    Pick the template Sofia will use as the default.
+                  </p>
+                  <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                    {TEMPLATES.map((t) => {
+                      const active = selectedTemplate === t.id;
+                      return (
+                        <button
+                          key={t.id}
+                          type="button"
+                          onClick={() => pickTemplate(t.id)}
+                          className={`flex cursor-pointer flex-col gap-3 rounded-lg border bg-card p-5 text-left transition-colors ${
+                            active
+                              ? "border-ai bg-ai-soft/40 ring-1 ring-ai/20"
+                              : "border-border hover:border-ai/40"
+                          }`}
+                        >
+                          <div className="text-[12.5px] font-semibold text-foreground">
+                            Subject: {renderTokens(t.subject)}
+                          </div>
+                          <div className="text-[12.5px] leading-relaxed text-foreground/85">
+                            {renderTokens(t.body)}
+                          </div>
+                          {active ? (
+                            <Button
+                              size="sm"
+                              className="w-full bg-ai text-ai-foreground hover:bg-ai/90"
+                            >
+                              <Check className="h-3.5 w-3.5" />
+                              Selected
+                            </Button>
+                          ) : (
+                            <Button variant="outline" size="sm" className="w-full">
+                              <Check className="h-3.5 w-3.5" />
+                              Select
+                            </Button>
+                          )}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </Panel>
+              </TabsContent>
+
+              {/* Custom */}
+              <TabsContent value="custom" className="mt-4">
+                <Panel
+                  title="Custom Email"
+                  action={
+                    <Button
+                      size="sm"
+                      className="bg-ai text-ai-foreground hover:bg-ai/90"
+                      onClick={() => setOpen(true)}
+                    >
+                      <Plus className="h-4 w-4" />
+                      Create Custom Email
+                    </Button>
+                  }
+                >
+                  <div className="space-y-3">
+                    {customEmails.length === 0 ? (
+                      <div className="rounded-lg border border-dashed border-border p-6 text-center text-sm text-muted-foreground">
+                        No custom emails yet. Create one to write your own message.
+                      </div>
                     ) : (
-                      <Button variant="outline" size="sm" className="w-full">
-                        <Check className="h-3.5 w-3.5" />
-                        Select
-                      </Button>
+                      customEmails.map((e) => {
+                        const active = selectedTemplate === e.id;
+                        return (
+                          <button
+                            key={e.id}
+                            type="button"
+                            onClick={() => pickTemplate(e.id)}
+                            className={`block w-full cursor-pointer rounded-lg border bg-card p-4 text-left transition-all ${
+                              active
+                                ? "border-ai bg-ai-soft/40 ring-1 ring-ai/20"
+                                : "border-border hover:border-ai/40"
+                            }`}
+                          >
+                            <div className="text-[12.5px] font-semibold text-foreground">
+                              Subject: {renderTokens(e.title)}
+                            </div>
+                            <div className="mt-1.5 whitespace-pre-wrap text-[12.5px] text-foreground/85">
+                              {renderTokens(e.body)}
+                            </div>
+                            <div className="mt-3 flex justify-end">
+                              {active ? (
+                                <Button
+                                  size="sm"
+                                  className="bg-ai text-ai-foreground hover:bg-ai/90"
+                                >
+                                  <Check className="h-3.5 w-3.5" />
+                                  Selected
+                                </Button>
+                              ) : (
+                                <Button variant="outline" size="sm">
+                                  Select
+                                </Button>
+                              )}
+                            </div>
+                          </button>
+                        );
+                      })
                     )}
-                  </button>
-                );
-              })}
-            </div>
-          </Panel>
+                  </div>
+                </Panel>
+              </TabsContent>
+
+              {/* Signature */}
+              <TabsContent value="signature" className="mt-4">
+                <Panel
+                  title="Email Signature"
+                  action={
+                    <Button variant="outline" size="sm" onClick={() => setAdding((v) => !v)}>
+                      <Plus className="h-4 w-4" />
+                      Add Signature
+                    </Button>
+                  }
+                >
+                  <p className="px-1 text-sm text-muted-foreground">
+                    Choose which signature Sofia appends to outbound emails.
+                  </p>
+                  <div className="space-y-3">
+                    {adding && (
+                      <div className="rounded-lg border border-border bg-card p-4">
+                        <div className="mb-3 flex items-center justify-between">
+                          <h3 className="text-[14px] font-semibold text-foreground">
+                            New signature
+                          </h3>
+                          <Button variant="ghost" size="icon-sm" onClick={() => setAdding(false)}>
+                            <X className="h-4 w-4" />
+                          </Button>
+                        </div>
+                        <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+                          <div className="space-y-1.5">
+                            <Label>Business Name</Label>
+                            <Input
+                              value={sigForm.name}
+                              onChange={(e) => setSigForm({ ...sigForm, name: e.target.value })}
+                            />
+                          </div>
+                          <div className="space-y-1.5">
+                            <Label>Website</Label>
+                            <Input
+                              value={sigForm.website}
+                              onChange={(e) => setSigForm({ ...sigForm, website: e.target.value })}
+                            />
+                          </div>
+                          <div className="space-y-1.5">
+                            <Label>Phone</Label>
+                            <Input
+                              value={sigForm.phone}
+                              onChange={(e) => setSigForm({ ...sigForm, phone: e.target.value })}
+                            />
+                          </div>
+                          <div className="space-y-1.5">
+                            <Label>Email</Label>
+                            <Input
+                              type="email"
+                              value={sigForm.email}
+                              onChange={(e) => setSigForm({ ...sigForm, email: e.target.value })}
+                            />
+                          </div>
+                          <div className="space-y-1.5 md:col-span-2">
+                            <Label>Address</Label>
+                            <Input
+                              value={sigForm.address}
+                              onChange={(e) => setSigForm({ ...sigForm, address: e.target.value })}
+                            />
+                          </div>
+                        </div>
+                        <div className="mt-3 flex justify-end gap-2">
+                          <Button
+                            variant="ghost"
+                            onClick={() => {
+                              setSigForm(EMPTY_SIG);
+                              setAdding(false);
+                            }}
+                          >
+                            Cancel
+                          </Button>
+                          <Button
+                            className="bg-ai text-ai-foreground hover:bg-ai/90"
+                            onClick={saveSignature}
+                            disabled={!sigForm.name}
+                          >
+                            Save
+                          </Button>
+                        </div>
+                      </div>
+                    )}
+
+                    {signatures.map((s) => {
+                      const active = selectedSig === s.id;
+                      return (
+                        <div
+                          key={s.id}
+                          className={`flex items-start gap-4 rounded-lg border bg-card p-4 ${
+                            active ? "border-ai ring-1 ring-ai/20" : "border-border"
+                          }`}
+                        >
+                          <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-md border border-border bg-muted">
+                            <Building2 className="h-6 w-6 text-muted-foreground" />
+                          </div>
+                          <div className="min-w-0 flex-1">
+                            <div className="text-[14px] font-semibold text-foreground">
+                              {s.name}
+                            </div>
+                            <a
+                              className="text-[12.5px] text-ai underline-offset-2 hover:underline"
+                              href={`https://${s.website}`}
+                              target="_blank"
+                              rel="noreferrer"
+                            >
+                              {s.website}
+                            </a>
+                            <div className="my-2 h-px bg-border" />
+                            <div className="space-y-1 text-[12.5px] text-foreground/85">
+                              <div className="flex items-center gap-2">
+                                <Phone className="h-3.5 w-3.5 text-muted-foreground" />
+                                {s.phone}
+                              </div>
+                              <div className="flex items-center gap-2">
+                                <Mail className="h-3.5 w-3.5 text-muted-foreground" />
+                                {s.email}
+                              </div>
+                              <div className="flex items-center gap-2">
+                                <MapPin className="h-3.5 w-3.5 text-muted-foreground" />
+                                {s.address}
+                              </div>
+                            </div>
+                          </div>
+                          <div className="self-end">
+                            {active ? (
+                              <Badge className="bg-ai text-ai-foreground hover:bg-ai">
+                                Selected
+                              </Badge>
+                            ) : (
+                              <Button
+                                variant="outline"
+                                size="sm"
+                                onClick={() => {
+                                  setSelectedSig(s.id);
+                                  setDirty(true);
+                                }}
+                              >
+                                Select
+                              </Button>
+                            )}
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </Panel>
+              </TabsContent>
+            </Tabs>
+          </div>
+
+          {/* Live Preview column */}
+          <aside className="xl:sticky xl:top-[4.5rem] xl:self-start">
+            <Panel title="Live Preview">
+              <div className="overflow-hidden rounded-lg border border-border bg-card">
+                {/* Mock email client header */}
+                <div className="border-b border-border bg-muted/40 px-4 py-2.5 text-[11px] uppercase tracking-wider text-muted-foreground">
+                  Preview
+                </div>
+                <div className="space-y-3 border-b border-border px-4 py-3 text-[12.5px]">
+                  <div className="flex gap-2">
+                    <span className="w-14 shrink-0 text-muted-foreground">From</span>
+                    <span className="text-foreground">
+                      {currentSig?.name ?? "Drive Command"} &lt;{currentSig?.email ?? ""}&gt;
+                    </span>
+                  </div>
+                  <div className="flex gap-2">
+                    <span className="w-14 shrink-0 text-muted-foreground">To</span>
+                    <span className="text-foreground">John Smith &lt;john@example.com&gt;</span>
+                  </div>
+                  <div className="flex gap-2">
+                    <span className="w-14 shrink-0 text-muted-foreground">Subject</span>
+                    <span className="font-medium text-foreground">
+                      {fillSample(currentMessage.subject)}
+                    </span>
+                  </div>
+                </div>
+                <div className="space-y-4 px-4 py-4 text-[13px] leading-relaxed text-foreground/90">
+                  <p className="whitespace-pre-wrap">{fillSample(currentMessage.body)}</p>
+                  <div>
+                    <p>Best regards,</p>
+                    <p>Sofia</p>
+                  </div>
+                  {currentSig && (
+                    <div className="mt-4 flex items-start gap-3 border-t border-border pt-4">
+                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md border border-border bg-muted">
+                        <Building2 className="h-5 w-5 text-muted-foreground" />
+                      </div>
+                      <div className="min-w-0 text-[12px] leading-relaxed">
+                        <div className="text-[13px] font-semibold text-foreground">
+                          {currentSig.name}
+                        </div>
+                        <div className="text-ai">{currentSig.website}</div>
+                        <div className="mt-1 space-y-0.5 text-foreground/80">
+                          <div className="flex items-center gap-1.5">
+                            <Phone className="h-3 w-3 text-muted-foreground" />
+                            {currentSig.phone}
+                          </div>
+                          <div className="flex items-center gap-1.5">
+                            <Mail className="h-3 w-3 text-muted-foreground" />
+                            {currentSig.email}
+                          </div>
+                          <div className="flex items-center gap-1.5">
+                            <MapPin className="h-3 w-3 text-muted-foreground" />
+                            {currentSig.address}
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              </div>
+            </Panel>
+          </aside>
         </div>
 
         <SettingsSaveBar
@@ -319,6 +560,7 @@ export function EmailMessagePage() {
           }}
         />
         {!dirty && null}
+        <Separator className="hidden" />
 
         {/* Add Custom Email dialog */}
         <Dialog
@@ -381,7 +623,7 @@ export function EmailMessagePage() {
               <Button
                 className="bg-ai text-ai-foreground hover:bg-ai/90"
                 disabled={!canSubmit}
-                onClick={submit}
+                onClick={submitCustom}
               >
                 Submit
               </Button>
