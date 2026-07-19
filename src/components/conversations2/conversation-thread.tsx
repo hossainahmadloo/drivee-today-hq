@@ -627,6 +627,67 @@ export function ConversationWorkspace({
         </div>
 
         <Dialog open={editOpen} onOpenChange={setEditOpen}>
+          {/* placeholder to anchor patch */}
+        </Dialog>
+        <Dialog open={mediaOpen} onOpenChange={setMediaOpen}>
+          <DialogContent className="sm:max-w-[640px]">
+            <DialogHeader>
+              <DialogTitle>Shared media</DialogTitle>
+            </DialogHeader>
+            {sharedMedia.length === 0 ? (
+              <div className="flex flex-col items-center justify-center gap-2 py-10 text-center">
+                <ImageIcon className="h-8 w-8 text-muted-foreground/60" />
+                <p className="text-sm text-muted-foreground">
+                  No images or videos have been shared in this conversation yet.
+                </p>
+              </div>
+            ) : (
+              <div className="max-h-[60vh] overflow-y-auto">
+                <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+                  {sharedMedia.map(({ media, messageId, author, time, date }) => (
+                    <a
+                      key={`${messageId}-${media.id}`}
+                      href={media.url}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="group relative block overflow-hidden rounded-md border border-border bg-muted"
+                      title={`${author}${date ? ` · ${date}` : ""}${time ? ` ${time}` : ""}`}
+                    >
+                      {media.type === "image" ? (
+                        <img
+                          src={media.url}
+                          alt={media.name ?? "Shared image"}
+                          className="aspect-square w-full object-cover transition-transform group-hover:scale-105"
+                        />
+                      ) : (
+                        <div className="relative aspect-square w-full">
+                          <video
+                            src={media.url}
+                            className="h-full w-full object-cover"
+                            muted
+                          />
+                          <div className="absolute inset-0 flex items-center justify-center bg-black/30">
+                            <FileVideo className="h-6 w-6 text-white" />
+                          </div>
+                        </div>
+                      )}
+                      <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 to-transparent p-1.5 text-[10px] leading-tight text-white opacity-0 transition-opacity group-hover:opacity-100">
+                        <div className="truncate font-medium">{author}</div>
+                        <div className="truncate text-white/80">
+                          {date}
+                          {date && time ? " · " : ""}
+                          {time}
+                        </div>
+                      </div>
+                    </a>
+                  ))}
+                </div>
+              </div>
+            )}
+          </DialogContent>
+        </Dialog>
+
+        <Dialog open={editOpen} onOpenChange={setEditOpen}>
           <DialogContent className="sm:max-w-[440px]">
             <DialogHeader>
               <DialogTitle>Edit lead info</DialogTitle>
