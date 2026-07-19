@@ -104,11 +104,28 @@ function AppointmentsPage() {
       );
     }
     list.sort((a, b) => {
-      if (a.dayOffset !== b.dayOffset) return a.dayOffset - b.dayOffset;
-      return a.time.localeCompare(b.time);
+      let cmp = 0;
+      switch (sortKey) {
+        case "time":
+          cmp = a.dayOffset !== b.dayOffset ? a.dayOffset - b.dayOffset : a.time.localeCompare(b.time);
+          break;
+        case "customer":
+          cmp = a.customer.localeCompare(b.customer);
+          break;
+        case "vehicle":
+          cmp = a.vehicle.localeCompare(b.vehicle);
+          break;
+        case "stage":
+          cmp = a.stage.localeCompare(b.stage);
+          break;
+        case "rep":
+          cmp = a.rep.localeCompare(b.rep);
+          break;
+      }
+      return sortDir === "asc" ? cmp : -cmp;
     });
     return list;
-  }, [data, filter, search]);
+  }, [data, filter, search, sortKey, sortDir]);
 
   const selected = useMemo(() => data.find((a) => a.id === selectedId) ?? null, [data, selectedId]);
   const intervene = useMemo(
