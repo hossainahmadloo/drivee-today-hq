@@ -306,3 +306,91 @@ function AppointmentsPage() {
     </main>
   );
 }
+
+function SortControl({
+  sortKey,
+  sortDir,
+  onKeyChange,
+  onDirChange,
+}: {
+  sortKey: SortKey;
+  sortDir: SortDir;
+  onKeyChange: (key: SortKey) => void;
+  onDirChange: (dir: SortDir) => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const active = sortOptions.find((s) => s.key === sortKey)!;
+  const ActiveIcon = active.icon;
+
+  return (
+    <div className="relative">
+      <div className="flex items-center rounded-lg border border-border bg-card p-0.5">
+        <button
+          onClick={() => setOpen((o) => !o)}
+          className="flex items-center gap-1.5 rounded-md px-2 py-1 text-[11.5px] font-medium text-foreground transition-colors hover:bg-muted"
+        >
+          <ActiveIcon className="h-3 w-3 text-muted-foreground" />
+          <span className="hidden sm:inline">{active.label}</span>
+          <ArrowUpDown className="h-3 w-3 text-muted-foreground" />
+        </button>
+        <button
+          onClick={() => onDirChange(sortDir === "asc" ? "desc" : "asc")}
+          aria-label={sortDir === "asc" ? "Sort descending" : "Sort ascending"}
+          className="rounded-md p-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+        >
+          {sortDir === "asc" ? <ArrowUp className="h-3 w-3" /> : <ArrowDown className="h-3 w-3" />}
+        </button>
+      </div>
+
+      {open && (
+        <>
+          <div className="fixed inset-0 z-40" onClick={() => setOpen(false)} />
+          <div className="absolute right-0 top-full z-50 mt-1.5 w-44 rounded-lg border border-border bg-card p-1 shadow-soft">
+            {sortOptions.map((option) => {
+              const Icon = option.icon;
+              const selected = option.key === sortKey;
+              return (
+                <button
+                  key={option.key}
+                  onClick={() => {
+                    onKeyChange(option.key);
+                    setOpen(false);
+                  }}
+                  className={`flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-[12px] font-medium transition-colors ${
+                    selected ? "bg-muted text-foreground" : "text-muted-foreground hover:bg-muted/50 hover:text-foreground"
+                  }`}
+                >
+                  <Icon className="h-3.5 w-3.5" />
+                  {option.label}
+                </button>
+              );
+            })}
+            <div className="my-1 border-t border-border" />
+            <button
+              onClick={() => {
+                onDirChange("asc");
+                setOpen(false);
+              }}
+              className={`flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-[12px] font-medium transition-colors ${
+                sortDir === "asc" ? "bg-muted text-foreground" : "text-muted-foreground hover:bg-muted/50 hover:text-foreground"
+              }`}
+            >
+              <ArrowUp className="h-3.5 w-3.5" /> Ascending
+            </button>
+            <button
+              onClick={() => {
+                onDirChange("desc");
+                setOpen(false);
+              }}
+              className={`flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-[12px] font-medium transition-colors ${
+                sortDir === "desc" ? "bg-muted text-foreground" : "text-muted-foreground hover:bg-muted/50 hover:text-foreground"
+              }`}
+            >
+              <ArrowDown className="h-3.5 w-3.5" /> Descending
+            </button>
+          </div>
+        </>
+      )}
+    </div>
+  );
+}
