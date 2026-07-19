@@ -120,6 +120,7 @@ export function TabFunnel() {
     <div className="space-y-4">
       <Panel
         title="Conversion funnel"
+        info="Lead-to-sale flow with industry benchmarks at each stage."
         action={
           <div className="flex items-center gap-3 text-[11px] text-muted-foreground">
             <span className="inline-flex items-center gap-1.5">
