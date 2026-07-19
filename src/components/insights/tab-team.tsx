@@ -207,7 +207,7 @@ function ResponseDistribution({
     { key: "slow", label: "Over 15 min", count: dist.slow, tone: "bg-ai", text: "text-ai" },
   ];
   return (
-    <Panel title="Response time">
+    <Panel title="Response time" info="Distribution of first-reply speed across the team.">
       <h3 className="px-1 text-[14px] font-semibold tracking-tight text-foreground">
         Where the team lands on first reply
       </h3>
