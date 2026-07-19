@@ -320,7 +320,7 @@ function AppointmentChip({
         e.stopPropagation();
         onSelect(apt.id);
       }}
-      className="flex items-center gap-1 truncate rounded-md border border-border/70 bg-background px-1.5 py-1 text-[10px] font-medium text-foreground/85 shadow-[0_1px_0_rgba(0,0,0,0.02)] transition-colors hover:border-ai/40 hover:bg-ai-soft/50"
+      className="flex items-center gap-1 truncate rounded-md border border-border/70 bg-background px-1.5 py-0.5 text-[10px] font-medium text-foreground/85 shadow-[0_1px_0_rgba(0,0,0,0.02)] transition-colors hover:border-ai/40 hover:bg-ai-soft/50"
     >
       <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${stageDot[apt.stage]}`} />
       <span className="num truncate text-muted-foreground">{apt.time}</span>
