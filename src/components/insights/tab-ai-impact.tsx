@@ -512,6 +512,7 @@ function WorkflowAutomation() {
     <Panel
       title="Workflow automation"
       icon={<Zap className="h-3 w-3 text-ai" />}
+      info="Touches and revenue influenced by active automations this week."
       className="lg:col-span-3"
     >
       <div className="flex items-end justify-between px-1">
