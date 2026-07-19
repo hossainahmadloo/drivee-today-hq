@@ -465,7 +465,11 @@ function HandoffEffectiveness() {
     { label: "Escalated to human", value: "2%" },
   ];
   return (
-    <Panel title="AI handoff effectiveness" icon={<Bot className="h-3 w-3 text-ai" />}>
+    <Panel
+      title="AI handoff effectiveness"
+      icon={<Bot className="h-3 w-3 text-ai" />}
+      info="Quality of AI-to-rep handoffs, including context score and rep takeover time."
+    >
       <h3 className="px-1 text-[14px] font-semibold tracking-tight text-foreground">
         Reps trust what AI sends
       </h3>
