@@ -357,24 +357,24 @@ function NoShowFunnel() {
             >
               <div className="col-span-3 text-[12.5px] font-medium text-foreground">{s.label}</div>
               <div className="col-span-7">
-                <div className="relative h-8 overflow-hidden rounded-lg bg-muted/40">
-                  <motion.div
-                    initial={{ width: 0 }}
-                    animate={{ width: `${s.pct}%` }}
-                    transition={{ duration: 0.7, delay: 0.1 + i * 0.05, ease: [0.16, 1, 0.3, 1] }}
-                    className={`absolute inset-y-0 left-0 rounded-lg ${
-                      i === 0
-                        ? "bg-gradient-to-r from-warning/70 to-warning/30"
-                        : i === stagesNS.length - 1
-                          ? "bg-gradient-to-r from-success/70 to-success/30"
-                          : "bg-gradient-to-r from-ai/70 to-ai/25"
-                    }`}
-                  />
-                  <div className="absolute inset-0 flex items-center px-3">
-                    <span className="font-mono text-[12.5px] font-semibold tabular-nums text-foreground">
-                      {s.value}
-                    </span>
+                <div className="flex h-8 items-center gap-2">
+                  <div className="relative h-full flex-1 overflow-hidden rounded-lg bg-muted/40">
+                    <motion.div
+                      initial={{ width: 0 }}
+                      animate={{ width: `${s.pct}%` }}
+                      transition={{ duration: 0.7, delay: 0.1 + i * 0.05, ease: [0.16, 1, 0.3, 1] }}
+                      className={`absolute inset-y-0 left-0 rounded-lg ${
+                        i === 0
+                          ? "bg-gradient-to-r from-warning/70 to-warning/30"
+                          : i === stagesNS.length - 1
+                            ? "bg-gradient-to-r from-success/70 to-success/30"
+                            : "bg-gradient-to-r from-ai/70 to-ai/25"
+                      }`}
+                    />
                   </div>
+                  <span className="min-w-[2rem] text-right font-mono text-[12.5px] font-semibold tabular-nums text-foreground">
+                    {s.value}
+                  </span>
                 </div>
               </div>
               <div className="col-span-2 text-right">
