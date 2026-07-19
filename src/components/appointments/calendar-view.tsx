@@ -196,9 +196,11 @@ export function CalendarView({
                 )}
                 <div className="space-y-1 overflow-hidden transition-all duration-300 ease-out max-h-[120px] group-hover:max-h-[480px]">
                   {dayApts.length === 0 ? (
-                    <span className="block pl-1 text-[10px] text-muted-foreground/70">
-                      No events
-                    </span>
+                    <div className="overflow-hidden transition-all duration-300 ease-out max-h-0 opacity-0 group-hover:max-h-10 group-hover:opacity-100">
+                      <span className="block pl-1 text-[10px] text-muted-foreground/70">
+                        No events
+                      </span>
+                    </div>
                   ) : (
                     <>
                       {dayApts.map((apt, idx) => (
