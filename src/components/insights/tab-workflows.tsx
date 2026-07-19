@@ -387,6 +387,7 @@ function TriggerActivity() {
   return (
     <Panel
       title="Trigger activity"
+      info="Events that caused automations to fire this week."
       action={
         <span className="text-[11px] text-muted-foreground">
           {total.toLocaleString()} events this week
