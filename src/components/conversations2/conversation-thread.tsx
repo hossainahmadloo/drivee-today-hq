@@ -602,6 +602,20 @@ export function ConversationWorkspace({
             </button>
             <button
               type="button"
+              onClick={() => setMediaOpen(true)}
+              className="relative inline-flex h-6 w-6 items-center justify-center rounded text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+              aria-label="Shared media"
+              title="Shared media"
+            >
+              <ImageIcon className="h-3 w-3" />
+              {sharedMedia.length > 0 && (
+                <span className="absolute -right-1 -top-1 min-w-[14px] rounded-full bg-ai px-1 text-[9px] font-semibold leading-[14px] text-ai-foreground">
+                  {sharedMedia.length}
+                </span>
+              )}
+            </button>
+            <button
+              type="button"
               onClick={() => setDeleteOpen(true)}
               className="inline-flex h-6 w-6 items-center justify-center rounded text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-destructive"
               aria-label="Delete lead"
