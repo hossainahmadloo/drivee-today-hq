@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import { Panel, PanelCard } from "@/components/ui/panel";
 import { StatusBadge, type StatusTone } from "@/components/ui/status-badge";
+import { ChartInfo } from "@/components/insights/chart-info";
 
 type Trend = "up" | "down" | "flat";
 
