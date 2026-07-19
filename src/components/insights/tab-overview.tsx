@@ -28,6 +28,7 @@ import {
 } from "lucide-react";
 import { Panel, PanelCard } from "@/components/ui/panel";
 import { StatusBadge } from "@/components/ui/status-badge";
+import { ChartInfo } from "@/components/insights/chart-info";
 import { trafficSeries } from "@/lib/insights-data";
 
 type Bench = "above" | "at" | "below";
