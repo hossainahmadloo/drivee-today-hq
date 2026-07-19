@@ -289,7 +289,7 @@ function SkillRadar({ data }: { data: { skill: string; value: number }[] }) {
 function Coverage({ data }: { data: { day: string; staffed: number; demand: number }[] }) {
   const max = Math.max(...data.flatMap((d) => [d.staffed, d.demand])) + 1;
   return (
-    <Panel title="Coverage & utilization">
+    <Panel title="Coverage & utilization" info="Compares scheduled staff to expected lead demand by day.">
       <h3 className="px-1 text-[14px] font-semibold tracking-tight text-foreground">
         Staffing vs lead demand
       </h3>
