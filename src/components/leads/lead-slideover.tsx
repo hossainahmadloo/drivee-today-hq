@@ -151,14 +151,10 @@ export function LeadSlideover({ lead, onClose }: { lead: Lead | null; onClose: (
             <span key="cr">Created {lead.createdAt}</span>,
           ],
         }}
+        belowMeta={<LeadContextCards lead={lead} />}
         onOpenExternal={() => undefined}
         onClose={onClose}
       />
-
-      {/* Quick context — under customer info */}
-      <div className="shrink-0 border-b border-border bg-background px-5 py-3">
-        <LeadContextCards lead={lead} />
-      </div>
 
       {/* Body — scrollable working area */}
       <div className="flex-1 overflow-y-auto px-5 py-4">
