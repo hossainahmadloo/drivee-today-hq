@@ -277,6 +277,9 @@ export function CustomerDrawerHeader({
         </div>
       </div>
 
+      {/* Optional context cards rendered directly under the name/metadata. */}
+      {belowMeta && <div className="px-5 pb-3">{belowMeta}</div>}
+
       {/* Communication action row — Text / Email / Call. Hidden inside workspace. */}
       {!inComm && <CommActionRow />}
     </div>
