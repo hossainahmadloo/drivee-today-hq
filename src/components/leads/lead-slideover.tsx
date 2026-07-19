@@ -28,6 +28,9 @@ import {
   FileText,
   Eye,
   CheckSquare,
+  User,
+  Tag,
+  DollarSign,
 } from "lucide-react";
 import type { Lead } from "@/lib/leads-data";
 import { leads as allLeads } from "@/lib/leads-data";
@@ -364,15 +367,24 @@ export function LeadSlideover({ lead, onClose }: { lead: Lead | null; onClose: (
           </div>
         </div>
 
-        {/* Lower context — compact supporting block */}
-        <div className="mt-2 grid grid-cols-2 gap-x-4 gap-y-2.5 rounded-xl border border-border bg-card/50 px-4 py-3 text-[11.5px]">
-          <Meta label="Assigned rep" value={lead.rep} />
-          <Meta label="Stage" value={lead.status} />
-          <Meta label="Source" value={lead.source} />
-          <Meta label="Preferred channel" value={lead.channel} />
-          <Meta label="Last activity" value={lead.lastActivityRel} />
-          <Meta label="Created" value={lead.createdAt} />
-          <Meta label="Budget" value={`$${lead.budget.toLocaleString()}`} />
+        {/* Lower context — topic cards */}
+        <div className="mt-4 grid grid-cols-2 gap-3">
+          <ContextCard icon={User} label="Assigned rep" value={lead.rep} />
+          <ContextCard icon={Tag} label="Stage" value={lead.status} />
+          <ContextCard icon={TrendingUp} label="Source" value={lead.source} />
+          <ContextCard
+            icon={lead.channel === "SMS" ? MessageSquare : lead.channel === "Email" ? Mail : Phone}
+            label="Preferred channel"
+            value={lead.channel}
+          />
+          <ContextCard icon={Clock} label="Last activity" value={lead.lastActivityRel} />
+          <ContextCard icon={Calendar} label="Created" value={lead.createdAt} />
+          <ContextCard
+            icon={DollarSign}
+            label="Budget"
+            value={`$${lead.budget.toLocaleString()}`}
+            className="col-span-2"
+          />
         </div>
 
         <div className="mt-4 flex justify-end">
@@ -441,6 +453,34 @@ function LeadContextCards({ lead }: { lead: Lead }) {
             </>
           )}
         </div>
+      </div>
+    </div>
+  );
+}
+
+function ContextCard({
+  icon: Icon,
+  label,
+  value,
+  className,
+}: {
+  icon: React.ComponentType<{ className?: string }>;
+  label: string;
+  value: string;
+  className?: string;
+}) {
+  return (
+    <div
+      className={`flex items-start gap-3 rounded-xl border border-border bg-card p-3 shadow-soft ${className ?? ""}`}
+    >
+      <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground">
+        <Icon className="h-4 w-4" />
+      </div>
+      <div className="min-w-0 flex-1">
+        <div className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+          {label}
+        </div>
+        <div className="mt-0.5 truncate text-[13px] font-semibold text-foreground">{value}</div>
       </div>
     </div>
   );
