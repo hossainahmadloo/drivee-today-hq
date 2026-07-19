@@ -311,6 +311,7 @@ function NoShowRecovery() {
     <Panel
       title="No-show recovery"
       icon={<CalendarX2 className="h-3 w-3 text-warning" />}
+      info="Shows how many missed appointments were reached, rescheduled, and recovered to sold."
       action={
         <span className="rounded-md border border-border bg-card px-1.5 py-0.5 font-mono text-[11px] font-semibold text-foreground">
           {total} this wk
