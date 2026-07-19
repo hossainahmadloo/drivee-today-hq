@@ -41,32 +41,32 @@ const statusOptions: {
   {
     key: "Not confirmed",
     icon: CircleDashed,
-    tone: "border-border bg-card text-muted-foreground hover:bg-muted",
+    tone: "border-border bg-transparent text-muted-foreground hover:bg-muted",
     activeTone: "bg-foreground text-background border-foreground ring-2 ring-foreground/20",
   },
   {
     key: "Confirmed",
     icon: CheckCircle2,
-    tone: "border-success/40 bg-success/8 text-success hover:bg-success/15",
+    tone: "border-success/40 bg-transparent text-success hover:bg-success/10",
     activeTone: "bg-success text-success-foreground border-success ring-2 ring-success/30",
   },
   {
     key: "At Risk",
     icon: AlertTriangle,
-    tone: "border-destructive/30 bg-destructive/8 text-destructive hover:bg-destructive/15",
+    tone: "border-destructive/30 bg-transparent text-destructive hover:bg-destructive/10",
     activeTone:
       "bg-destructive text-destructive-foreground border-destructive ring-2 ring-destructive/30",
   },
   {
     key: "Showed",
     icon: Trophy,
-    tone: "border-ai/30 bg-ai-soft/40 text-ai hover:bg-ai-soft",
+    tone: "border-ai/30 bg-transparent text-ai hover:bg-ai/10",
     activeTone: "bg-ai text-ai-foreground border-ai ring-2 ring-ai/30",
   },
   {
     key: "No-Show",
     icon: XCircle,
-    tone: "border-warning/30 bg-warning/8 text-warning hover:bg-warning/15",
+    tone: "border-warning/30 bg-transparent text-warning hover:bg-warning/10",
     activeTone: "bg-warning text-warning-foreground border-warning ring-2 ring-warning/30",
   },
 ];
