@@ -8,6 +8,14 @@ import {
   AlertTriangle,
   CalendarDays,
   RotateCcw,
+  ArrowUpDown,
+  ArrowUp,
+  ArrowDown,
+  Clock,
+  User,
+  Car,
+  Tag,
+  Briefcase,
 } from "lucide-react";
 import { appointments } from "@/lib/appointments-data";
 import { HeroMetrics } from "@/components/appointments/hero-metrics";
