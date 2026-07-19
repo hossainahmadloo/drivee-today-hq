@@ -254,7 +254,7 @@ function ResponseDistribution({
 
 function SkillRadar({ data }: { data: { skill: string; value: number }[] }) {
   return (
-    <Panel title="Team skills">
+    <Panel title="Team skills" info="Aggregated skill strengths and growth areas across the team.">
       <h3 className="px-1 text-[14px] font-semibold tracking-tight text-foreground">
         Strengths and growth areas
       </h3>
