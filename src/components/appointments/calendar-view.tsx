@@ -194,7 +194,7 @@ export function CalendarView({
                     {atRisk}
                   </StatusBadge>
                 )}
-                <div className="space-y-1 overflow-hidden transition-all duration-150 ease-out max-h-[152px] group-hover:max-h-[480px]">
+                <div className="space-y-1 overflow-hidden transition-all duration-150 ease-out max-h-[184px] group-hover:max-h-[480px]">
                   {dayApts.length === 0 ? (
                     <div className="overflow-hidden transition-all duration-150 ease-out max-h-0 opacity-0 group-hover:max-h-10 group-hover:opacity-100">
                       <span className="block pl-1 text-[10px] text-muted-foreground/70">
