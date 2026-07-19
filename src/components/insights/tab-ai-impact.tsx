@@ -24,6 +24,7 @@ import {
   Zap,
 } from "lucide-react";
 import { Panel, PanelCard } from "@/components/ui/panel";
+import { ChartInfo } from "@/components/insights/chart-info";
 import { aiImpactSeries } from "@/lib/insights-data";
 
 // Headline numbers (mocked but coherent)
