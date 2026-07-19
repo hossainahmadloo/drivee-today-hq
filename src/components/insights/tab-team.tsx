@@ -104,6 +104,7 @@ export function TabTeam() {
       {/* Roster scorecard */}
       <Panel
         title="Roster"
+        info="Soft scorecard of rep activity — not a leaderboard."
         action={
           <span className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
             <Users className="h-3 w-3" /> {repRows.length} reps
