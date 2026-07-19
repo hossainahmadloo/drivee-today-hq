@@ -87,18 +87,10 @@ const stages: Stage[] = [
   },
 ];
 
-function TrendBadge({ t, delta }: { t: Trend; delta: string }) {
-  const Icon = t === "up" ? ArrowUpRight : t === "down" ? ArrowDownRight : Minus;
-  const cls = t === "up" ? "text-success" : t === "down" ? "text-warning" : "text-muted-foreground";
-  return (
-    <span className={`inline-flex items-center gap-0.5 text-[11px] font-semibold ${cls}`}>
-      <Icon className="h-3 w-3" /> {delta}
-    </span>
-  );
-}
-
 export function TabFunnel() {
   const max = stages[0].value;
+  const overallPct = Math.round((stages[stages.length - 1].value / stages[0].value) * 100);
+  const totalVolume = stages[0].value;
 
   // Drop-off analysis: biggest delta vs benchmark (negative = leak), biggest positive = strength
   const deltas = stages.slice(1).map((s, i) => ({
@@ -121,35 +113,46 @@ export function TabFunnel() {
         title="Conversion funnel"
         info="Lead-to-sale flow with industry benchmarks at each stage."
         action={
-          <div className="flex items-center gap-3 text-[11px] text-muted-foreground">
-            <span className="inline-flex items-center gap-1.5">
-              <span className="h-2 w-2 rounded-sm bg-ai" /> Your store
-            </span>
-            <span className="inline-flex items-center gap-1.5">
-              <span className="h-2 w-2 rounded-sm border border-muted-foreground/40 bg-transparent" />{" "}
-              Industry
-            </span>
-            <span className="text-muted-foreground/50">·</span>
-            <span>Apr 14 – Apr 20</span>
-          </div>
+          <div className="text-[11px] text-muted-foreground">Apr 14 – Apr 20</div>
         }
       >
-        <h3 className="px-1 text-[16px] font-semibold tracking-tight text-foreground">
-          Lead → Sold, with industry benchmarks
-        </h3>
+        {/* Hero stats — kept to two */}
+        <div className="flex flex-wrap items-end gap-6 px-1">
+          <div>
+            <div className="text-[10.5px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
+              Lead → Sold
+            </div>
+            <div className="mt-1 font-mono text-[28px] font-semibold leading-none tracking-tight text-foreground">
+              {overallPct}%
+            </div>
+            <div className="mt-1 text-[11px] text-muted-foreground">overall conversion</div>
+          </div>
+          <div>
+            <div className="text-[10.5px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
+              Total leads
+            </div>
+            <div className="mt-1 font-mono text-[28px] font-semibold leading-none tracking-tight text-foreground">
+              {totalVolume.toLocaleString()}
+            </div>
+            <div className="mt-1 text-[11px] text-muted-foreground">entered the funnel</div>
+          </div>
+        </div>
 
         {/* Stage list */}
         <PanelCard>
-          <div className="space-y-3">
+          {/* Column headers */}
+          <div className="mb-2 grid grid-cols-12 gap-3 px-1 text-[10px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
+            <div className="col-span-3">Stage</div>
+            <div className="col-span-6">Volume (share of top of funnel)</div>
+            <div className="col-span-2 text-right">Step conversion</div>
+            <div className="col-span-1 text-right">vs industry avg</div>
+          </div>
+          <div className="space-y-4">
             {stages.map((s, i) => {
               const pct = (s.value / max) * 100;
-              const benchPct = (s.benchmark / 100) * pct * (100 / s.fromPrev || 1);
               const beat = s.fromPrev >= s.benchmark;
               const isFirst = i === 0;
-              const dropFromPrev = isFirst ? 0 : stages[i - 1].value - s.value;
-              const dropPct = isFirst
-                ? 0
-                : Math.round((dropFromPrev / Math.max(stages[i - 1].value, 1)) * 100);
+              const diff = s.fromPrev - s.benchmark;
 
               return (
                 <div key={s.key}>
@@ -167,16 +170,7 @@ export function TabFunnel() {
                     </div>
 
                     <div className="col-span-6">
-                      <div className="relative h-10 overflow-hidden rounded-lg bg-muted/40">
-                        {/* Benchmark ghost bar */}
-                        <div
-                          className="absolute inset-y-0 left-0 rounded-lg border border-dashed border-muted-foreground/30 bg-muted-foreground/5"
-                          style={{
-                            width: `${(s.benchmark / 100) * pct * (100 / s.fromPrev || 1)}%`,
-                          }}
-                          aria-hidden
-                        />
-                        {/* Actual */}
+                      <div className="relative h-9 w-full">
                         <motion.div
                           initial={{ width: 0 }}
                           animate={{ width: `${pct}%` }}
@@ -185,44 +179,44 @@ export function TabFunnel() {
                             delay: 0.1 + i * 0.06,
                             ease: [0.16, 1, 0.3, 1],
                           }}
-                          className="absolute inset-y-0 left-0 rounded-lg bg-gradient-to-r from-ai/80 to-ai/35"
+                          className="absolute inset-y-0 left-0 rounded-md bg-ai"
                         />
                         <div className="absolute inset-0 flex items-center px-3">
-                          <span className="font-mono text-[13px] font-semibold tabular-nums text-foreground">
+                          <span className="font-mono text-[13px] font-semibold tabular-nums text-ai-foreground mix-blend-difference">
                             {s.value.toLocaleString()}
                           </span>
                         </div>
                       </div>
-                      {!isFirst && dropFromPrev > 0 && (
-                        <div className="mt-1 flex items-center gap-1 pl-1 text-[10.5px] text-muted-foreground">
-                          <TrendingDown className="h-3 w-3 text-muted-foreground/70" />
-                          Dropped {dropFromPrev.toLocaleString()} ({dropPct}%) from previous stage
-                        </div>
-                      )}
                     </div>
 
                     <div className="col-span-2 text-right">
-                      <div className="font-mono text-[15px] font-semibold tabular-nums text-foreground">
-                        {s.fromPrev}%
-                      </div>
-                      <div className="text-[10px] text-muted-foreground">
-                        {isFirst ? "of total" : "from previous"}
-                      </div>
+                      {isFirst ? (
+                        <div className="text-[11px] text-muted-foreground">Top of funnel</div>
+                      ) : (
+                        <>
+                          <div className="font-mono text-[15px] font-semibold tabular-nums text-foreground">
+                            {s.fromPrev}%
+                          </div>
+                          <div className="text-[10px] text-muted-foreground">
+                            from previous stage
+                          </div>
+                        </>
+                      )}
                     </div>
 
                     <div className="col-span-1 text-right">
-                      <span
-                        className={`font-mono text-[11.5px] font-semibold ${
-                          beat ? "text-success" : "text-warning"
-                        }`}
-                      >
-                        {beat ? "+" : ""}
-                        {s.fromPrev - s.benchmark} pts
-                      </span>
-                      <div className="text-[10px] text-muted-foreground">vs industry</div>
-                      <div className="mt-0.5">
-                        <TrendBadge t={s.trend} delta={s.trendDelta} />
-                      </div>
+                      {isFirst ? (
+                        <div className="text-[11px] text-muted-foreground">—</div>
+                      ) : (
+                        <span
+                          className={`font-mono text-[12px] font-semibold ${
+                            beat ? "text-success" : "text-warning"
+                          }`}
+                        >
+                          {diff > 0 ? "+" : ""}
+                          {diff} pts
+                        </span>
+                      )}
                     </div>
                   </motion.div>
                 </div>
