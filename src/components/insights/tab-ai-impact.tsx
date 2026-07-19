@@ -555,6 +555,7 @@ function NoShowRecoveryImpact() {
     <Panel
       title="No-show recovery impact"
       icon={<CalendarX2 className="h-3 w-3 text-warning" />}
+      info="Appointments rescheduled and revenue recovered from missed appointments."
       className="lg:col-span-2"
     >
       <h3 className="px-1 text-[14px] font-semibold tracking-tight text-foreground">
