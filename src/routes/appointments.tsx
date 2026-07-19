@@ -55,7 +55,7 @@ type SortKey = (typeof sortOptions)[number]["key"];
 type SortDir = "asc" | "desc";
 
 function AppointmentsPage() {
-  const [view, setView] = useState<"pipeline" | "list" | "calendar">("pipeline");
+  const [view, setView] = useState<"pipeline" | "list" | "calendar">("calendar");
   const [filter, setFilter] = useState<Filter>("Today");
   const [search, setSearch] = useState("");
   const [sortKey, setSortKey] = useState<SortKey>("time");
