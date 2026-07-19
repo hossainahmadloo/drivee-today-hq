@@ -28,6 +28,9 @@ import {
   FileText,
   Eye,
   CheckSquare,
+  User,
+  Tag,
+  DollarSign,
 } from "lucide-react";
 import type { Lead } from "@/lib/leads-data";
 import { leads as allLeads } from "@/lib/leads-data";
