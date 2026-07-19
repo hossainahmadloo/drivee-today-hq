@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import { Panel, PanelCard } from "@/components/ui/panel";
 import { StatusBadge } from "@/components/ui/status-badge";
+import { ChartInfo } from "@/components/insights/chart-info";
 import { workflowAttribution } from "@/lib/insights-data";
 
 // Cadence heatmap mock — 7 days × 6 time blocks
