@@ -194,9 +194,9 @@ export function CalendarView({
                     {atRisk}
                   </StatusBadge>
                 )}
-                <div className="space-y-0.5 overflow-hidden transition-all duration-150 ease-out max-h-[72px] group-hover:max-h-[480px]">
+                <div className="space-y-0.5 overflow-hidden transition-all duration-[375ms] ease-out max-h-[72px] group-hover:max-h-[480px]">
                   {dayApts.length === 0 ? (
-                    <div className="overflow-hidden transition-all duration-150 ease-out max-h-0 opacity-0 group-hover:max-h-10 group-hover:opacity-100">
+                    <div className="overflow-hidden transition-all duration-[375ms] ease-out max-h-0 opacity-0 group-hover:max-h-10 group-hover:opacity-100">
                       <span className="block pl-1 text-[10px] text-muted-foreground/70">
                         No events
                       </span>
@@ -207,7 +207,7 @@ export function CalendarView({
                         <div
                           key={apt.id}
                           className={cn(
-                            "overflow-hidden transition-all duration-150 ease-out",
+                            "overflow-hidden transition-all duration-[375ms] ease-out",
                             idx >= 2 && "max-h-0 opacity-0 group-hover:max-h-14 group-hover:opacity-100"
                           )}
                         >
@@ -215,7 +215,7 @@ export function CalendarView({
                         </div>
                       ))}
                       {extra > 0 && (
-                        <div className="overflow-hidden transition-all duration-150 ease-out max-h-5 opacity-100 group-hover:max-h-0 group-hover:opacity-0">
+                        <div className="overflow-hidden transition-all duration-[375ms] ease-out max-h-5 opacity-100 group-hover:max-h-0 group-hover:opacity-0">
                           <span className="block pl-1 text-[10px] font-medium text-muted-foreground">
                             +{extra} more
                           </span>
