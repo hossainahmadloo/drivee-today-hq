@@ -413,7 +413,7 @@ export function LeadSlideover({ lead, onClose }: { lead: Lead | null; onClose: (
 function LeadContextCards({ lead }: { lead: Lead }) {
   return (
     <div className="grid grid-cols-3 gap-3">
-      <div className="rounded-lg border border-border bg-card p-2.5 shadow-soft">
+      <div className="rounded-lg border border-border bg-transparent p-2.5">
         <div className="text-[9.5px] font-semibold uppercase tracking-wider text-muted-foreground">
           Lead score
         </div>
@@ -422,14 +422,14 @@ function LeadContextCards({ lead }: { lead: Lead }) {
           <span className="num text-[12px] font-semibold text-foreground">{lead.score}/100</span>
         </div>
       </div>
-      <div className="rounded-lg border border-border bg-card p-2.5 shadow-soft">
+      <div className="rounded-lg border border-border bg-transparent p-2.5">
         <div className="text-[9.5px] font-semibold uppercase tracking-wider text-muted-foreground">
           Vehicle
         </div>
         <div className="mt-1 truncate text-[12px] font-semibold text-foreground">{lead.vehicle}</div>
         <div className="truncate text-[10.5px] text-muted-foreground">{lead.source}</div>
       </div>
-      <div className="rounded-lg border border-border bg-card p-2.5 shadow-soft">
+      <div className="rounded-lg border border-border bg-transparent p-2.5">
         <div className="text-[9.5px] font-semibold uppercase tracking-wider text-muted-foreground">
           Best contact
         </div>
@@ -471,9 +471,9 @@ function ContextCard({
 }) {
   return (
     <div
-      className={`flex items-start gap-3 rounded-xl border border-border bg-card p-3 shadow-soft ${className ?? ""}`}
+      className={`flex items-start gap-3 rounded-xl border border-border bg-transparent p-3 ${className ?? ""}`}
     >
-      <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground">
+      <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-border text-muted-foreground">
         <Icon className="h-4 w-4" />
       </div>
       <div className="min-w-0 flex-1">
