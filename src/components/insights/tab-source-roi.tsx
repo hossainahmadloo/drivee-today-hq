@@ -157,6 +157,7 @@ export function TabSourceRoi() {
       {/* View switcher + table/bubble */}
       <Panel
         title="Source ROI breakdown"
+        info="Compares cost per lead, cost per deal, and return on ad spend across lead sources."
         action={
           <div className="flex items-center gap-0.5 rounded-lg border border-border bg-card p-0.5">
             <button
