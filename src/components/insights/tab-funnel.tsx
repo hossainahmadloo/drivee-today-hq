@@ -168,22 +168,22 @@ export function TabFunnel() {
                     </div>
 
                     <div className="col-span-6">
-                      <div className="relative h-9 w-full">
-                        <motion.div
-                          initial={{ width: 0 }}
-                          animate={{ width: `${pct}%` }}
-                          transition={{
-                            duration: 0.7,
-                            delay: 0.1 + i * 0.06,
-                            ease: [0.16, 1, 0.3, 1],
-                          }}
-                          className="absolute inset-y-0 left-0 rounded-md bg-ai"
-                        />
-                        <div className="absolute inset-0 flex items-center px-3">
-                          <span className="font-mono text-[13px] font-semibold tabular-nums text-ai-foreground mix-blend-difference">
-                            {s.value.toLocaleString()}
-                          </span>
+                      <div className="flex h-9 items-center gap-2">
+                        <div className="relative h-full flex-1 overflow-hidden rounded-md bg-muted/40">
+                          <motion.div
+                            initial={{ width: 0 }}
+                            animate={{ width: `${pct}%` }}
+                            transition={{
+                              duration: 0.7,
+                              delay: 0.1 + i * 0.06,
+                              ease: [0.16, 1, 0.3, 1],
+                            }}
+                            className="absolute inset-y-0 left-0 rounded-md bg-ai"
+                          />
                         </div>
+                        <span className="min-w-[2.5rem] text-right font-mono text-[13px] font-semibold tabular-nums text-foreground">
+                          {s.value.toLocaleString()}
+                        </span>
                       </div>
                     </div>
 
