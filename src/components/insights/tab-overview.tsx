@@ -45,6 +45,7 @@ type Metric = {
   icon: React.ElementType;
   spark: { v: number }[];
   positive: boolean; // does the trend direction count as good
+  info: string;
 };
 
 const metrics: Metric[] = [
