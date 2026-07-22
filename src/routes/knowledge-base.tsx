@@ -11,7 +11,6 @@ import {
   Sparkles,
   ChevronRight,
   Plus,
-  X,
   Info,
   ArrowDown,
   Send,
