@@ -2146,7 +2146,7 @@ const AIKnowledgeBase = () => {
       <div className="flex flex-col lg:flex-row">
         <aside className="lg:w-[280px] lg:shrink-0 border-r border-panel-border bg-panel">
           <TooltipProvider delayDuration={150}>
-            <div className="p-4 space-y-6 lg:max-h-[calc(100vh-4rem)] lg:overflow-y-auto">
+            <div className="p-4 lg:max-h-[calc(100vh-4rem)] lg:overflow-y-auto">
               {domains.map((d) => {
                 const dTotal = d.sections.reduce(
                   (a, s) => a + (sectionStats[s.id]?.total ?? s.total),
@@ -2158,19 +2158,20 @@ const AIKnowledgeBase = () => {
                 );
                 const pct = dTotal > 0 ? Math.round((dAns / dTotal) * 100) : 0;
                 return (
-                  <div key={d.id} className="relative">
-                    <div className="flex items-center justify-between mb-2">
-                      <h3 className="text-2xs uppercase tracking-[0.08em] text-muted-foreground font-semibold flex items-center gap-1.5">
-                        <span className="h-1.5 w-1.5 rounded-full bg-ai" />
+                  <div
+                    key={d.id}
+                    className="relative pt-5 mt-5 first:pt-0 first:mt-0 border-t border-border/50 first:border-t-0"
+                  >
+                    <div className="flex items-center justify-between mb-2 px-1">
+                      <h3 className="text-[10px] uppercase tracking-[0.14em] text-muted-foreground/80 font-semibold flex items-center gap-1.5">
                         {d.label}
                         {d.locked && <Lock className="h-3 w-3" />}
                       </h3>
-                      <span className="text-[11px] text-muted-foreground font-medium">{pct}%</span>
+                      <span className="text-[10px] text-muted-foreground/80 font-medium tabular-nums">
+                        {pct}%
+                      </span>
                     </div>
-                    <div className="h-1 bg-muted rounded-full overflow-hidden mb-2">
-                      <div className="h-full bg-ai" style={{ width: `${pct}%` }} />
-                    </div>
-                    <ul className="space-y-0.5 ml-1 border-l border-border/60 pl-2">
+                    <ul className="space-y-0.5">
                       {d.sections.map((s) => {
                         const active = activeSection === s.id;
                         const gate = liveGateAnswer(s);
@@ -2183,7 +2184,7 @@ const AIKnowledgeBase = () => {
                               setActiveSection(s.id);
                             }}
                             className={cn(
-                              "w-full flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-md text-sm transition-all text-left group",
+                              "w-full flex items-center justify-between gap-2 px-2.5 py-2.5 rounded-md text-sm transition-all text-left group",
                               active
                                 ? "bg-ai-soft text-foreground border-l-2 border-ai pl-2 font-medium"
                                 : "text-muted-foreground hover:bg-muted/60 hover:text-foreground",
