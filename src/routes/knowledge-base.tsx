@@ -2416,16 +2416,31 @@ const AIKnowledgeBase = () => {
 
           <div className="sticky bottom-0 border-t border-border/60 bg-card/90 backdrop-blur-xl">
             <div className="px-6 py-3 flex items-center justify-between gap-4 flex-wrap">
-              <div>
+              <div className="min-w-[260px] flex-1 max-w-md">
                 {(() => {
                   const stats = sectionStats[activeSection] ?? { total: 0, answered: 0 };
                   const pct =
                     stats.total > 0 ? Math.round((stats.answered / stats.total) * 100) : 0;
                   return (
-                    <p className="text-sm font-medium">
-                      {sectionInfo.title} section · {stats.answered} of {stats.total} answered ·{" "}
-                      {pct}% ready
-                    </p>
+                    <>
+                      <p className="text-sm font-medium">
+                        {sectionInfo.title} section ·{" "}
+                        <span className="text-muted-foreground font-normal">
+                          {stats.answered} of {stats.total} answered
+                        </span>
+                      </p>
+                      <div className="mt-1.5 flex items-center gap-2.5">
+                        <div className="h-1 flex-1 rounded-full bg-muted overflow-hidden">
+                          <div
+                            className="h-full rounded-full bg-ai transition-all"
+                            style={{ width: `${pct}%` }}
+                          />
+                        </div>
+                        <span className="text-[11px] font-medium text-muted-foreground shrink-0">
+                          {pct}%
+                        </span>
+                      </div>
+                    </>
                   );
                 })()}
               </div>
