@@ -2039,10 +2039,18 @@ const AIKnowledgeBase = () => {
               </div>
               <h1 className="mt-1 text-[26px] font-semibold tracking-tight text-foreground">
                 Knowledge base
-                <span className="ml-2 text-[14px] font-medium text-muted-foreground">
+              </h1>
+              <div className="mt-2 flex items-center gap-2.5 max-w-md">
+                <div className="h-1 flex-1 rounded-full bg-muted overflow-hidden">
+                  <div
+                    className="h-full rounded-full bg-ai transition-all"
+                    style={{ width: `${readinessPct}%` }}
+                  />
+                </div>
+                <span className="text-[12px] font-medium text-muted-foreground shrink-0">
                   {readinessPct}% ready
                 </span>
-              </h1>
+              </div>
             </div>
             <Button
               onClick={() => setShowTest(true)}
