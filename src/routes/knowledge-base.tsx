@@ -2907,26 +2907,21 @@ const AnswerInput = ({
   disabled?: boolean;
 }) => {
   if (q.type === "yesno") {
+    const current: YesNoReferValue =
+      q.value === "yes" || q.value === "no"
+        ? q.value
+        : q.value === "refer" || q.state === "deferring"
+          ? "refer"
+          : "";
     return (
-      <ToggleGroup
-        type="single"
-        value={typeof q.value === "string" ? q.value : ""}
-        onValueChange={(v: string) => {
-          if (v) onChange({ value: v, state: "answered" });
-        }}
+      <YesNoReferToggle
+        value={current}
         disabled={disabled}
-        className="justify-start"
-      >
-        {["yes", "no"].map((v) => (
-          <ToggleGroupItem
-            key={v}
-            value={v}
-            className="capitalize data-[state=on]:bg-ai data-[state=on]:text-ai-foreground"
-          >
-            {v}
-          </ToggleGroupItem>
-        ))}
-      </ToggleGroup>
+        onValueChange={(nv) => {
+          if (nv === "refer") onChange({ value: "refer", state: "deferring" });
+          else onChange({ value: nv, state: "answered" });
+        }}
+      />
     );
   }
   if (q.type === "button-group") {
