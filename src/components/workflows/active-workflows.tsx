@@ -1,7 +1,6 @@
 import {
   Pause,
   Play,
-  Settings2,
   Activity,
   Users,
   Clock,
@@ -77,20 +76,6 @@ export function ActiveWorkflowsGrid({
                   </p>
                 </div>
                 <div className="flex shrink-0 items-center gap-1">
-                  <button
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      onToggle(w.id);
-                    }}
-                    className="flex h-7 w-7 items-center justify-center rounded-md border border-border bg-background text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
-                    aria-label={w.status === "active" ? "Pause" : "Activate"}
-                  >
-                    {w.status === "active" ? (
-                      <Pause className="h-3 w-3" />
-                    ) : (
-                      <Play className="h-3 w-3" />
-                    )}
-                  </button>
                   <MoreMenu workflowName={w.name} />
                 </div>
               </div>
@@ -105,11 +90,47 @@ export function ActiveWorkflowsGrid({
                 <Metric icon={Clock} label="Saved" value={`${w.timeSavedHrs}h`} tone="ai" />
               </div>
 
-              <div className="mt-2.5 flex items-center justify-between text-[10.5px] text-muted-foreground">
+              <div className="mt-2.5 flex items-center justify-between gap-2 text-[10.5px] text-muted-foreground">
                 <span>Last: {w.lastRun}</span>
-                <span className="inline-flex items-center gap-1 text-foreground/70 group-hover:text-foreground">
-                  <Settings2 className="h-3 w-3" /> Edit
-                </span>
+                {w.steps && w.steps.length > 0 && (
+                  <span>
+                    <span className="num font-semibold text-foreground">{w.steps.length}</span>{" "}
+                    steps
+                  </span>
+                )}
+              </div>
+
+              <div className="mt-3 flex items-center gap-2">
+                <button
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onSelect(w.id);
+                  }}
+                  className="flex-1 rounded-md border border-border bg-background px-2.5 py-1.5 text-[12px] font-semibold text-foreground transition-colors hover:bg-muted"
+                >
+                  Preview
+                </button>
+                {w.status === "active" ? (
+                  <button
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onToggle(w.id);
+                    }}
+                    className="inline-flex flex-1 items-center justify-center gap-1 rounded-md border border-border bg-muted/60 px-2.5 py-1.5 text-[12px] font-semibold text-foreground transition-colors hover:bg-muted"
+                  >
+                    <Pause className="h-3 w-3" /> Deactivate
+                  </button>
+                ) : (
+                  <button
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onToggle(w.id);
+                    }}
+                    className="inline-flex flex-1 items-center justify-center gap-1 rounded-md bg-foreground px-2.5 py-1.5 text-[12px] font-semibold text-background transition-opacity hover:opacity-90"
+                  >
+                    <Play className="h-3 w-3" /> Activate
+                  </button>
+                )}
               </div>
             </MotionPanelCard>
           );
