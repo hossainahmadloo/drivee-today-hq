@@ -166,11 +166,6 @@ function WorkflowsPage() {
             transition={{ duration: 0.18 }}
             className="mt-5 space-y-6"
           >
-            <TemplateShelf
-              templates={templates}
-              onPreview={onPreviewTemplate}
-              onActivate={onActivateTemplate}
-            />
             <Panel
               title="Active workflows"
               count={filteredWorkflows.length}
@@ -182,8 +177,14 @@ function WorkflowsPage() {
                 workflows={filteredWorkflows}
                 onSelect={setEditingId}
                 onToggle={onToggle}
+                horizontal
               />
             </Panel>
+            <TemplateShelf
+              templates={templates}
+              onPreview={onPreviewTemplate}
+              onActivate={onActivateTemplate}
+            />
           </motion.div>
         )}
 
