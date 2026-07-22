@@ -11,7 +11,6 @@ import {
   Sparkles,
   ChevronRight,
   Plus,
-  X,
   Info,
   ArrowDown,
   Send,
@@ -2040,10 +2039,18 @@ const AIKnowledgeBase = () => {
               </div>
               <h1 className="mt-1 text-[26px] font-semibold tracking-tight text-foreground">
                 Knowledge base
-                <span className="ml-2 text-[14px] font-medium text-muted-foreground">
+              </h1>
+              <div className="mt-2 flex items-center gap-2.5 max-w-md">
+                <div className="h-1 flex-1 rounded-full bg-muted overflow-hidden">
+                  <div
+                    className="h-full rounded-full bg-ai transition-all"
+                    style={{ width: `${readinessPct}%` }}
+                  />
+                </div>
+                <span className="text-[12px] font-medium text-muted-foreground shrink-0">
                   {readinessPct}% ready
                 </span>
-              </h1>
+              </div>
             </div>
             <Button
               onClick={() => setShowTest(true)}
@@ -2139,7 +2146,7 @@ const AIKnowledgeBase = () => {
       <div className="flex flex-col lg:flex-row">
         <aside className="lg:w-[280px] lg:shrink-0 border-r border-panel-border bg-panel">
           <TooltipProvider delayDuration={150}>
-            <div className="p-4 space-y-6 lg:max-h-[calc(100vh-4rem)] lg:overflow-y-auto">
+            <div className="p-4 lg:max-h-[calc(100vh-4rem)] lg:overflow-y-auto">
               {domains.map((d) => {
                 const dTotal = d.sections.reduce(
                   (a, s) => a + (sectionStats[s.id]?.total ?? s.total),
@@ -2151,19 +2158,20 @@ const AIKnowledgeBase = () => {
                 );
                 const pct = dTotal > 0 ? Math.round((dAns / dTotal) * 100) : 0;
                 return (
-                  <div key={d.id} className="relative">
-                    <div className="flex items-center justify-between mb-2">
-                      <h3 className="text-2xs uppercase tracking-[0.08em] text-muted-foreground font-semibold flex items-center gap-1.5">
-                        <span className="h-1.5 w-1.5 rounded-full bg-ai" />
+                  <div
+                    key={d.id}
+                    className="relative pt-5 mt-5 first:pt-0 first:mt-0 border-t border-border/50 first:border-t-0"
+                  >
+                    <div className="flex items-center justify-between mb-2 px-1">
+                      <h3 className="text-[10px] uppercase tracking-[0.14em] text-muted-foreground/80 font-semibold flex items-center gap-1.5">
                         {d.label}
                         {d.locked && <Lock className="h-3 w-3" />}
                       </h3>
-                      <span className="text-[11px] text-muted-foreground font-medium">{pct}%</span>
+                      <span className="text-[10px] text-muted-foreground/80 font-medium tabular-nums">
+                        {pct}%
+                      </span>
                     </div>
-                    <div className="h-1 bg-muted rounded-full overflow-hidden mb-2">
-                      <div className="h-full bg-ai" style={{ width: `${pct}%` }} />
-                    </div>
-                    <ul className="space-y-0.5 ml-1 border-l border-border/60 pl-2">
+                    <ul className="space-y-0.5">
                       {d.sections.map((s) => {
                         const active = activeSection === s.id;
                         const gate = liveGateAnswer(s);
@@ -2176,7 +2184,7 @@ const AIKnowledgeBase = () => {
                               setActiveSection(s.id);
                             }}
                             className={cn(
-                              "w-full flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-md text-sm transition-all text-left group",
+                              "w-full flex items-center justify-between gap-2 px-2.5 py-2.5 rounded-md text-sm transition-all text-left group",
                               active
                                 ? "bg-ai-soft text-foreground border-l-2 border-ai pl-2 font-medium"
                                 : "text-muted-foreground hover:bg-muted/60 hover:text-foreground",
@@ -2409,16 +2417,31 @@ const AIKnowledgeBase = () => {
 
           <div className="sticky bottom-0 border-t border-border/60 bg-card/90 backdrop-blur-xl">
             <div className="px-6 py-3 flex items-center justify-between gap-4 flex-wrap">
-              <div>
+              <div className="min-w-[260px] flex-1 max-w-md">
                 {(() => {
                   const stats = sectionStats[activeSection] ?? { total: 0, answered: 0 };
                   const pct =
                     stats.total > 0 ? Math.round((stats.answered / stats.total) * 100) : 0;
                   return (
-                    <p className="text-sm font-medium">
-                      {sectionInfo.title} section · {stats.answered} of {stats.total} answered ·{" "}
-                      {pct}% ready
-                    </p>
+                    <>
+                      <p className="text-sm font-medium">
+                        {sectionInfo.title} section ·{" "}
+                        <span className="text-muted-foreground font-normal">
+                          {stats.answered} of {stats.total} answered
+                        </span>
+                      </p>
+                      <div className="mt-1.5 flex items-center gap-2.5">
+                        <div className="h-1 flex-1 rounded-full bg-muted overflow-hidden">
+                          <div
+                            className="h-full rounded-full bg-ai transition-all"
+                            style={{ width: `${pct}%` }}
+                          />
+                        </div>
+                        <span className="text-[11px] font-medium text-muted-foreground shrink-0">
+                          {pct}%
+                        </span>
+                      </div>
+                    </>
                   );
                 })()}
               </div>
@@ -2907,26 +2930,21 @@ const AnswerInput = ({
   disabled?: boolean;
 }) => {
   if (q.type === "yesno") {
+    const current: YesNoReferValue =
+      q.value === "yes" || q.value === "no"
+        ? q.value
+        : q.value === "refer" || q.state === "deferring"
+          ? "refer"
+          : "";
     return (
-      <ToggleGroup
-        type="single"
-        value={typeof q.value === "string" ? q.value : ""}
-        onValueChange={(v: string) => {
-          if (v) onChange({ value: v, state: "answered" });
-        }}
+      <YesNoReferToggle
+        value={current}
         disabled={disabled}
-        className="justify-start"
-      >
-        {["yes", "no"].map((v) => (
-          <ToggleGroupItem
-            key={v}
-            value={v}
-            className="capitalize data-[state=on]:bg-ai data-[state=on]:text-ai-foreground"
-          >
-            {v}
-          </ToggleGroupItem>
-        ))}
-      </ToggleGroup>
+        onValueChange={(nv) => {
+          if (nv === "refer") onChange({ value: "refer", state: "deferring" });
+          else onChange({ value: nv, state: "answered" });
+        }}
+      />
     );
   }
   if (q.type === "button-group") {
@@ -3031,67 +3049,144 @@ const MultiSelect = ({
   onChange: (patch: Partial<Question>) => void;
   disabled?: boolean;
 }) => {
-  const [input, setInput] = useState("");
   const selected: string[] = q.value ?? [];
-  const available = (q.options ?? []).filter((o) => !selected.includes(o));
-  const add = (v: string) => {
-    if (!v) return;
-    onChange({ value: [...selected, v], state: "answered" });
-    setInput("");
-  };
-  const remove = (v: string) =>
-    onChange({
-      value: selected.filter((x) => x !== v),
-      state: selected.length > 1 ? "answered" : "unanswered",
+  const baseOptions = q.options ?? [];
+  const [meta, setMeta] = useState<
+    Record<string, { answer: YesNoReferValue; detail: string }>
+  >(() => {
+    const m: Record<string, { answer: YesNoReferValue; detail: string }> = {};
+    baseOptions.forEach((o) => {
+      m[o] = { answer: selected.includes(o) ? "yes" : "", detail: "" };
     });
+    return m;
+  });
+  const [customInput, setCustomInput] = useState("");
+  const [extraOptions, setExtraOptions] = useState<string[]>(() =>
+    selected.filter((s) => !baseOptions.includes(s)),
+  );
+  const allOptions = [...baseOptions, ...extraOptions];
+
+  const commit = (nextMeta: typeof meta) => {
+    const next = allOptions.filter((o) => nextMeta[o]?.answer === "yes");
+    onChange({ value: next, state: next.length > 0 ? "answered" : "unanswered" });
+  };
+  const setAnswer = (opt: string, a: YesNoReferValue) => {
+    setMeta((prev) => {
+      const nm = { ...prev, [opt]: { ...(prev[opt] ?? { detail: "" }), answer: a } };
+      commit(nm);
+      return nm;
+    });
+  };
+  const setDetail = (opt: string, d: string) => {
+    setMeta((prev) => ({
+      ...prev,
+      [opt]: { ...(prev[opt] ?? { answer: "" as YesNoReferValue }), detail: d },
+    }));
+  };
+  const addCustom = () => {
+    const v = customInput.trim();
+    if (!v || allOptions.includes(v)) return;
+    setExtraOptions((e) => [...e, v]);
+    setMeta((prev) => {
+      const nm = { ...prev, [v]: { answer: "yes" as YesNoReferValue, detail: "" } };
+      commit(nm);
+      return nm;
+    });
+    setCustomInput("");
+  };
+
   return (
-    <div>
-      <div className="flex flex-wrap gap-1.5 mb-2">
-        {selected.map((s) => (
-          <span
-            key={s}
-            className="inline-flex items-center gap-1 pl-2 pr-1 py-0.5 rounded-md bg-ai-soft text-ai text-xs border border-ai/20 font-medium"
-          >
-            {s}
-            <button
-              disabled={disabled}
-              onClick={() => remove(s)}
-              aria-label={`Remove ${s}`}
-              className="h-5 w-5 flex items-center justify-center rounded hover:bg-ai/15"
+    <div className="rounded-lg border border-border/70 overflow-hidden bg-card">
+      <div className="divide-y divide-border/60">
+        {allOptions.map((opt) => {
+          const m = meta[opt] ?? { answer: "" as YesNoReferValue, detail: "" };
+          const active = m.answer === "yes";
+          return (
+            <div
+              key={opt}
+              className="grid grid-cols-[30%_1fr_auto] items-center gap-3 px-3.5 py-2.5"
             >
-              <X className="h-3 w-3" />
-            </button>
-          </span>
-        ))}
+              <div className="text-sm font-medium text-foreground truncate">{opt}</div>
+              <Input
+                value={m.detail}
+                disabled={disabled || !active}
+                onChange={(e) => setDetail(opt, e.target.value)}
+                placeholder={active ? "Add details (optional)" : "—"}
+                className="h-8 text-sm bg-background"
+              />
+              <YesNoReferToggle
+                value={m.answer}
+                disabled={disabled}
+                onValueChange={(v) => setAnswer(opt, v)}
+              />
+            </div>
+          );
+        })}
       </div>
-      <div className="flex flex-wrap gap-1.5 items-center">
-        {available.slice(0, 4).map((opt) => (
+      <div className="flex items-center gap-2 border-t border-border/60 px-3.5 py-2 bg-muted/20">
+        <Plus className="h-3.5 w-3.5 text-muted-foreground" />
+        <Input
+          value={customInput}
+          disabled={disabled}
+          onChange={(e) => setCustomInput(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === "Enter") {
+              e.preventDefault();
+              addCustom();
+            }
+          }}
+          placeholder="Add custom option..."
+          className="h-7 text-xs bg-background border-dashed"
+        />
+      </div>
+    </div>
+  );
+};
+
+/* ---------------- Yes / No / Refer segmented control ---------------- */
+type YesNoReferValue = "yes" | "no" | "refer" | "";
+
+const YesNoReferToggle = ({
+  value,
+  onValueChange,
+  disabled = false,
+}: {
+  value: YesNoReferValue;
+  onValueChange: (v: YesNoReferValue) => void;
+  disabled?: boolean;
+}) => {
+  const options: { k: Exclude<YesNoReferValue, "">; l: string }[] = [
+    { k: "yes", l: "Yes" },
+    { k: "no", l: "No" },
+    { k: "refer", l: "Refer to Dealer" },
+  ];
+  return (
+    <div
+      role="group"
+      aria-disabled={disabled}
+      className="inline-flex overflow-hidden rounded-md border border-border text-xs font-medium shrink-0"
+    >
+      {options.map(({ k, l }, i) => {
+        const active = value === k;
+        return (
           <button
-            key={opt}
+            key={k}
+            type="button"
             disabled={disabled}
-            onClick={() => add(opt)}
-            className="inline-flex items-center gap-1 px-2 py-1 rounded-md border border-dashed border-border text-xs text-muted-foreground hover:text-ai hover:border-ai/40"
+            onClick={() => onValueChange(k)}
+            className={cn(
+              "h-8 px-3 whitespace-nowrap transition-colors",
+              i > 0 && "border-l border-border",
+              active
+                ? "bg-ai text-ai-foreground"
+                : "bg-card text-muted-foreground hover:bg-muted/60 hover:text-foreground",
+              disabled && "opacity-60 cursor-not-allowed",
+            )}
           >
-            <Plus className="h-3 w-3" />
-            {opt}
+            {l}
           </button>
-        ))}
-        <div className="flex items-center gap-1">
-          <Input
-            value={input}
-            disabled={disabled}
-            onChange={(e) => setInput(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === "Enter") {
-                e.preventDefault();
-                add(input);
-              }
-            }}
-            placeholder="Add custom..."
-            className="h-7 w-32 text-xs bg-card"
-          />
-        </div>
-      </div>
+        );
+      })}
     </div>
   );
 };
