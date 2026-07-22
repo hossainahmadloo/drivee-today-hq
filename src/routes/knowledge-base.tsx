@@ -3026,67 +3026,144 @@ const MultiSelect = ({
   onChange: (patch: Partial<Question>) => void;
   disabled?: boolean;
 }) => {
-  const [input, setInput] = useState("");
   const selected: string[] = q.value ?? [];
-  const available = (q.options ?? []).filter((o) => !selected.includes(o));
-  const add = (v: string) => {
-    if (!v) return;
-    onChange({ value: [...selected, v], state: "answered" });
-    setInput("");
-  };
-  const remove = (v: string) =>
-    onChange({
-      value: selected.filter((x) => x !== v),
-      state: selected.length > 1 ? "answered" : "unanswered",
+  const baseOptions = q.options ?? [];
+  const [meta, setMeta] = useState<
+    Record<string, { answer: YesNoReferValue; detail: string }>
+  >(() => {
+    const m: Record<string, { answer: YesNoReferValue; detail: string }> = {};
+    baseOptions.forEach((o) => {
+      m[o] = { answer: selected.includes(o) ? "yes" : "", detail: "" };
     });
+    return m;
+  });
+  const [customInput, setCustomInput] = useState("");
+  const [extraOptions, setExtraOptions] = useState<string[]>(() =>
+    selected.filter((s) => !baseOptions.includes(s)),
+  );
+  const allOptions = [...baseOptions, ...extraOptions];
+
+  const commit = (nextMeta: typeof meta) => {
+    const next = allOptions.filter((o) => nextMeta[o]?.answer === "yes");
+    onChange({ value: next, state: next.length > 0 ? "answered" : "unanswered" });
+  };
+  const setAnswer = (opt: string, a: YesNoReferValue) => {
+    setMeta((prev) => {
+      const nm = { ...prev, [opt]: { ...(prev[opt] ?? { detail: "" }), answer: a } };
+      commit(nm);
+      return nm;
+    });
+  };
+  const setDetail = (opt: string, d: string) => {
+    setMeta((prev) => ({
+      ...prev,
+      [opt]: { ...(prev[opt] ?? { answer: "" as YesNoReferValue }), detail: d },
+    }));
+  };
+  const addCustom = () => {
+    const v = customInput.trim();
+    if (!v || allOptions.includes(v)) return;
+    setExtraOptions((e) => [...e, v]);
+    setMeta((prev) => {
+      const nm = { ...prev, [v]: { answer: "yes" as YesNoReferValue, detail: "" } };
+      commit(nm);
+      return nm;
+    });
+    setCustomInput("");
+  };
+
   return (
-    <div>
-      <div className="flex flex-wrap gap-1.5 mb-2">
-        {selected.map((s) => (
-          <span
-            key={s}
-            className="inline-flex items-center gap-1 pl-2 pr-1 py-0.5 rounded-md bg-ai-soft text-ai text-xs border border-ai/20 font-medium"
-          >
-            {s}
-            <button
-              disabled={disabled}
-              onClick={() => remove(s)}
-              aria-label={`Remove ${s}`}
-              className="h-5 w-5 flex items-center justify-center rounded hover:bg-ai/15"
+    <div className="rounded-lg border border-border/70 overflow-hidden bg-card">
+      <div className="divide-y divide-border/60">
+        {allOptions.map((opt) => {
+          const m = meta[opt] ?? { answer: "" as YesNoReferValue, detail: "" };
+          const active = m.answer === "yes";
+          return (
+            <div
+              key={opt}
+              className="grid grid-cols-[30%_1fr_auto] items-center gap-3 px-3.5 py-2.5"
             >
-              <X className="h-3 w-3" />
-            </button>
-          </span>
-        ))}
+              <div className="text-sm font-medium text-foreground truncate">{opt}</div>
+              <Input
+                value={m.detail}
+                disabled={disabled || !active}
+                onChange={(e) => setDetail(opt, e.target.value)}
+                placeholder={active ? "Add details (optional)" : "—"}
+                className="h-8 text-sm bg-background"
+              />
+              <YesNoReferToggle
+                value={m.answer}
+                disabled={disabled}
+                onValueChange={(v) => setAnswer(opt, v)}
+              />
+            </div>
+          );
+        })}
       </div>
-      <div className="flex flex-wrap gap-1.5 items-center">
-        {available.slice(0, 4).map((opt) => (
+      <div className="flex items-center gap-2 border-t border-border/60 px-3.5 py-2 bg-muted/20">
+        <Plus className="h-3.5 w-3.5 text-muted-foreground" />
+        <Input
+          value={customInput}
+          disabled={disabled}
+          onChange={(e) => setCustomInput(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === "Enter") {
+              e.preventDefault();
+              addCustom();
+            }
+          }}
+          placeholder="Add custom option..."
+          className="h-7 text-xs bg-background border-dashed"
+        />
+      </div>
+    </div>
+  );
+};
+
+/* ---------------- Yes / No / Refer segmented control ---------------- */
+type YesNoReferValue = "yes" | "no" | "refer" | "";
+
+const YesNoReferToggle = ({
+  value,
+  onValueChange,
+  disabled = false,
+}: {
+  value: YesNoReferValue;
+  onValueChange: (v: YesNoReferValue) => void;
+  disabled?: boolean;
+}) => {
+  const options: { k: Exclude<YesNoReferValue, "">; l: string }[] = [
+    { k: "yes", l: "Yes" },
+    { k: "no", l: "No" },
+    { k: "refer", l: "Refer to Dealer" },
+  ];
+  return (
+    <div
+      role="group"
+      aria-disabled={disabled}
+      className="inline-flex overflow-hidden rounded-md border border-border text-xs font-medium shrink-0"
+    >
+      {options.map(({ k, l }, i) => {
+        const active = value === k;
+        return (
           <button
-            key={opt}
+            key={k}
+            type="button"
             disabled={disabled}
-            onClick={() => add(opt)}
-            className="inline-flex items-center gap-1 px-2 py-1 rounded-md border border-dashed border-border text-xs text-muted-foreground hover:text-ai hover:border-ai/40"
+            onClick={() => onValueChange(k)}
+            className={cn(
+              "h-8 px-3 whitespace-nowrap transition-colors",
+              i > 0 && "border-l border-border",
+              active
+                ? "bg-ai text-ai-foreground"
+                : "bg-card text-muted-foreground hover:bg-muted/60 hover:text-foreground",
+              disabled && "opacity-60 cursor-not-allowed",
+            )}
           >
-            <Plus className="h-3 w-3" />
-            {opt}
+            {l}
           </button>
-        ))}
-        <div className="flex items-center gap-1">
-          <Input
-            value={input}
-            disabled={disabled}
-            onChange={(e) => setInput(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === "Enter") {
-                e.preventDefault();
-                add(input);
-              }
-            }}
-            placeholder="Add custom..."
-            className="h-7 w-32 text-xs bg-card"
-          />
-        </div>
-      </div>
+        );
+      })}
     </div>
   );
 };
