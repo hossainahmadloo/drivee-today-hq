@@ -27,10 +27,12 @@ export function ActiveWorkflowsGrid({
   workflows,
   onSelect,
   onToggle,
+  horizontal = false,
 }: {
   workflows: Workflow[];
   onSelect: (id: string) => void;
   onToggle: (id: string) => void;
+  horizontal?: boolean;
 }) {
   if (workflows.length === 0) {
     return (
@@ -44,7 +46,14 @@ export function ActiveWorkflowsGrid({
     );
   }
   return (
-    <motion.div layout className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
+    <motion.div
+      layout
+      className={
+        horizontal
+          ? "flex gap-3 overflow-x-auto pb-2 -mx-1 px-1 snap-x snap-mandatory"
+          : "grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3"
+      }
+    >
       <AnimatePresence initial={false}>
         {workflows.map((w) => {
           const s = statusStyle[w.status];
@@ -58,7 +67,11 @@ export function ActiveWorkflowsGrid({
               transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
               onClick={() => onSelect(w.id)}
               interactive
-              className="group"
+              className={
+                horizontal
+                  ? "group w-[320px] shrink-0 snap-start"
+                  : "group"
+              }
             >
               <div className="flex items-start justify-between gap-2">
                 <div className="min-w-0">
