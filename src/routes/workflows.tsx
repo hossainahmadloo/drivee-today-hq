@@ -4,7 +4,6 @@ import { toast } from "sonner";
 import confetti from "canvas-confetti";
 import { AnimatePresence, motion } from "framer-motion";
 import { Search, Plus, LayoutGrid, List } from "lucide-react";
-import { Panel } from "@/components/ui/panel";
 import { templates, workflows as initialWorkflows } from "@/lib/workflows-data";
 import type { Workflow } from "@/lib/workflows-data";
 import { aiPolicies } from "@/lib/workflows-data";
