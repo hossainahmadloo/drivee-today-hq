@@ -17,7 +17,8 @@ export function ReviewMaxWorkspace() {
   };
 
   return (
-    <main className="mx-auto flex h-[calc(100vh-4rem)] max-w-[1600px] flex-col px-6 py-6">
+    <main className="mx-auto max-w-[1600px] px-6 py-6">
+      <div className="flex h-[calc(100vh-3.5rem)] flex-col">
       <header className="mb-4 flex items-center gap-3">
         <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary text-primary-foreground">
           <Star className="h-4 w-4" />
@@ -45,7 +46,8 @@ export function ReviewMaxWorkspace() {
         <ActionQueue onSelectCustomer={handleSelectCustomer} />
       </div>
       <KanbanBoard onSelectCustomer={handleSelectCustomer} />
-      <div className="mt-3">
+      </div>
+      <div className="mt-6">
         <LiveReviews />
       </div>
 
