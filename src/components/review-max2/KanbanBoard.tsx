@@ -16,7 +16,7 @@ import {
 } from "lucide-react";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { Button } from "@/components/ui/button";
-import { Panel, PanelCard } from "@/components/ui/panel";
+import { PanelCard } from "@/components/ui/panel";
 import { Input } from "@/components/ui/input";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { SequenceTrack } from "./SequenceTrack";
@@ -111,7 +111,7 @@ export function KanbanBoard({ onSelectCustomer }: Props) {
   };
 
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-3 gap-3 min-h-0">
+    <div className="grid min-h-0 flex-1 grid-cols-1 gap-3 lg:grid-cols-3">
       {/* Column 1: Sold Cars */}
       <KanbanColumn
         title="Sold Cars"
@@ -516,17 +516,21 @@ function KanbanColumn({
   children: React.ReactNode;
 }) {
   return (
-    <Panel
-      title={title}
-      count={count}
-      icon={<span className={`h-2 w-2 rounded-full ${accentColor}`} aria-hidden />}
-      className="flex min-h-0 flex-col"
-    >
-      <p className="px-1 text-xs text-muted-foreground">{subtitle}</p>
-      <div className="max-h-[55vh] min-h-0 overflow-y-auto">
-        <div className="space-y-2">{children}</div>
+    <section className="flex min-h-0 flex-col rounded-xl bg-muted/40 p-3">
+      <div className="mb-1 flex items-center gap-1.5 px-1">
+        <span className={`h-2 w-2 rounded-full ${accentColor}`} aria-hidden />
+        <h2 className="truncate text-2xs font-semibold uppercase tracking-[0.08em] text-muted-foreground">
+          {title}
+        </h2>
+        <span className="rounded-full bg-background/70 px-1.5 py-px text-2xs font-semibold tabular-nums text-muted-foreground">
+          {count}
+        </span>
       </div>
-    </Panel>
+      <p className="mb-2 px-1 text-xs text-muted-foreground">{subtitle}</p>
+      <div className="min-h-0 flex-1 overflow-y-auto">
+        <div className="space-y-2 pr-1">{children}</div>
+      </div>
+    </section>
   );
 }
 
