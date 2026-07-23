@@ -3,8 +3,7 @@ import { useMemo, useState } from "react";
 import { toast } from "sonner";
 import confetti from "canvas-confetti";
 import { AnimatePresence, motion } from "framer-motion";
-import { Search, Plus } from "lucide-react";
-import { Panel } from "@/components/ui/panel";
+import { Search, Plus, LayoutGrid, List } from "lucide-react";
 import { templates, workflows as initialWorkflows } from "@/lib/workflows-data";
 import type { Workflow } from "@/lib/workflows-data";
 import { aiPolicies } from "@/lib/workflows-data";
@@ -37,16 +36,28 @@ function WorkflowsPage() {
   const [list, setList] = useState<Workflow[]>(initialWorkflows);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [newOpen, setNewOpen] = useState(false);
+  const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
+  const [category, setCategory] = useState<string>("All");
+
+  const categories = useMemo(() => {
+    const kind = tab === "Cadences" ? "cadence" : tab === "Triggers" ? "trigger" : null;
+    const set = new Set<string>();
+    list.forEach((w) => {
+      if (!kind || w.kind === kind) set.add(w.category);
+    });
+    return ["All", ...Array.from(set)];
+  }, [list, tab]);
 
   const filteredWorkflows = useMemo(() => {
     const kind = tab === "Cadences" ? "cadence" : tab === "Triggers" ? "trigger" : null;
     return list.filter((w) => {
       if (kind && w.kind !== kind) return false;
+      if (category !== "All" && w.category !== category) return false;
       if (!search) return true;
       const q = search.toLowerCase();
       return w.name.toLowerCase().includes(q) || w.description.toLowerCase().includes(q);
     });
-  }, [list, tab, search]);
+  }, [list, tab, search, category]);
 
   const editing = useMemo(() => list.find((w) => w.id === editingId) ?? null, [list, editingId]);
 
@@ -141,19 +152,67 @@ function WorkflowsPage() {
 
       <WorkflowHeroMetrics />
 
-      {/* Tabs */}
-      <div className="mt-5 flex items-center gap-0.5 rounded-lg border border-border bg-card p-0.5 w-fit">
-        {tabs.map((t) => (
-          <button
-            key={t}
-            onClick={() => setTab(t)}
-            className={`rounded-md px-3 py-1.5 text-[12px] font-medium transition-colors ${
-              tab === t ? "bg-muted text-foreground" : "text-muted-foreground hover:text-foreground"
-            }`}
-          >
-            {t}
-          </button>
-        ))}
+      {/* Unified tab + filter + view row */}
+      <div className="mt-5 flex flex-wrap items-center gap-2">
+        <div className="flex items-center gap-0.5 rounded-lg border border-border bg-card p-0.5">
+          {tabs.map((t) => (
+            <button
+              key={t}
+              onClick={() => setTab(t)}
+              className={`rounded-md px-3 py-1.5 text-[12px] font-medium transition-colors ${
+                tab === t
+                  ? "bg-muted text-foreground"
+                  : "text-muted-foreground hover:text-foreground"
+              }`}
+            >
+              {t}
+            </button>
+          ))}
+        </div>
+        {tab !== "AI Policies" && (
+          <>
+            <span className="h-4 w-px bg-border" aria-hidden />
+            <div className="flex flex-wrap items-center gap-1">
+              {categories.map((c) => (
+                <button
+                  key={c}
+                  onClick={() => setCategory(c)}
+                  className={`rounded-full border px-2.5 py-1 text-[11.5px] font-medium transition-colors ${
+                    category === c
+                      ? "border-foreground bg-foreground text-background"
+                      : "border-border bg-card text-muted-foreground hover:text-foreground"
+                  }`}
+                >
+                  {c}
+                </button>
+              ))}
+            </div>
+            <div className="ml-auto flex items-center gap-0.5 rounded-lg border border-border bg-card p-0.5">
+              <button
+                onClick={() => setViewMode("grid")}
+                aria-label="Grid view"
+                className={`inline-flex h-7 w-7 items-center justify-center rounded-md transition-colors ${
+                  viewMode === "grid"
+                    ? "bg-muted text-foreground"
+                    : "text-muted-foreground hover:text-foreground"
+                }`}
+              >
+                <LayoutGrid className="h-3.5 w-3.5" />
+              </button>
+              <button
+                onClick={() => setViewMode("list")}
+                aria-label="List view"
+                className={`inline-flex h-7 w-7 items-center justify-center rounded-md transition-colors ${
+                  viewMode === "list"
+                    ? "bg-muted text-foreground"
+                    : "text-muted-foreground hover:text-foreground"
+                }`}
+              >
+                <List className="h-3.5 w-3.5" />
+              </button>
+            </div>
+          </>
+        )}
       </div>
 
       <AnimatePresence mode="wait">
@@ -166,20 +225,24 @@ function WorkflowsPage() {
             transition={{ duration: 0.18 }}
             className="mt-5 space-y-6"
           >
-            <Panel
-              title="Active workflows"
-              count={filteredWorkflows.length}
-              action={
+            <div>
+              <div className="mb-2 flex items-center justify-between px-1">
+                <h2 className="text-2xs font-semibold uppercase tracking-[0.08em] text-muted-foreground">
+                  Active workflows{" "}
+                  <span className="ml-1 rounded-full bg-muted px-1.5 py-px text-2xs font-semibold tabular text-muted-foreground">
+                    {filteredWorkflows.length}
+                  </span>
+                </h2>
                 <span className="text-[11px] text-muted-foreground">Live in your dealership</span>
-              }
-            >
+              </div>
               <ActiveWorkflowsGrid
                 workflows={filteredWorkflows}
                 onSelect={setEditingId}
                 onToggle={onToggle}
-                horizontal
+                horizontal={viewMode === "grid"}
+                view={viewMode}
               />
-            </Panel>
+            </div>
             <TemplateShelf
               templates={templates}
               onPreview={onPreviewTemplate}
@@ -197,13 +260,22 @@ function WorkflowsPage() {
             transition={{ duration: 0.18 }}
             className="mt-5"
           >
-            <Panel title="Triggers" count={filteredWorkflows.length}>
+            <div>
+              <div className="mb-2 flex items-center justify-between px-1">
+                <h2 className="text-2xs font-semibold uppercase tracking-[0.08em] text-muted-foreground">
+                  Triggers{" "}
+                  <span className="ml-1 rounded-full bg-muted px-1.5 py-px text-2xs font-semibold tabular text-muted-foreground">
+                    {filteredWorkflows.length}
+                  </span>
+                </h2>
+              </div>
               <ActiveWorkflowsGrid
                 workflows={filteredWorkflows}
                 onSelect={setEditingId}
                 onToggle={onToggle}
+                view={viewMode}
               />
-            </Panel>
+            </div>
           </motion.div>
         )}
 

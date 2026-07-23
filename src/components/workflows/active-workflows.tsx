@@ -20,7 +20,7 @@ const MotionPanelCard = motion.create(PanelCard);
 const statusStyle: Record<Workflow["status"], { tone: StatusTone; label: string }> = {
   active: { tone: "positive", label: "Active" },
   paused: { tone: "warning", label: "Paused" },
-  draft: { tone: "neutral", label: "Draft" },
+  draft: { tone: "neutral", label: "Inactive" },
 };
 
 export function ActiveWorkflowsGrid({
@@ -28,11 +28,13 @@ export function ActiveWorkflowsGrid({
   onSelect,
   onToggle,
   horizontal = false,
+  view = "grid",
 }: {
   workflows: Workflow[];
   onSelect: (id: string) => void;
   onToggle: (id: string) => void;
   horizontal?: boolean;
+  view?: "grid" | "list";
 }) {
   if (workflows.length === 0) {
     return (
@@ -43,6 +45,82 @@ export function ActiveWorkflowsGrid({
           Activate a recommended template above to get started.
         </p>
       </PanelCard>
+    );
+  }
+  if (view === "list") {
+    return (
+      <div className="overflow-hidden rounded-lg border border-border bg-card">
+        <div className="grid grid-cols-[110px_minmax(0,1fr)_140px_180px] items-center gap-3 border-b border-border bg-muted/40 px-3 py-2 text-[10px] font-semibold uppercase tracking-[0.1em] text-muted-foreground">
+          <span>Status</span>
+          <span>Workflow</span>
+          <span>Metrics</span>
+          <span className="text-right">Actions</span>
+        </div>
+        <ul className="divide-y divide-border">
+          {workflows.map((w) => {
+            const s = statusStyle[w.status];
+            return (
+              <li
+                key={w.id}
+                onClick={() => onSelect(w.id)}
+                className="grid cursor-pointer grid-cols-[110px_minmax(0,1fr)_140px_180px] items-center gap-3 px-3 py-2.5 transition-colors hover:bg-muted/40"
+              >
+                <StatusBadge tone={s.tone}>{s.label}</StatusBadge>
+                <div className="min-w-0">
+                  <div className="flex items-center gap-2">
+                    <span className="truncate text-[13px] font-semibold text-foreground">
+                      {w.name}
+                    </span>
+                    <span className="shrink-0 text-[10px] font-semibold uppercase tracking-[0.1em] text-muted-foreground">
+                      · {w.category}
+                    </span>
+                  </div>
+                  <p className="mt-0.5 truncate text-[11.5px] text-muted-foreground">
+                    {w.description}
+                  </p>
+                </div>
+                <div className="flex flex-col text-[11px] text-muted-foreground">
+                  <span>
+                    <span className="num font-semibold text-foreground">
+                      {w.enrolled.toLocaleString()}
+                    </span>{" "}
+                    enrolled
+                  </span>
+                  {w.replyLift !== undefined && (
+                    <span className="text-success">+{w.replyLift}% reply lift</span>
+                  )}
+                </div>
+                <div
+                  className="flex items-center justify-end gap-2"
+                  onClick={(e) => e.stopPropagation()}
+                >
+                  <button
+                    onClick={() => onSelect(w.id)}
+                    className="rounded-md border border-border bg-background px-2.5 py-1 text-[11.5px] font-semibold text-foreground hover:bg-muted"
+                  >
+                    Preview
+                  </button>
+                  {w.status === "active" ? (
+                    <button
+                      onClick={() => onToggle(w.id)}
+                      className="inline-flex items-center gap-1 rounded-md border border-border bg-muted/60 px-2.5 py-1 text-[11.5px] font-semibold text-foreground hover:bg-muted"
+                    >
+                      <Pause className="h-3 w-3" /> Deactivate
+                    </button>
+                  ) : (
+                    <button
+                      onClick={() => onToggle(w.id)}
+                      className="inline-flex items-center gap-1 rounded-md bg-foreground px-2.5 py-1 text-[11.5px] font-semibold text-background hover:opacity-90"
+                    >
+                      <Play className="h-3 w-3" /> Activate
+                    </button>
+                  )}
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+      </div>
     );
   }
   return (

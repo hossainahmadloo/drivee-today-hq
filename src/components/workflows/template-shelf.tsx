@@ -31,9 +31,6 @@ export function TemplateShelf({
         </button>
       }
     >
-      <h2 className="px-1 text-[13px] font-semibold tracking-tight text-foreground">
-        Best-practice workflows ready to deploy
-      </h2>
       <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
         {templates.map((t) => (
           <PanelCard
