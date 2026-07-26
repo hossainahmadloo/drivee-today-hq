@@ -2161,21 +2161,49 @@ const AIKnowledgeBase = () => {
                   0,
                 );
                 const pct = dTotal > 0 ? Math.round((dAns / dTotal) * 100) : 0;
+                const isOpen = openDomainId === d.id;
+                const containsActive = d.sections.some((s) => s.id === activeSection);
                 return (
                   <div
                     key={d.id}
-                    className="relative pt-5 mt-5 first:pt-0 first:mt-0 border-t border-border/50 first:border-t-0"
+                    className="relative pt-2 mt-2 first:pt-0 first:mt-0 border-t border-border/50 first:border-t-0"
                   >
-                    <div className="flex items-center justify-between mb-2 px-1">
-                      <h3 className="text-[10px] uppercase tracking-[0.14em] text-muted-foreground/80 font-semibold flex items-center gap-1.5">
-                        {d.label}
-                        {d.locked && <Lock className="h-3 w-3" />}
-                      </h3>
+                    <button
+                      type="button"
+                      onClick={() => setOpenDomainId(isOpen ? "" : d.id)}
+                      className={cn(
+                        "w-full flex items-center justify-between gap-2 px-2 py-2 rounded-md transition-colors",
+                        "hover:bg-muted/50",
+                      )}
+                      aria-expanded={isOpen}
+                    >
+                      <span className="flex items-center gap-1.5">
+                        <ChevronDown
+                          className={cn(
+                            "h-3.5 w-3.5 text-muted-foreground/70 transition-transform duration-200",
+                            !isOpen && "-rotate-90",
+                          )}
+                        />
+                        <span
+                          className={cn(
+                            "text-[10px] uppercase tracking-[0.14em] font-semibold flex items-center gap-1.5",
+                            containsActive ? "text-foreground" : "text-muted-foreground/80",
+                          )}
+                        >
+                          {d.label}
+                          {d.locked && <Lock className="h-3 w-3" />}
+                        </span>
+                      </span>
                       <span className="text-[10px] text-muted-foreground/80 font-medium tabular-nums">
                         {pct}%
                       </span>
-                    </div>
-                    <ul className="space-y-0.5">
+                    </button>
+                    <ul
+                      className={cn(
+                        "space-y-0.5 overflow-hidden transition-all duration-200",
+                        isOpen ? "mt-1 mb-1 max-h-[1000px]" : "max-h-0",
+                      )}
+                    >
                       {d.sections.map((s) => {
                         const active = activeSection === s.id;
                         const gate = liveGateAnswer(s);
@@ -2186,6 +2214,7 @@ const AIKnowledgeBase = () => {
                             onClick={() => {
                               setActiveDomain(d.id);
                               setActiveSection(s.id);
+                              setOpenDomainId(d.id);
                             }}
                             className={cn(
                               "w-full flex items-center justify-between gap-2 px-2.5 py-2.5 rounded-md text-sm transition-all text-left group",
