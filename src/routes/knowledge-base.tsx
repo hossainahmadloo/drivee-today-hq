@@ -10,6 +10,7 @@ import {
   Eye,
   Sparkles,
   ChevronRight,
+  ChevronDown,
   Plus,
   Info,
   ArrowDown,
