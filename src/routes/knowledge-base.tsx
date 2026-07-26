@@ -2280,45 +2280,46 @@ const AIKnowledgeBase = () => {
         </aside>
 
         <main className="flex-1 min-w-0">
-          <div className="sticky top-0 z-20 bg-background/90 backdrop-blur-xl border-b border-border/60">
-            <div className="px-6 py-3 flex items-center gap-2 flex-wrap">
-              <FilterChip active={statusFilter === "all"} onClick={() => setStatusFilter("all")}>
-                All
-              </FilterChip>
-              <FilterChip
-                active={statusFilter === "attention"}
-                onClick={() => setStatusFilter("attention")}
-              >
-                <AlertTriangle className="h-3 w-3 inline mr-1 -mt-0.5" />
-                Needs attention · {needsAttention}
-              </FilterChip>
-              <FilterChip
-                active={statusFilter === "personalized"}
-                onClick={() => setStatusFilter("personalized")}
-              >
-                <Sparkles className="h-3 w-3 inline mr-1 -mt-0.5" />
-                Personalized · {personalizedCount}
-              </FilterChip>
-              <div className="ml-auto relative w-full sm:w-64">
-                <Search className="h-4 w-4 absolute left-2.5 top-1/2 -translate-y-1/2 text-muted-foreground" />
-                <Input
-                  value={search}
-                  onChange={(e) => setSearch(e.target.value)}
-                  placeholder="⌘K  Search questions"
-                  className="pl-8 h-9 text-sm bg-card/60"
-                />
-              </div>
-            </div>
-          </div>
-
           <div className="px-6 py-6 pb-32 space-y-6">
-            <div>
-              <h2 className="text-2xl font-semibold tracking-tight">{sectionInfo.title}</h2>
-              <p className="text-sm text-muted-foreground mt-1">{sectionInfo.description}</p>
-              <p className="text-xs text-muted-foreground mt-3 flex items-center gap-1.5">
-                <span className="h-1.5 w-1.5 rounded-full bg-ai/70" />
-                Last updated 2 days ago by Sarah Chen
-              </p>
+            <div className="space-y-4">
+              <div className="flex flex-wrap items-start justify-between gap-4">
+                <div className="min-w-0">
+                  <h2 className="text-2xl font-semibold tracking-tight">{sectionInfo.title}</h2>
+                  <p className="text-sm text-muted-foreground mt-1">{sectionInfo.description}</p>
+                  <p className="text-xs text-muted-foreground mt-2 flex items-center gap-1.5">
+                    <span className="h-1.5 w-1.5 rounded-full bg-ai/70" />
+                    Last updated 2 days ago by Sarah Chen
+                  </p>
+                </div>
+                <div className="relative w-full sm:w-64 shrink-0">
+                  <Search className="h-4 w-4 absolute left-2.5 top-1/2 -translate-y-1/2 text-muted-foreground" />
+                  <Input
+                    value={search}
+                    onChange={(e) => setSearch(e.target.value)}
+                    placeholder="⌘K  Search questions"
+                    className="pl-8 h-9 text-sm bg-card/60"
+                  />
+                </div>
+              </div>
+              <div className="flex items-center gap-2 flex-wrap">
+                <FilterChip active={statusFilter === "all"} onClick={() => setStatusFilter("all")}>
+                  All
+                </FilterChip>
+                <FilterChip
+                  active={statusFilter === "attention"}
+                  onClick={() => setStatusFilter("attention")}
+                >
+                  <AlertTriangle className="h-3 w-3 inline mr-1 -mt-0.5" />
+                  Needs attention · {needsAttention}
+                </FilterChip>
+                <FilterChip
+                  active={statusFilter === "personalized"}
+                  onClick={() => setStatusFilter("personalized")}
+                >
+                  <Sparkles className="h-3 w-3 inline mr-1 -mt-0.5" />
+                  Personalized · {personalizedCount}
+                </FilterChip>
+              </div>
             </div>
 
             {sectionLocked && currentSection && (
