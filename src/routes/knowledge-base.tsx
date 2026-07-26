@@ -18,7 +18,7 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { PanelCard } from "@/components/ui/panel";
+
 import { StatusBadge, type StatusTone } from "@/components/ui/status-badge";
 import { toast } from "sonner";
 import {
