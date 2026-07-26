@@ -1786,7 +1786,9 @@ const AIKnowledgeBase = () => {
   const [questions, setQuestions] = useState<Question[]>(initialQuestions);
   const [drafts, setDrafts] = useState<Record<string, Partial<Question>>>({});
   const [phase, setPhase] = useState<Phase>("onboarding");
-  const [statusFilter, setStatusFilter] = useState<"all" | "attention" | "personalized">("all");
+  const [statusFilter, setStatusFilter] = useState<
+    "all" | "attention" | "personalized" | "defaults"
+  >("all");
   const [search, setSearch] = useState("");
   const [showTest, setShowTest] = useState(false);
   const [chatMessages, setChatMessages] = useState<{ role: "user" | "sofia"; text: string }[]>([
@@ -1904,6 +1906,8 @@ const AIKnowledgeBase = () => {
       if (statusFilter === "attention") return q.state === "unanswered" || q.state === "deferring";
       if (statusFilter === "personalized")
         return q.state === "answered" && q.isIndustryDefault === false;
+      if (statusFilter === "defaults")
+        return q.state === "answered" && q.isIndustryDefault === true;
       return true;
     });
     if (phase !== "dealer") return ownPhase;
