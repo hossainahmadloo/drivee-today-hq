@@ -87,7 +87,7 @@
   --background: oklch(99.5% 0.002 80);
   --foreground: oklch(20% 0.02 270);
 
-  --sidebar: oklch(100% 0 0);
+  --sidebar: #F7F6F9;
   --sidebar-foreground: oklch(20% 0.02 270);
   --sidebar-border: oklch(92% 0.008 270);
   --sidebar-ring: oklch(52% 0.28 305);
