@@ -84,7 +84,7 @@
   --workspace-min: 480px;
 
   /* Warm light base — canvas level of the 3-step surface ladder (canvas → panel → card) */
-  --background: oklch(99.5% 0.002 80);
+  --background: #FAFAF9;
   --foreground: oklch(20% 0.02 270);
 
   --sidebar: #F7F6F9;
