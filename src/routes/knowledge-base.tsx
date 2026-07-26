@@ -1929,6 +1929,39 @@ const AIKnowledgeBase = () => {
 
   const parents = filtered.filter((q) => !q.parentId);
 
+  const sectionQuestions = useMemo(
+    () =>
+      displayQuestions.filter(
+        (q) => q.sectionId === activeSection && phaseOf(q) === phase,
+      ),
+    [displayQuestions, activeSection, phase],
+  );
+  const sectionPersonalized = sectionQuestions.filter(
+    (q) => q.state === "answered" && q.isIndustryDefault === false,
+  ).length;
+  const sectionDefaults = sectionQuestions.filter(
+    (q) => q.state === "answered" && q.isIndustryDefault === true,
+  ).length;
+  const sectionTotal = sectionQuestions.length;
+  const shownCount = parents.reduce((n, p) => {
+    const subs = displayQuestions.filter((s) => s.parentId === p.id && filtered.includes(s));
+    return n + 1 + subs.length;
+  }, 0);
+
+  const tierStats = useMemo(() => {
+    const tiers: Tier[] = ["T1", "T2", "T3"];
+    return tiers.map((t) => {
+      const qs = sectionQuestions.filter((q) => q.tier === t);
+      const ans = qs.filter((q) => q.state === "answered").length;
+      return { tier: t, total: qs.length, answered: ans };
+    });
+  }, [sectionQuestions]);
+
+  const previewQuestion = useMemo(() => {
+    const answered = sectionQuestions.find((q) => q.state === "answered" && !q.parentId);
+    return answered ?? sectionQuestions.find((q) => !q.parentId) ?? sectionQuestions[0];
+  }, [sectionQuestions]);
+
   const phaseQuestions = useMemo(
     () => displayQuestions.filter((q) => phaseOf(q) === phase),
     [displayQuestions, phase],
