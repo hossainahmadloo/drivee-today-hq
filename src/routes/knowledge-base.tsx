@@ -2338,6 +2338,7 @@ const AIKnowledgeBase = () => {
                                   onChange={(patch) => updateQuestion(sub.id, patch)}
                                   onSave={() => saveQuestion(sub.id)}
                                   onDiscard={() => discardQuestion(sub.id)}
+                                  parentNumber={q.number}
                                 />
                               ))}
                             </div>
