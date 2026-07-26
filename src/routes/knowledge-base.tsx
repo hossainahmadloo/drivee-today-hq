@@ -3329,8 +3329,8 @@ const YesNoReferToggle = ({
             className={cn(
               "h-8 px-3.5 whitespace-nowrap rounded-md border transition-all",
               active
-                ? "border-ai bg-ai text-ai-foreground shadow-sm"
-                : "border-border bg-card text-muted-foreground hover:border-ai/40 hover:text-foreground hover:bg-ai/5",
+                ? "border-black bg-black text-white shadow-sm"
+                : "border-border bg-card text-muted-foreground hover:border-black/40 hover:text-foreground hover:bg-black/5",
               disabled && "opacity-60 cursor-not-allowed",
             )}
           >
