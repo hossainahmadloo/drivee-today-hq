@@ -3147,10 +3147,11 @@ const YesNoReferToggle = ({
   return (
     <div
       role="group"
+      aria-label="Yes / No / Refer to Dealer"
       aria-disabled={disabled}
-      className="inline-flex overflow-hidden rounded-md border border-border text-xs font-medium shrink-0"
+      className="flex items-center gap-2 text-xs font-medium shrink-0"
     >
-      {options.map(({ k, l }, i) => {
+      {options.map(({ k, l }) => {
         const active = value === k;
         return (
           <button
@@ -3159,11 +3160,10 @@ const YesNoReferToggle = ({
             disabled={disabled}
             onClick={() => onValueChange(k)}
             className={cn(
-              "h-8 px-3 whitespace-nowrap transition-colors",
-              i > 0 && "border-l border-border",
+              "h-8 px-3.5 whitespace-nowrap rounded-md border transition-all",
               active
-                ? "bg-ai text-ai-foreground"
-                : "bg-card text-muted-foreground hover:bg-muted/60 hover:text-foreground",
+                ? "border-ai bg-ai text-ai-foreground shadow-sm"
+                : "border-border bg-card text-muted-foreground hover:border-ai/40 hover:text-foreground hover:bg-ai/5",
               disabled && "opacity-60 cursor-not-allowed",
             )}
           >
