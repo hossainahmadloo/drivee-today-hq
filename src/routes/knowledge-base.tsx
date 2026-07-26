@@ -2383,6 +2383,61 @@ const AIKnowledgeBase = () => {
                   </div>
                 );
               })}
+              {parents.length > 0 &&
+                (() => {
+                  const stats = sectionStats[activeSection] ?? { total: 0, answered: 0 };
+                  const pct =
+                    stats.total > 0 ? Math.round((stats.answered / stats.total) * 100) : 0;
+                  const allSections = domains.flatMap((d) => d.sections);
+                  const currentIdx = allSections.findIndex((s) => s.id === activeSection);
+                  const nextSection =
+                    currentIdx >= 0 ? allSections[currentIdx + 1] : undefined;
+                  return (
+                    <div className="rounded-xl border border-border bg-card p-6 flex items-center justify-between gap-4 flex-wrap">
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-2">
+                          <div className="h-8 w-8 rounded-full bg-ai/10 text-ai flex items-center justify-center">
+                            <Sparkles className="h-4 w-4" />
+                          </div>
+                          <p className="text-sm font-semibold">
+                            End of {sectionInfo.title} — {pct}% complete
+                          </p>
+                        </div>
+                        <p className="mt-1.5 text-xs text-muted-foreground">
+                          {stats.answered} of {stats.total} answered.{" "}
+                          {stats.answered < stats.total
+                            ? "Fill remaining questions or apply industry defaults from the right panel."
+                            : "Nice — this section is fully trained."}
+                        </p>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={() =>
+                            window.scrollTo({ top: 0, behavior: "smooth" })
+                          }
+                          className="h-9"
+                        >
+                          Back to top
+                        </Button>
+                        {nextSection && (
+                          <Button
+                            size="sm"
+                            onClick={() => {
+                              setActiveSection(nextSection.id);
+                              window.scrollTo({ top: 0, behavior: "smooth" });
+                            }}
+                            className="h-9 bg-ai hover:opacity-90 text-ai-foreground border-0 gap-1.5"
+                          >
+                            Next: {nextSection.label}
+                            <ChevronRight className="h-3.5 w-3.5" />
+                          </Button>
+                        )}
+                      </div>
+                    </div>
+                  );
+                })()}
               {parents.length === 0 &&
                 (() => {
                   const totalInSection = sectionStats[activeSection]?.total ?? 0;
