@@ -1799,6 +1799,7 @@ const AIKnowledgeBase = () => {
   ]);
   const [chatInput, setChatInput] = useState("");
   const [chatTyping, setChatTyping] = useState(false);
+  const [highlightUnanswered, setHighlightUnanswered] = useState(false);
 
   const updateQuestion = (id: string, patch: Partial<Question>) =>
     setDrafts((d) => {
@@ -2349,6 +2350,9 @@ const AIKnowledgeBase = () => {
                     <div
                       className={cn(
                         sectionLockDisable && "opacity-40 pointer-events-none select-none",
+                        highlightUnanswered &&
+                          q.state === "unanswered" &&
+                          "rounded-xl ring-2 ring-ai ring-offset-2 ring-offset-background transition-shadow",
                       )}
                     >
                       <QuestionCard
@@ -2414,12 +2418,14 @@ const AIKnowledgeBase = () => {
                         <Button
                           size="sm"
                           variant="outline"
-                          onClick={() =>
-                            window.scrollTo({ top: 0, behavior: "smooth" })
-                          }
+                          onClick={() => {
+                            setHighlightUnanswered(true);
+                            window.scrollTo({ top: 0, behavior: "smooth" });
+                            window.setTimeout(() => setHighlightUnanswered(false), 4000);
+                          }}
                           className="h-9"
                         >
-                          Back to top
+                          Highlight Unanswered
                         </Button>
                         {nextSection && (
                           <Button
