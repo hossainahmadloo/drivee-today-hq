@@ -2773,6 +2773,7 @@ const NestedCard = ({
   dirty = false,
   onSave,
   onDiscard,
+  parentNumber,
 }: {
   q: Question;
   onChange: (patch: Partial<Question>) => void;
@@ -2781,6 +2782,7 @@ const NestedCard = ({
   dirty?: boolean;
   onSave?: () => void;
   onDiscard?: () => void;
+  parentNumber?: string;
 }) => {
   return (
     <div
@@ -2805,6 +2807,12 @@ const NestedCard = ({
           <div className="flex items-center gap-2 mb-2">
             <StatusBadge tone={tierTone[q.tier]}>{tierLabel[q.tier]}</StatusBadge>
             <span className="text-xs text-muted-foreground font-mono">{q.number}</span>
+            {parentNumber && (
+              <span className="inline-flex items-center gap-1 text-[11px] text-muted-foreground ml-auto">
+                <CornerDownRight className="h-3 w-3" />
+                Sub-question of {parentNumber}
+              </span>
+            )}
           </div>
           <p className="text-sm text-foreground leading-snug font-medium">{q.question}</p>
           {q.appearsBecause && (
