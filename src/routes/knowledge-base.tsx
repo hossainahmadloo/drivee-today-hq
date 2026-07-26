@@ -2398,6 +2398,7 @@ const AIKnowledgeBase = () => {
                       <QuestionCard
                         q={q}
                         readOnly={isContextOnly}
+                        bare={subs.length > 0}
                         dirty={!!drafts[q.id]}
                         onChange={(patch) => updateQuestion(q.id, patch)}
                         onSave={() => saveQuestion(q.id)}
