@@ -2418,12 +2418,14 @@ const AIKnowledgeBase = () => {
                         <Button
                           size="sm"
                           variant="outline"
-                          onClick={() =>
-                            window.scrollTo({ top: 0, behavior: "smooth" })
-                          }
+                          onClick={() => {
+                            setHighlightUnanswered(true);
+                            window.scrollTo({ top: 0, behavior: "smooth" });
+                            window.setTimeout(() => setHighlightUnanswered(false), 4000);
+                          }}
                           className="h-9"
                         >
-                          Back to top
+                          Highlight Unanswered
                         </Button>
                         {nextSection && (
                           <Button
