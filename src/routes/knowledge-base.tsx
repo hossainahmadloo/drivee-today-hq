@@ -2628,6 +2628,38 @@ const FilterChip = ({
   </button>
 );
 
+const CountChip = ({
+  active,
+  onClick,
+  label,
+  count,
+}: {
+  active: boolean;
+  onClick: () => void;
+  label: string;
+  count: number;
+}) => (
+  <button
+    onClick={onClick}
+    className={cn(
+      "inline-flex items-center gap-1.5 px-3 h-8 rounded-full text-[13px] font-medium border transition-all",
+      active
+        ? "bg-foreground text-background border-transparent"
+        : "bg-card text-foreground border-border hover:border-ai/50",
+    )}
+  >
+    <span>{label}</span>
+    <span
+      className={cn(
+        "inline-flex items-center justify-center rounded-full text-[11px] font-semibold px-1.5 min-w-[20px] h-[18px] tabular-nums",
+        active ? "bg-background/20 text-background" : "bg-muted text-muted-foreground",
+      )}
+    >
+      {count}
+    </span>
+  </button>
+);
+
 const StateIndicator = ({
   state,
   isIndustryDefault,
