@@ -2034,7 +2034,7 @@ const AIKnowledgeBase = () => {
   return (
     <div className="min-h-[calc(100dvh-3.5rem)]">
       {/* Header bar with stats */}
-      <div className="border-b border-panel-border bg-panel">
+      <div className="border-b border-panel-border bg-white">
         <div className="px-6 py-7 space-y-6">
           <div className="flex flex-wrap items-end justify-between gap-3">
             <div>
@@ -2069,7 +2069,7 @@ const AIKnowledgeBase = () => {
 
       {/* 2-column layout */}
       <div className="flex flex-col lg:flex-row">
-        <aside className="lg:w-[280px] lg:shrink-0 border-r border-panel-border bg-panel">
+        <aside className="lg:w-[280px] lg:shrink-0 border-r border-panel-border bg-white">
           <TooltipProvider delayDuration={150}>
             <div className="p-4 lg:max-h-[calc(100vh-4rem)] lg:overflow-y-auto">
               {domains.map((d) => {
