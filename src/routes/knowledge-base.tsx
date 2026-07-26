@@ -2658,7 +2658,7 @@ const QuestionCard = ({
                 </StatusBadge>
               )}
             </div>
-            <p className="text-[15px] text-foreground leading-snug font-medium">{q.question}</p>
+            <p className="text-[17px] text-foreground leading-snug font-medium">{q.question}</p>
             <div className="mt-3 lg:mt-4">
               <StateIndicator state={q.state} isIndustryDefault={q.isIndustryDefault} />
             </div>
