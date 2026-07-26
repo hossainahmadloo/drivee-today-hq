@@ -2830,7 +2830,7 @@ const QuestionCard = ({
       </div>
       {nested && (
         <div className="px-5 pb-5">
-          <div className="border-l-2 border-ai/60 pl-3.5">{nested}</div>
+          <div className={cn(!bare && "border-l-2 border-ai/60 pl-3.5")}>{nested}</div>
         </div>
       )}
     </div>
