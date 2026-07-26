@@ -2687,6 +2687,7 @@ const QuestionCard = ({
   onSave,
   onDiscard,
   readOnly = false,
+  bare = false,
 }: {
   q: Question;
   onChange: (patch: Partial<Question>) => void;
@@ -2695,6 +2696,7 @@ const QuestionCard = ({
   onSave?: () => void;
   onDiscard?: () => void;
   readOnly?: boolean;
+  bare?: boolean;
 }) => {
   const [previewOpen, setPreviewOpen] = useState(false);
   const [previewLoading, setPreviewLoading] = useState(false);
@@ -2711,9 +2713,15 @@ const QuestionCard = ({
   return (
     <div
       className={cn(
-        "rounded-xl border bg-card shadow-soft transition-all duration-200",
+        "transition-all duration-200",
+        bare
+          ? "bg-transparent"
+          : cn(
+              "rounded-xl border bg-card shadow-soft",
+              dirty ? "border-ai/50 ring-1 ring-ai/20" : "border-border hover:border-ai/30",
+            ),
         readOnly && "opacity-80",
-        dirty ? "border-ai/50 ring-1 ring-ai/20" : "border-border hover:border-ai/30",
+        bare && dirty && "ring-1 ring-ai/20 rounded-lg",
       )}
     >
       <div className="p-5">
