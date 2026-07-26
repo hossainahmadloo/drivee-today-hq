@@ -10,6 +10,7 @@ import {
   Eye,
   Sparkles,
   ChevronRight,
+  ChevronDown,
   Plus,
   Info,
   ArrowDown,
@@ -1778,6 +1779,9 @@ const composeSofiaReply = (q: Question): string => {
 const AIKnowledgeBase = () => {
   const [, setActiveDomain] = useState("sales");
   const [activeSection, setActiveSection] = useState("financing");
+  const [openDomainId, setOpenDomainId] = useState<string>(
+    () => domains.find((d) => d.sections.some((s) => s.id === "financing"))?.id ?? domains[0].id,
+  );
   const [questions, setQuestions] = useState<Question[]>(initialQuestions);
   const [drafts, setDrafts] = useState<Record<string, Partial<Question>>>({});
   const [phase, setPhase] = useState<Phase>("onboarding");
@@ -2157,21 +2161,49 @@ const AIKnowledgeBase = () => {
                   0,
                 );
                 const pct = dTotal > 0 ? Math.round((dAns / dTotal) * 100) : 0;
+                const isOpen = openDomainId === d.id;
+                const containsActive = d.sections.some((s) => s.id === activeSection);
                 return (
                   <div
                     key={d.id}
-                    className="relative pt-5 mt-5 first:pt-0 first:mt-0 border-t border-border/50 first:border-t-0"
+                    className="relative pt-2 mt-2 first:pt-0 first:mt-0 border-t border-border/50 first:border-t-0"
                   >
-                    <div className="flex items-center justify-between mb-2 px-1">
-                      <h3 className="text-[10px] uppercase tracking-[0.14em] text-muted-foreground/80 font-semibold flex items-center gap-1.5">
-                        {d.label}
-                        {d.locked && <Lock className="h-3 w-3" />}
-                      </h3>
+                    <button
+                      type="button"
+                      onClick={() => setOpenDomainId(isOpen ? "" : d.id)}
+                      className={cn(
+                        "w-full flex items-center justify-between gap-2 px-2 py-2 rounded-md transition-colors",
+                        "hover:bg-muted/50",
+                      )}
+                      aria-expanded={isOpen}
+                    >
+                      <span className="flex items-center gap-1.5">
+                        <ChevronDown
+                          className={cn(
+                            "h-3.5 w-3.5 text-muted-foreground/70 transition-transform duration-200",
+                            !isOpen && "-rotate-90",
+                          )}
+                        />
+                        <span
+                          className={cn(
+                            "text-[10px] uppercase tracking-[0.14em] font-semibold flex items-center gap-1.5",
+                            containsActive ? "text-foreground" : "text-muted-foreground/80",
+                          )}
+                        >
+                          {d.label}
+                          {d.locked && <Lock className="h-3 w-3" />}
+                        </span>
+                      </span>
                       <span className="text-[10px] text-muted-foreground/80 font-medium tabular-nums">
                         {pct}%
                       </span>
-                    </div>
-                    <ul className="space-y-0.5">
+                    </button>
+                    <ul
+                      className={cn(
+                        "space-y-0.5 overflow-hidden transition-all duration-200",
+                        isOpen ? "mt-1 mb-1 max-h-[1000px]" : "max-h-0",
+                      )}
+                    >
                       {d.sections.map((s) => {
                         const active = activeSection === s.id;
                         const gate = liveGateAnswer(s);
@@ -2182,6 +2214,7 @@ const AIKnowledgeBase = () => {
                             onClick={() => {
                               setActiveDomain(d.id);
                               setActiveSection(s.id);
+                              setOpenDomainId(d.id);
                             }}
                             className={cn(
                               "w-full flex items-center justify-between gap-2 px-2.5 py-2.5 rounded-md text-sm transition-all text-left group",
@@ -2247,45 +2280,46 @@ const AIKnowledgeBase = () => {
         </aside>
 
         <main className="flex-1 min-w-0">
-          <div className="sticky top-0 z-20 bg-background/90 backdrop-blur-xl border-b border-border/60">
-            <div className="px-6 py-3 flex items-center gap-2 flex-wrap">
-              <FilterChip active={statusFilter === "all"} onClick={() => setStatusFilter("all")}>
-                All
-              </FilterChip>
-              <FilterChip
-                active={statusFilter === "attention"}
-                onClick={() => setStatusFilter("attention")}
-              >
-                <AlertTriangle className="h-3 w-3 inline mr-1 -mt-0.5" />
-                Needs attention · {needsAttention}
-              </FilterChip>
-              <FilterChip
-                active={statusFilter === "personalized"}
-                onClick={() => setStatusFilter("personalized")}
-              >
-                <Sparkles className="h-3 w-3 inline mr-1 -mt-0.5" />
-                Personalized · {personalizedCount}
-              </FilterChip>
-              <div className="ml-auto relative w-full sm:w-64">
-                <Search className="h-4 w-4 absolute left-2.5 top-1/2 -translate-y-1/2 text-muted-foreground" />
-                <Input
-                  value={search}
-                  onChange={(e) => setSearch(e.target.value)}
-                  placeholder="⌘K  Search questions"
-                  className="pl-8 h-9 text-sm bg-card/60"
-                />
-              </div>
-            </div>
-          </div>
-
           <div className="px-6 py-6 pb-32 space-y-6">
-            <div>
-              <h2 className="text-2xl font-semibold tracking-tight">{sectionInfo.title}</h2>
-              <p className="text-sm text-muted-foreground mt-1">{sectionInfo.description}</p>
-              <p className="text-xs text-muted-foreground mt-3 flex items-center gap-1.5">
-                <span className="h-1.5 w-1.5 rounded-full bg-ai/70" />
-                Last updated 2 days ago by Sarah Chen
-              </p>
+            <div className="space-y-4">
+              <div className="flex flex-wrap items-start justify-between gap-4">
+                <div className="min-w-0">
+                  <h2 className="text-2xl font-semibold tracking-tight">{sectionInfo.title}</h2>
+                  <p className="text-sm text-muted-foreground mt-1">{sectionInfo.description}</p>
+                  <p className="text-xs text-muted-foreground mt-2 flex items-center gap-1.5">
+                    <span className="h-1.5 w-1.5 rounded-full bg-ai/70" />
+                    Last updated 2 days ago by Sarah Chen
+                  </p>
+                </div>
+                <div className="relative w-full sm:w-64 shrink-0">
+                  <Search className="h-4 w-4 absolute left-2.5 top-1/2 -translate-y-1/2 text-muted-foreground" />
+                  <Input
+                    value={search}
+                    onChange={(e) => setSearch(e.target.value)}
+                    placeholder="⌘K  Search questions"
+                    className="pl-8 h-9 text-sm bg-card/60"
+                  />
+                </div>
+              </div>
+              <div className="flex items-center gap-2 flex-wrap">
+                <FilterChip active={statusFilter === "all"} onClick={() => setStatusFilter("all")}>
+                  All
+                </FilterChip>
+                <FilterChip
+                  active={statusFilter === "attention"}
+                  onClick={() => setStatusFilter("attention")}
+                >
+                  <AlertTriangle className="h-3 w-3 inline mr-1 -mt-0.5" />
+                  Needs attention · {needsAttention}
+                </FilterChip>
+                <FilterChip
+                  active={statusFilter === "personalized"}
+                  onClick={() => setStatusFilter("personalized")}
+                >
+                  <Sparkles className="h-3 w-3 inline mr-1 -mt-0.5" />
+                  Personalized · {personalizedCount}
+                </FilterChip>
+              </div>
             </div>
 
             {sectionLocked && currentSection && (
@@ -2343,7 +2377,11 @@ const AIKnowledgeBase = () => {
                   <div
                     id={`q-${q.number}`}
                     key={q.id}
-                    className="scroll-mt-24 animate-fade-up motion-reduce:animate-none"
+                    className={cn(
+                      "scroll-mt-24 animate-fade-up motion-reduce:animate-none",
+                      subs.length > 0 &&
+                        "rounded-xl border border-border/70 border-l-[3px] border-l-ai bg-card/40 overflow-hidden",
+                    )}
                     style={{ animationDelay: `${Math.min(idx, 8) * 40}ms` }}
                   >
                     {sectionLockDisable && (
@@ -2360,6 +2398,7 @@ const AIKnowledgeBase = () => {
                       <QuestionCard
                         q={q}
                         readOnly={isContextOnly}
+                        bare={subs.length > 0}
                         dirty={!!drafts[q.id]}
                         onChange={(patch) => updateQuestion(q.id, patch)}
                         onSave={() => saveQuestion(q.id)}
@@ -2648,6 +2687,7 @@ const QuestionCard = ({
   onSave,
   onDiscard,
   readOnly = false,
+  bare = false,
 }: {
   q: Question;
   onChange: (patch: Partial<Question>) => void;
@@ -2656,6 +2696,7 @@ const QuestionCard = ({
   onSave?: () => void;
   onDiscard?: () => void;
   readOnly?: boolean;
+  bare?: boolean;
 }) => {
   const [previewOpen, setPreviewOpen] = useState(false);
   const [previewLoading, setPreviewLoading] = useState(false);
@@ -2672,9 +2713,15 @@ const QuestionCard = ({
   return (
     <div
       className={cn(
-        "rounded-xl border bg-card shadow-soft transition-all duration-200",
+        "transition-all duration-200",
+        bare
+          ? "bg-transparent"
+          : cn(
+              "rounded-xl border bg-card shadow-soft",
+              dirty ? "border-ai/50 ring-1 ring-ai/20" : "border-border hover:border-ai/30",
+            ),
         readOnly && "opacity-80",
-        dirty ? "border-ai/50 ring-1 ring-ai/20" : "border-border hover:border-ai/30",
+        bare && dirty && "ring-1 ring-ai/20 rounded-lg",
       )}
     >
       <div className="p-5">
@@ -2783,7 +2830,7 @@ const QuestionCard = ({
       </div>
       {nested && (
         <div className="px-5 pb-5">
-          <div className="border-l-2 border-ai/60 pl-3.5">{nested}</div>
+          <div className={cn(!bare && "border-l-2 border-ai/60 pl-3.5")}>{nested}</div>
         </div>
       )}
     </div>
