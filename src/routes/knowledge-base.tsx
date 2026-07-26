@@ -2377,7 +2377,11 @@ const AIKnowledgeBase = () => {
                   <div
                     id={`q-${q.number}`}
                     key={q.id}
-                    className="scroll-mt-24 animate-fade-up motion-reduce:animate-none"
+                    className={cn(
+                      "scroll-mt-24 animate-fade-up motion-reduce:animate-none",
+                      subs.length > 0 &&
+                        "rounded-xl border border-border/70 border-l-[3px] border-l-ai bg-card/40 overflow-hidden",
+                    )}
                     style={{ animationDelay: `${Math.min(idx, 8) * 40}ms` }}
                   >
                     {sectionLockDisable && (
