@@ -2350,6 +2350,9 @@ const AIKnowledgeBase = () => {
                     <div
                       className={cn(
                         sectionLockDisable && "opacity-40 pointer-events-none select-none",
+                        highlightUnanswered &&
+                          q.state === "unanswered" &&
+                          "rounded-xl ring-2 ring-ai ring-offset-2 ring-offset-background transition-shadow",
                       )}
                     >
                       <QuestionCard
