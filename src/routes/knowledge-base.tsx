@@ -1779,6 +1779,9 @@ const composeSofiaReply = (q: Question): string => {
 const AIKnowledgeBase = () => {
   const [, setActiveDomain] = useState("sales");
   const [activeSection, setActiveSection] = useState("financing");
+  const [openDomainId, setOpenDomainId] = useState<string>(
+    () => domains.find((d) => d.sections.some((s) => s.id === "financing"))?.id ?? domains[0].id,
+  );
   const [questions, setQuestions] = useState<Question[]>(initialQuestions);
   const [drafts, setDrafts] = useState<Record<string, Partial<Question>>>({});
   const [phase, setPhase] = useState<Phase>("onboarding");
