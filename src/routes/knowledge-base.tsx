@@ -2646,24 +2646,28 @@ const QuestionCard = ({
       )}
     >
       <div className="p-5">
-        <div className="flex items-start justify-between gap-3 mb-3">
-          <div className="flex items-center gap-2 flex-wrap">
-            <StatusBadge tone={tierTone[q.tier]}>{tierLabel[q.tier]}</StatusBadge>
-            <span className="text-xs text-muted-foreground font-mono">{q.number}</span>
-            {readOnly && (
-              <StatusBadge tone="neutral">
-                <Lock className="h-3 w-3" />
-                Set during onboarding
-              </StatusBadge>
-            )}
+        <div className="grid gap-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-8">
+          <div className="min-w-0">
+            <div className="flex items-center gap-2 flex-wrap mb-2">
+              <StatusBadge tone={tierTone[q.tier]}>{tierLabel[q.tier]}</StatusBadge>
+              <span className="text-xs text-muted-foreground font-mono">{q.number}</span>
+              {readOnly && (
+                <StatusBadge tone="neutral">
+                  <Lock className="h-3 w-3" />
+                  Set during onboarding
+                </StatusBadge>
+              )}
+            </div>
+            <p className="text-[15px] text-foreground leading-snug font-medium">{q.question}</p>
+            <div className="mt-3 lg:mt-4">
+              <StateIndicator state={q.state} isIndustryDefault={q.isIndustryDefault} />
+            </div>
           </div>
-          <StateIndicator state={q.state} isIndustryDefault={q.isIndustryDefault} />
-        </div>
-        <p className="text-[15px] text-foreground leading-snug font-medium">{q.question}</p>
-        <div className={cn("mt-4", readOnly && "pointer-events-none")} id={answerWrapId}>
-          <AnswerInput q={q} onChange={onChange} disabled={readOnly} />
-        </div>
-        {!readOnly && q.state === "answered" && q.isIndustryDefault && (
+          <div className="min-w-0">
+            <div className={cn(readOnly && "pointer-events-none")} id={answerWrapId}>
+              <AnswerInput q={q} onChange={onChange} disabled={readOnly} />
+            </div>
+          {!readOnly && q.state === "answered" && q.isIndustryDefault && (
           <button
             onClick={() => {
               const el = document.getElementById(answerWrapId);
@@ -2676,8 +2680,8 @@ const QuestionCard = ({
             <Sparkles className="h-3.5 w-3.5" />
             Customize for your dealership →
           </button>
-        )}
-        {!readOnly && q.state === "deferring" && (
+          )}
+          {!readOnly && q.state === "deferring" && (
           <DeferringBanner
             suggestion={q.industryStandard ?? ""}
             onUseStandard={() =>
@@ -2685,8 +2689,8 @@ const QuestionCard = ({
             }
             onCustomize={() => onChange({ state: "unanswered" })}
           />
-        )}
-        {previewOpen && !readOnly && (
+          )}
+          {previewOpen && !readOnly && (
           <div className="mt-4 rounded-lg border border-ai/30 bg-ai-soft/40 p-3 animate-fade-up motion-reduce:animate-none">
             <div className="flex items-start gap-2">
               <div className="h-7 w-7 rounded-full bg-ai flex items-center justify-center shrink-0">
@@ -2719,8 +2723,8 @@ const QuestionCard = ({
               </div>
             </div>
           </div>
-        )}
-        {!readOnly && (
+          )}
+          {!readOnly && (
           <div className="mt-4 flex items-center justify-between gap-2 flex-wrap">
             <Button
               variant="outline"
@@ -2747,7 +2751,9 @@ const QuestionCard = ({
               </div>
             )}
           </div>
-        )}
+          )}
+          </div>
+        </div>
       </div>
       {nested && (
         <div className="px-5 pb-5">
@@ -2793,19 +2799,27 @@ const NestedCard = ({
           {disabledReason}
         </div>
       )}
-      <p className="text-xs italic text-muted-foreground mb-2">{q.appearsBecause}</p>
-      <div className="flex items-start justify-between gap-3 mb-2">
-        <div className="flex items-center gap-2">
-          <StatusBadge tone={tierTone[q.tier]}>{tierLabel[q.tier]}</StatusBadge>
-          <span className="text-xs text-muted-foreground font-mono">{q.number}</span>
+      <div className="grid gap-5 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-7">
+        <div className="min-w-0">
+          <div className="flex items-center gap-2 mb-2">
+            <StatusBadge tone={tierTone[q.tier]}>{tierLabel[q.tier]}</StatusBadge>
+            <span className="text-xs text-muted-foreground font-mono">{q.number}</span>
+          </div>
+          <p className="text-sm text-foreground leading-snug font-medium">{q.question}</p>
+          {q.appearsBecause && (
+            <p className="text-xs italic text-muted-foreground mt-2">{q.appearsBecause}</p>
+          )}
+          {!disabled && (
+            <div className="mt-3">
+              <StateIndicator state={q.state} isIndustryDefault={q.isIndustryDefault} />
+            </div>
+          )}
         </div>
-        {!disabled && <StateIndicator state={q.state} isIndustryDefault={q.isIndustryDefault} />}
-      </div>
-      <p className="text-sm text-foreground leading-snug font-medium">{q.question}</p>
-      <div className={cn("mt-3", disabled && "pointer-events-none")} id={`answer-${q.id}`}>
-        <AnswerInput q={q} onChange={onChange} disabled={disabled} />
-      </div>
-      {!disabled && q.state === "answered" && q.isIndustryDefault && (
+        <div className="min-w-0">
+          <div className={cn(disabled && "pointer-events-none")} id={`answer-${q.id}`}>
+            <AnswerInput q={q} onChange={onChange} disabled={disabled} />
+          </div>
+          {!disabled && q.state === "answered" && q.isIndustryDefault && (
         <button
           onClick={() => {
             const el = document.getElementById(`answer-${q.id}`);
@@ -2818,8 +2832,8 @@ const NestedCard = ({
           <Sparkles className="h-3.5 w-3.5" />
           Customize for your dealership →
         </button>
-      )}
-      {!disabled && q.state === "deferring" && (
+          )}
+          {!disabled && q.state === "deferring" && (
         <DeferringBanner
           suggestion={q.industryStandard ?? ""}
           onUseStandard={() =>
@@ -2827,8 +2841,8 @@ const NestedCard = ({
           }
           onCustomize={() => onChange({ state: "unanswered" })}
         />
-      )}
-      {!disabled && dirty && (
+          )}
+          {!disabled && dirty && (
         <div className="mt-3 pt-3 border-t border-border/60 flex items-center justify-end gap-2">
           <span className="text-[11px] text-warning font-medium mr-auto">Unsaved</span>
           <Button size="sm" variant="outline" className="h-7 text-xs" onClick={onDiscard}>
@@ -2842,7 +2856,9 @@ const NestedCard = ({
             Save
           </Button>
         </div>
-      )}
+          )}
+        </div>
+      </div>
     </div>
   );
 };
