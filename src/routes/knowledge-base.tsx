@@ -15,6 +15,7 @@ import {
   ArrowDown,
   Send,
   CornerDownRight,
+  PanelLeft,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -1796,6 +1797,7 @@ const AIKnowledgeBase = () => {
   const [chatInput, setChatInput] = useState("");
   const [chatTyping, setChatTyping] = useState(false);
   const [highlightUnanswered, setHighlightUnanswered] = useState(false);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
 
   const updateQuestion = (id: string, patch: Partial<Question>) =>
     setDrafts((d) => {
@@ -2071,47 +2073,140 @@ const AIKnowledgeBase = () => {
       {/* 2-column layout */}
       <div className="flex flex-col lg:flex-row flex-1 min-h-0">
         <aside
-          className="lg:shrink-0 lg:w-[260px] border-r border-panel-border bg-white"
+          className={cn(
+            "lg:shrink-0 border-r border-panel-border bg-white transition-all duration-300 ease-out flex flex-col",
+            sidebarCollapsed ? "lg:w-[56px]" : "lg:w-[260px]",
+          )}
         >
           <TooltipProvider delayDuration={150}>
-            <div className="lg:max-h-[calc(100vh-3.5rem)] lg:overflow-y-auto px-4 py-6">
-              <div className="mb-6 px-1">
-                <div className="text-[10px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
-                  Knowledge base
-                </div>
-                <div className="mt-1 flex items-baseline gap-2">
-                  <h1 className="text-[22px] font-semibold tracking-tight text-foreground">
-                    Training
-                  </h1>
-                  <span className="text-[12px] text-muted-foreground tabular-nums">
-                    {totalAnswered} of {phaseQuestions.length}
-                  </span>
-                </div>
-                <div className="mt-2 h-1 rounded-full bg-muted overflow-hidden">
-                  <div
-                    className="h-full rounded-full bg-ai transition-all"
-                    style={{ width: `${readinessPct}%` }}
+            <div
+              className={cn(
+                "lg:max-h-[calc(100vh-3.5rem)] lg:overflow-y-auto flex-1 min-h-0",
+                sidebarCollapsed ? "px-2 py-4" : "px-4 py-6",
+              )}
+            >
+              <div
+                className={cn(
+                  "flex items-center mb-5",
+                  sidebarCollapsed ? "justify-center" : "justify-between px-1",
+                )}
+              >
+                {!sidebarCollapsed && (
+                  <div>
+                    <div className="text-[10px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
+                      Knowledge base
+                    </div>
+                    <div className="mt-1 flex items-baseline gap-2">
+                      <h1 className="text-[22px] font-semibold tracking-tight text-foreground">
+                        Training
+                      </h1>
+                      <span className="text-[12px] text-muted-foreground tabular-nums">
+                        {totalAnswered} of {phaseQuestions.length}
+                      </span>
+                    </div>
+                  </div>
+                )}
+                <button
+                  type="button"
+                  onClick={() => setSidebarCollapsed((v) => !v)}
+                  className="inline-flex items-center justify-center h-8 w-8 rounded-md text-muted-foreground hover:bg-muted/60 hover:text-foreground transition-colors"
+                  aria-label={sidebarCollapsed ? "Expand sidebar" : "Collapse sidebar"}
+                >
+                  <PanelLeft
+                    className={cn(
+                      "h-4 w-4 transition-transform duration-300",
+                      sidebarCollapsed && "rotate-180",
+                    )}
                   />
-                </div>
+                </button>
               </div>
+
+              {!sidebarCollapsed && (
+                <div className="mb-6 px-1">
+                  <div className="mt-2 h-1 rounded-full bg-muted overflow-hidden">
+                    <div
+                      className="h-full rounded-full bg-ai transition-all"
+                      style={{ width: `${readinessPct}%` }}
+                    />
+                  </div>
+                </div>
+              )}
+
+              {sidebarCollapsed && (
+                <div className="mb-4 px-0.5">
+                  <div className="h-1 rounded-full bg-muted overflow-hidden">
+                    <div
+                      className="h-full rounded-full bg-ai transition-all"
+                      style={{ width: `${readinessPct}%` }}
+                    />
+                  </div>
+                </div>
+              )}
+
               {domains.map((d) => {
                 return (
-                  <div key={d.id} className="mb-5">
-                    <div className="flex items-center gap-1.5 px-2 mb-1.5">
-                      <span className="h-1.5 w-1.5 rounded-full bg-ai/60" aria-hidden />
-                      <span className="text-[10px] uppercase tracking-[0.14em] font-semibold text-muted-foreground">
-                        {d.label}
-                      </span>
-                      {d.locked && <Lock className="h-3 w-3 text-muted-foreground" />}
-                    </div>
+                  <div key={d.id} className={cn("mb-5", sidebarCollapsed && "mb-4")}>
+                    {!sidebarCollapsed && (
+                      <div className="flex items-center gap-1.5 px-2 mb-1.5">
+                        <span className="h-1.5 w-1.5 rounded-full bg-ai/60" aria-hidden />
+                        <span className="text-[10px] uppercase tracking-[0.14em] font-semibold text-muted-foreground">
+                          {d.label}
+                        </span>
+                        {d.locked && <Lock className="h-3 w-3 text-muted-foreground" />}
+                      </div>
+                    )}
                     <ul className="space-y-0.5">
                       {d.sections.map((s) => {
                         const active = activeSection === s.id;
                         const gate = liveGateAnswer(s);
                         const locked = gate === "no";
                         const unanswered = gate === null;
+
+                        if (sidebarCollapsed) {
+                          const dot = (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setActiveDomain(d.id);
+                                setActiveSection(s.id);
+                              }}
+                              className={cn(
+                                "w-full flex items-center justify-center h-8 rounded-md transition-colors",
+                                active
+                                  ? "bg-ai-soft text-foreground"
+                                  : "text-muted-foreground hover:bg-muted/60 hover:text-foreground",
+                                locked && "opacity-50",
+                              )}
+                              aria-label={s.label}
+                            >
+                              {locked ? (
+                                <Lock className="h-3.5 w-3.5 shrink-0" />
+                              ) : unanswered ? (
+                                <span className="h-2 w-2 rounded-full bg-warning shrink-0" />
+                              ) : (
+                                <span className="h-2 w-2 rounded-full bg-ai shrink-0" />
+                              )}
+                            </button>
+                          );
+                          return (
+                            <li key={s.id}>
+                              <Tooltip>
+                                <TooltipTrigger asChild>{dot}</TooltipTrigger>
+                                <TooltipContent side="right">
+                                  <div className="text-xs font-medium">{s.label}</div>
+                                  <div className="text-[10px] text-muted-foreground tabular-nums">
+                                    {sectionStats[s.id]?.answered ?? s.answered}/
+                                    {sectionStats[s.id]?.total ?? s.total}
+                                  </div>
+                                </TooltipContent>
+                              </Tooltip>
+                            </li>
+                          );
+                        }
+
                         const button = (
                           <button
+                            type="button"
                             onClick={() => {
                               setActiveDomain(d.id);
                               setActiveSection(s.id);
@@ -2163,7 +2258,7 @@ const AIKnowledgeBase = () => {
                         );
                       })}
                     </ul>
-                    {d.locked && (
+                    {d.locked && !sidebarCollapsed && (
                       <Link
                         to={d.editLink}
                         className="mt-2 ml-2 inline-flex items-center gap-1 text-xs text-ai hover:underline"
