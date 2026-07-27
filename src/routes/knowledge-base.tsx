@@ -2111,10 +2111,41 @@ const AIKnowledgeBase = () => {
 
       {/* 2-column layout */}
       <div className="flex flex-col lg:flex-row flex-1 min-h-0">
-        <aside className="lg:w-[280px] lg:shrink-0 border-r border-panel-border bg-white">
+        <aside
+          className={cn(
+            "lg:shrink-0 border-r border-panel-border bg-white transition-all duration-300 ease-out",
+            sidebarCollapsed ? "lg:w-14" : "lg:w-[280px]",
+          )}
+        >
           <TooltipProvider delayDuration={150}>
-            <div className="p-4 lg:max-h-[calc(100vh-4rem)] lg:overflow-y-auto">
-              {domains.map((d) => {
+            <div
+              className={cn(
+                "lg:max-h-[calc(100vh-4rem)] lg:overflow-y-auto",
+                sidebarCollapsed ? "p-2" : "p-4",
+              )}
+            >
+              <div
+                className={cn(
+                  "flex items-center",
+                  sidebarCollapsed ? "justify-center mb-3" : "justify-end mb-2",
+                )}
+              >
+                <button
+                  type="button"
+                  onClick={() => setSidebarCollapsed((c) => !c)}
+                  className="inline-flex h-7 w-7 items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
+                  aria-label={sidebarCollapsed ? "Expand sidebar" : "Collapse sidebar"}
+                >
+                  {sidebarCollapsed ? (
+                    <PanelRight className="h-4 w-4" />
+                  ) : (
+                    <PanelLeft className="h-4 w-4" />
+                  )}
+                </button>
+              </div>
+              {!sidebarCollapsed && (
+                <>
+                  {domains.map((d) => {
                 const dTotal = d.sections.reduce(
                   (a, s) => a + (sectionStats[s.id]?.total ?? s.total),
                   0,
