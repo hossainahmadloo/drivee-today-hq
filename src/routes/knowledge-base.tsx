@@ -10,14 +10,11 @@ import {
   Eye,
   Sparkles,
   ChevronRight,
-  ChevronDown,
   Plus,
   Info,
   ArrowDown,
   Send,
   CornerDownRight,
-  PanelLeft,
-  PanelRight,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
