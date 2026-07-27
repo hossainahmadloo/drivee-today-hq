@@ -2075,40 +2075,6 @@ const AIKnowledgeBase = () => {
 
   return (
     <div className="min-h-[calc(100dvh-3.5rem)] flex flex-col bg-sidebar">
-      {/* Header bar with stats */}
-      <div className="border-b border-panel-border bg-white">
-        <div className="px-6 py-7 space-y-6">
-          <div className="flex flex-wrap items-end justify-between gap-3">
-            <div>
-              <div className="flex items-center gap-2 text-[11px] font-medium uppercase tracking-[0.14em] text-muted-foreground">
-                <span className="ai-dot" aria-hidden /> Sofia knowledge base
-              </div>
-              <h1 className="mt-1 text-[26px] font-semibold tracking-tight text-foreground">
-                Knowledge base
-              </h1>
-              <div className="mt-2 flex items-center gap-2.5 max-w-md">
-                <div className="h-1 flex-1 rounded-full bg-muted overflow-hidden">
-                  <div
-                    className="h-full rounded-full bg-ai transition-all"
-                    style={{ width: `${readinessPct}%` }}
-                  />
-                </div>
-                <span className="text-[12px] font-medium text-muted-foreground shrink-0">
-                  {readinessPct}% ready
-                </span>
-              </div>
-            </div>
-            <Button
-              onClick={() => setShowTest(true)}
-              className="gap-2 h-9 bg-ai hover:bg-ai/90 text-ai-foreground"
-            >
-              <Play className="h-4 w-4" />
-              Test Sofia
-            </Button>
-          </div>
-        </div>
-      </div>
-
       {/* 2-column layout */}
       <div className="flex flex-col lg:flex-row flex-1 min-h-0">
         <aside
