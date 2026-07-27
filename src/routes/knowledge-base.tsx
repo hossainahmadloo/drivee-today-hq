@@ -3318,7 +3318,7 @@ const MultiSelect = ({
               </div>
             </div>
           );
-        })
+        })}
       </div>
       <div className="flex items-center gap-2 border-t border-border/60 px-3.5 py-2 bg-muted/20">
         <Plus className="h-3.5 w-3.5 text-muted-foreground" />
