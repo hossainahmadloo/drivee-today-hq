@@ -2115,7 +2115,6 @@ const AIKnowledgeBase = () => {
                             onClick={() => {
                               setActiveDomain(d.id);
                               setActiveSection(s.id);
-                              setOpenDomainId(d.id);
                             }}
                             className={cn(
                               "w-full flex items-center justify-between gap-2 px-3 py-2 rounded-md text-[13px] transition-all text-left group",
