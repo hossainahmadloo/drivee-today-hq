@@ -2195,14 +2195,23 @@ const AIKnowledgeBase = () => {
                   <h2 className="text-2xl font-semibold tracking-tight">{sectionInfo.title}</h2>
                   <p className="text-sm text-muted-foreground mt-1">{sectionInfo.description}</p>
                 </div>
-                <div className="relative w-full sm:w-64 shrink-0">
-                  <Search className="h-4 w-4 absolute left-2.5 top-1/2 -translate-y-1/2 text-muted-foreground" />
-                  <Input
-                    value={search}
-                    onChange={(e) => setSearch(e.target.value)}
-                    placeholder="Search questions"
-                    className="pl-8 h-9 text-sm bg-card"
-                  />
+                <div className="flex items-center gap-2 shrink-0">
+                  <div className="relative w-full sm:w-64">
+                    <Search className="h-4 w-4 absolute left-2.5 top-1/2 -translate-y-1/2 text-muted-foreground" />
+                    <Input
+                      value={search}
+                      onChange={(e) => setSearch(e.target.value)}
+                      placeholder="Search questions"
+                      className="pl-8 h-9 text-sm bg-card"
+                    />
+                  </div>
+                  <Button
+                    onClick={() => setShowTest(true)}
+                    className="gap-2 h-9 bg-ai hover:bg-ai/90 text-ai-foreground"
+                  >
+                    <Play className="h-4 w-4" />
+                    Test Sofia
+                  </Button>
                 </div>
               </div>
               <div className="flex items-center justify-between gap-3 flex-wrap">
