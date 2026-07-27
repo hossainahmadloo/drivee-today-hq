@@ -3299,21 +3299,23 @@ const MultiSelect = ({
           return (
             <div
               key={opt}
-              className="grid grid-cols-[30%_1fr_auto] items-center gap-3 px-3.5 py-2.5"
+              className="grid grid-cols-[30%_1fr] items-start gap-3 px-3.5 py-2.5"
             >
-              <div className="text-sm font-medium text-foreground truncate">{opt}</div>
-              <Input
-                value={m.detail}
-                disabled={disabled || !active}
-                onChange={(e) => setDetail(opt, e.target.value)}
-                placeholder={active ? "Add details (optional)" : "—"}
-                className="h-8 text-sm bg-background"
-              />
-              <YesNoReferToggle
-                value={m.answer}
-                disabled={disabled}
-                onValueChange={(v) => setAnswer(opt, v)}
-              />
+              <div className="text-sm font-medium text-foreground truncate pt-1.5">{opt}</div>
+              <div className="flex flex-col gap-2">
+                <YesNoReferToggle
+                  value={m.answer}
+                  disabled={disabled}
+                  onValueChange={(v) => setAnswer(opt, v)}
+                />
+                <Input
+                  value={m.detail}
+                  disabled={disabled || !active}
+                  onChange={(e) => setDetail(opt, e.target.value)}
+                  placeholder={active ? "Add details (optional)" : "—"}
+                  className="h-8 text-sm bg-background"
+                />
+              </div>
             </div>
           );
         })}
