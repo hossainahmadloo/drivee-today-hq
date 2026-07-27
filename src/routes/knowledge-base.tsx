@@ -1710,9 +1710,9 @@ const tierTone: Record<Tier, StatusTone> = {
   onboarding: "ai",
 };
 const tierLabel: Record<Tier, string> = {
-  T1: "T1 · Required",
+  T1: "T1 · Day one",
   T2: "T2 · First week",
-  T3: "T3 · As needed",
+  T3: "T3 · Later",
   onboarding: "From signup",
 };
 
