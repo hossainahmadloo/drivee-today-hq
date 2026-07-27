@@ -2071,7 +2071,7 @@ const AIKnowledgeBase = () => {
       {/* 2-column layout */}
       <div className="flex flex-col lg:flex-row flex-1 min-h-0">
         <aside
-          className="lg:shrink-0 lg:w-[260px] border-r border-panel-border bg-sidebar"
+          className="lg:shrink-0 lg:w-[260px] border-r border-panel-border bg-white"
         >
           <TooltipProvider delayDuration={150}>
             <div className="lg:max-h-[calc(100vh-3.5rem)] lg:overflow-y-auto px-4 py-6">
