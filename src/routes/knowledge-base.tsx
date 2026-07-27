@@ -1802,6 +1802,7 @@ const AIKnowledgeBase = () => {
   const [chatInput, setChatInput] = useState("");
   const [chatTyping, setChatTyping] = useState(false);
   const [highlightUnanswered, setHighlightUnanswered] = useState(false);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
 
   const updateQuestion = (id: string, patch: Partial<Question>) =>
     setDrafts((d) => {
