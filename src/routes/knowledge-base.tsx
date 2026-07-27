@@ -2269,6 +2269,8 @@ const AIKnowledgeBase = () => {
                   </div>
                 );
               })}
+            </>
+          )}
             </div>
           </TooltipProvider>
         </aside>
