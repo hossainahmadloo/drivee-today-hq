@@ -10,14 +10,11 @@ import {
   Eye,
   Sparkles,
   ChevronRight,
-  ChevronDown,
   Plus,
   Info,
   ArrowDown,
   Send,
   CornerDownRight,
-  PanelLeft,
-  PanelRight,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -1710,9 +1707,9 @@ const tierTone: Record<Tier, StatusTone> = {
   onboarding: "ai",
 };
 const tierLabel: Record<Tier, string> = {
-  T1: "T1 · Required",
+  T1: "T1 · Day one",
   T2: "T2 · First week",
-  T3: "T3 · As needed",
+  T3: "T3 · Later",
   onboarding: "From signup",
 };
 
@@ -1782,9 +1779,6 @@ const composeSofiaReply = (q: Question): string => {
 const AIKnowledgeBase = () => {
   const [, setActiveDomain] = useState("sales");
   const [activeSection, setActiveSection] = useState("financing");
-  const [openDomainId, setOpenDomainId] = useState<string>(
-    () => domains.find((d) => d.sections.some((s) => s.id === "financing"))?.id ?? domains[0].id,
-  );
   const [questions, setQuestions] = useState<Question[]>(initialQuestions);
   const [drafts, setDrafts] = useState<Record<string, Partial<Question>>>({});
   const [phase, setPhase] = useState<Phase>("onboarding");
@@ -1802,7 +1796,6 @@ const AIKnowledgeBase = () => {
   const [chatInput, setChatInput] = useState("");
   const [chatTyping, setChatTyping] = useState(false);
   const [highlightUnanswered, setHighlightUnanswered] = useState(false);
-  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
 
   const updateQuestion = (id: string, patch: Partial<Question>) =>
     setDrafts((d) => {
@@ -2075,129 +2068,43 @@ const AIKnowledgeBase = () => {
 
   return (
     <div className="min-h-[calc(100dvh-3.5rem)] flex flex-col bg-sidebar">
-      {/* Header bar with stats */}
-      <div className="border-b border-panel-border bg-white">
-        <div className="px-6 py-7 space-y-6">
-          <div className="flex flex-wrap items-end justify-between gap-3">
-            <div>
-              <div className="flex items-center gap-2 text-[11px] font-medium uppercase tracking-[0.14em] text-muted-foreground">
-                <span className="ai-dot" aria-hidden /> Sofia knowledge base
-              </div>
-              <h1 className="mt-1 text-[26px] font-semibold tracking-tight text-foreground">
-                Knowledge base
-              </h1>
-              <div className="mt-2 flex items-center gap-2.5 max-w-md">
-                <div className="h-1 flex-1 rounded-full bg-muted overflow-hidden">
+      {/* 2-column layout */}
+      <div className="flex flex-col lg:flex-row flex-1 min-h-0">
+        <aside
+          className="lg:shrink-0 lg:w-[260px] border-r border-panel-border bg-sidebar"
+        >
+          <TooltipProvider delayDuration={150}>
+            <div className="lg:max-h-[calc(100vh-3.5rem)] lg:overflow-y-auto px-4 py-6">
+              <div className="mb-6 px-1">
+                <div className="text-[10px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
+                  Knowledge base
+                </div>
+                <div className="mt-1 flex items-baseline gap-2">
+                  <h1 className="text-[22px] font-semibold tracking-tight text-foreground">
+                    Training
+                  </h1>
+                  <span className="text-[12px] text-muted-foreground tabular-nums">
+                    {totalAnswered} of {phaseQuestions.length}
+                  </span>
+                </div>
+                <div className="mt-2 h-1 rounded-full bg-muted overflow-hidden">
                   <div
                     className="h-full rounded-full bg-ai transition-all"
                     style={{ width: `${readinessPct}%` }}
                   />
                 </div>
-                <span className="text-[12px] font-medium text-muted-foreground shrink-0">
-                  {readinessPct}% ready
-                </span>
               </div>
-            </div>
-            <Button
-              onClick={() => setShowTest(true)}
-              className="gap-2 h-9 bg-ai hover:bg-ai/90 text-ai-foreground"
-            >
-              <Play className="h-4 w-4" />
-              Test Sofia
-            </Button>
-          </div>
-        </div>
-      </div>
-
-      {/* 2-column layout */}
-      <div className="flex flex-col lg:flex-row flex-1 min-h-0">
-        <aside
-          className={cn(
-            "lg:shrink-0 border-r border-panel-border bg-white transition-all duration-300 ease-out",
-            sidebarCollapsed ? "lg:w-14" : "lg:w-[280px]",
-          )}
-        >
-          <TooltipProvider delayDuration={150}>
-            <div
-              className={cn(
-                "lg:max-h-[calc(100vh-4rem)] lg:overflow-y-auto",
-                sidebarCollapsed ? "p-2" : "p-4",
-              )}
-            >
-              <div
-                className={cn(
-                  "flex items-center",
-                  sidebarCollapsed ? "justify-center mb-3" : "justify-end mb-2",
-                )}
-              >
-                <button
-                  type="button"
-                  onClick={() => setSidebarCollapsed((c) => !c)}
-                  className="inline-flex h-7 w-7 items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
-                  aria-label={sidebarCollapsed ? "Expand sidebar" : "Collapse sidebar"}
-                >
-                  {sidebarCollapsed ? (
-                    <PanelRight className="h-4 w-4" />
-                  ) : (
-                    <PanelLeft className="h-4 w-4" />
-                  )}
-                </button>
-              </div>
-              {!sidebarCollapsed && (
-                <>
-                  {domains.map((d) => {
-                const dTotal = d.sections.reduce(
-                  (a, s) => a + (sectionStats[s.id]?.total ?? s.total),
-                  0,
-                );
-                const dAns = d.sections.reduce(
-                  (a, s) => a + (sectionStats[s.id]?.answered ?? s.answered),
-                  0,
-                );
-                const pct = dTotal > 0 ? Math.round((dAns / dTotal) * 100) : 0;
-                const isOpen = openDomainId === d.id;
-                const containsActive = d.sections.some((s) => s.id === activeSection);
+              {domains.map((d) => {
                 return (
-                  <div
-                    key={d.id}
-                    className="relative pt-2 mt-2 first:pt-0 first:mt-0 border-t border-border/50 first:border-t-0"
-                  >
-                    <button
-                      type="button"
-                      onClick={() => setOpenDomainId(isOpen ? "" : d.id)}
-                      className={cn(
-                        "w-full flex items-center justify-between gap-2 px-2 py-2 rounded-md transition-colors",
-                        "hover:bg-muted/50",
-                      )}
-                      aria-expanded={isOpen}
-                    >
-                      <span className="flex items-center gap-1.5">
-                        <ChevronDown
-                          className={cn(
-                            "h-3.5 w-3.5 text-muted-foreground/70 transition-transform duration-200",
-                            !isOpen && "-rotate-90",
-                          )}
-                        />
-                        <span
-                          className={cn(
-                            "text-[10px] uppercase tracking-[0.14em] font-semibold flex items-center gap-1.5",
-                            containsActive ? "text-foreground" : "text-muted-foreground/80",
-                          )}
-                        >
-                          {d.label}
-                          {d.locked && <Lock className="h-3 w-3" />}
-                        </span>
+                  <div key={d.id} className="mb-5">
+                    <div className="flex items-center gap-1.5 px-2 mb-1.5">
+                      <span className="h-1.5 w-1.5 rounded-full bg-ai/60" aria-hidden />
+                      <span className="text-[10px] uppercase tracking-[0.14em] font-semibold text-muted-foreground">
+                        {d.label}
                       </span>
-                      <span className="text-[10px] text-muted-foreground/80 font-medium tabular-nums">
-                        {pct}%
-                      </span>
-                    </button>
-                    <ul
-                      className={cn(
-                        "space-y-0.5 overflow-hidden transition-all duration-200",
-                        isOpen ? "mt-1 mb-1 max-h-[1000px]" : "max-h-0",
-                      )}
-                    >
+                      {d.locked && <Lock className="h-3 w-3 text-muted-foreground" />}
+                    </div>
+                    <ul className="space-y-0.5">
                       {d.sections.map((s) => {
                         const active = activeSection === s.id;
                         const gate = liveGateAnswer(s);
@@ -2208,12 +2115,11 @@ const AIKnowledgeBase = () => {
                             onClick={() => {
                               setActiveDomain(d.id);
                               setActiveSection(s.id);
-                              setOpenDomainId(d.id);
                             }}
                             className={cn(
-                              "w-full flex items-center justify-between gap-2 px-2.5 py-2.5 rounded-md text-sm transition-all text-left group",
+                              "w-full flex items-center justify-between gap-2 px-3 py-2 rounded-md text-[13px] transition-all text-left group",
                               active
-                                ? "bg-ai-soft text-foreground border-l-2 border-ai pl-2 font-medium"
+                                ? "bg-ai-soft text-foreground font-medium"
                                 : "text-muted-foreground hover:bg-muted/60 hover:text-foreground",
                               locked && "opacity-50",
                             )}
@@ -2234,7 +2140,7 @@ const AIKnowledgeBase = () => {
                                 Gate not set
                               </span>
                             ) : (
-                              <span className="text-[11px] text-muted-foreground shrink-0">
+                              <span className="text-[11px] text-muted-foreground shrink-0 tabular-nums">
                                 {sectionStats[s.id]?.answered ?? s.answered}/
                                 {sectionStats[s.id]?.total ?? s.total}
                               </span>
@@ -2260,7 +2166,7 @@ const AIKnowledgeBase = () => {
                     {d.locked && (
                       <Link
                         to={d.editLink}
-                        className="mt-2 inline-flex items-center gap-1 text-xs text-ai hover:underline"
+                        className="mt-2 ml-2 inline-flex items-center gap-1 text-xs text-ai hover:underline"
                       >
                         Edit in Dealership Settings
                         <ChevronRight className="h-3 w-3" />
@@ -2269,8 +2175,6 @@ const AIKnowledgeBase = () => {
                   </div>
                 );
               })}
-            </>
-          )}
             </div>
           </TooltipProvider>
         </aside>
@@ -2283,14 +2187,23 @@ const AIKnowledgeBase = () => {
                   <h2 className="text-2xl font-semibold tracking-tight">{sectionInfo.title}</h2>
                   <p className="text-sm text-muted-foreground mt-1">{sectionInfo.description}</p>
                 </div>
-                <div className="relative w-full sm:w-64 shrink-0">
-                  <Search className="h-4 w-4 absolute left-2.5 top-1/2 -translate-y-1/2 text-muted-foreground" />
-                  <Input
-                    value={search}
-                    onChange={(e) => setSearch(e.target.value)}
-                    placeholder="Search questions"
-                    className="pl-8 h-9 text-sm bg-card"
-                  />
+                <div className="flex items-center gap-2 shrink-0">
+                  <div className="relative w-full sm:w-64">
+                    <Search className="h-4 w-4 absolute left-2.5 top-1/2 -translate-y-1/2 text-muted-foreground" />
+                    <Input
+                      value={search}
+                      onChange={(e) => setSearch(e.target.value)}
+                      placeholder="Search questions"
+                      className="pl-8 h-9 text-sm bg-card"
+                    />
+                  </div>
+                  <Button
+                    onClick={() => setShowTest(true)}
+                    className="gap-2 h-9 bg-ai hover:bg-ai/90 text-ai-foreground"
+                  >
+                    <Play className="h-4 w-4" />
+                    Test Sofia
+                  </Button>
                 </div>
               </div>
               <div className="flex items-center justify-between gap-3 flex-wrap">
