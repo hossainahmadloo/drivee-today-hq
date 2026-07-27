@@ -3297,25 +3297,22 @@ const MultiSelect = ({
           const m = meta[opt] ?? { answer: "" as YesNoReferValue, detail: "" };
           const active = m.answer === "yes";
           return (
-            <div
-              key={opt}
-              className="grid grid-cols-[30%_1fr] items-start gap-3 px-3.5 py-2.5"
-            >
-              <div className="text-sm font-medium text-foreground truncate pt-1.5">{opt}</div>
-              <div className="flex flex-col gap-2">
+            <div key={opt} className="flex flex-col gap-2 px-3.5 py-2.5">
+              <div className="flex items-center justify-between gap-3">
+                <div className="text-sm font-medium text-foreground truncate">{opt}</div>
                 <YesNoReferToggle
                   value={m.answer}
                   disabled={disabled}
                   onValueChange={(v) => setAnswer(opt, v)}
                 />
-                <Input
-                  value={m.detail}
-                  disabled={disabled || !active}
-                  onChange={(e) => setDetail(opt, e.target.value)}
-                  placeholder={active ? "Add details (optional)" : "—"}
-                  className="h-8 text-sm bg-background"
-                />
               </div>
+              <Input
+                value={m.detail}
+                disabled={disabled || !active}
+                onChange={(e) => setDetail(opt, e.target.value)}
+                placeholder={active ? "Add details (optional)" : "—"}
+                className="h-8 text-sm bg-background w-full"
+              />
             </div>
           );
         })}
