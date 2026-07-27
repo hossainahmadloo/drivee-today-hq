@@ -2514,103 +2514,69 @@ const AIKnowledgeBase = () => {
                   );
                 })()}
             </div>
+
+            {/* Sticky floating progress bar */}
+            <div className="sticky bottom-6 z-30 mt-8">
+              <div className="rounded-2xl border border-border bg-card shadow-elevated px-4 py-3">
+                <div className="flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-6">
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-center justify-between gap-3">
+                      <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
+                        Section progress
+                      </p>
+                      <span className="text-sm font-medium tabular-nums">
+                        {sectionStats[activeSection]?.answered ?? 0}
+                        <span className="text-muted-foreground font-normal">
+                          {" "}/ {sectionStats[activeSection]?.total ?? 0} answered
+                        </span>
+                      </span>
+                    </div>
+                    <div className="mt-2 h-1.5 rounded-full bg-muted overflow-hidden">
+                      <div
+                        className="h-full rounded-full bg-ai transition-all"
+                        style={{
+                          width: `${(sectionStats[activeSection]?.total ?? 0) > 0 ? Math.round(((sectionStats[activeSection]?.answered ?? 0) / (sectionStats[activeSection]?.total ?? 0)) * 100) : 0}%`,
+                        }}
+                      />
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-3 shrink-0">
+                    {tierStats.map((t) => (
+                      <div key={t.tier} className="text-center min-w-[52px]">
+                        <p className="text-[10px] font-medium text-muted-foreground">{tierLabel[t.tier]}</p>
+                        <p className="text-[13px] font-semibold tabular-nums">
+                          {t.answered}/{t.total}
+                        </p>
+                      </div>
+                    ))}
+                    {draftCount > 0 && (
+                      <div className="flex items-center gap-2 border-l border-border pl-3">
+                        <Button size="sm" variant="outline" onClick={discardAllDrafts} className="h-8">
+                          Discard
+                        </Button>
+                        <Button
+                          size="sm"
+                          onClick={saveAllDrafts}
+                          className="h-8 bg-ai hover:bg-ai/90 text-ai-foreground border-0"
+                        >
+                          Save {draftCount}
+                        </Button>
+                      </div>
+                    )}
+                    <Button
+                      onClick={applyIndustryDefaults}
+                      className="h-9 gap-2 bg-ai hover:opacity-90 text-ai-foreground border-0"
+                    >
+                      <Sparkles className="h-4 w-4" />
+                      Apply industry defaults
+                    </Button>
+                  </div>
+                </div>
+              </div>
+            </div>
           </div>
         </main>
-
-        <aside className="lg:w-[300px] lg:shrink-0 border-l border-panel-border bg-sidebar hidden lg:block">
-          <div className="p-4 space-y-4 lg:sticky lg:top-14">
-            {(() => {
-              const stats = sectionStats[activeSection] ?? { total: 0, answered: 0 };
-              return (
-                <div className="rounded-xl border border-border bg-card p-4">
-                  <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
-                    Section progress
-                  </p>
-                  <p className="mt-2 text-[28px] font-semibold leading-none tabular-nums">
-                    {stats.answered}
-                    <span className="text-sm font-normal text-muted-foreground">
-                      {" "}/ {stats.total} answered
-                    </span>
-                  </p>
-                  <div className="mt-3 h-1 rounded-full bg-muted overflow-hidden">
-                    <div
-                      className="h-full rounded-full bg-ai transition-all"
-                      style={{
-                        width: `${stats.total > 0 ? Math.round((stats.answered / stats.total) * 100) : 0}%`,
-                      }}
-                    />
-                  </div>
-                  <div className="mt-4 space-y-2.5">
-                    {tierStats.map((t) => {
-                      const pct = t.total > 0 ? Math.round((t.answered / t.total) * 100) : 0;
-                      return (
-                        <div key={t.tier}>
-                          <div className="flex items-center justify-between text-[12px]">
-                            <span className="text-foreground">{tierLabel[t.tier]}</span>
-                            <span className="text-muted-foreground tabular-nums">
-                              {t.answered}/{t.total}
-                            </span>
-                          </div>
-                          <div className="mt-1 h-1 rounded-full bg-muted overflow-hidden">
-                            <div
-                              className="h-full rounded-full bg-ai/70"
-                              style={{ width: `${pct}%` }}
-                            />
-                          </div>
-                        </div>
-                      );
-                    })}
-                  </div>
-                </div>
-              );
-            })()}
-
-            {draftCount > 0 && (
-              <div className="rounded-xl border border-ai/40 bg-ai-soft/40 p-3 space-y-2">
-                <p className="text-xs text-warning font-medium">
-                  {draftCount} unsaved {draftCount === 1 ? "change" : "changes"}
-                </p>
-                <div className="flex gap-2">
-                  <Button size="sm" variant="outline" onClick={discardAllDrafts} className="h-8 flex-1">
-                    Discard
-                  </Button>
-                  <Button
-                    size="sm"
-                    onClick={saveAllDrafts}
-                    className="h-8 flex-1 bg-ai hover:bg-ai/90 text-ai-foreground border-0"
-                  >
-                    Save all
-                  </Button>
-                </div>
-              </div>
-            )}
-
-            <Button
-              onClick={applyIndustryDefaults}
-              className="w-full h-10 gap-2 bg-ai hover:opacity-90 text-ai-foreground border-0"
-            >
-              <Sparkles className="h-4 w-4" />
-              Apply industry defaults
-            </Button>
-
-            {previewQuestion && (
-              <div className="rounded-xl border border-border bg-card p-4">
-                <div className="flex items-center gap-2">
-                  <div className="h-6 w-6 rounded-full bg-ai/10 text-ai text-[11px] font-semibold flex items-center justify-center">
-                    S
-                  </div>
-                  <span className="text-sm font-medium">Sofia's reply</span>
-                </div>
-                <p className="mt-3 text-sm text-foreground/85 leading-snug">
-                  {composeSofiaReply(previewQuestion)}
-                </p>
-                <p className="mt-3 text-[11px] text-muted-foreground">
-                  {previewQuestion.number} · {tierLabel[previewQuestion.tier]}
-                </p>
-              </div>
-            )}
-          </div>
-        </aside>
       </div>
 
       <Dialog open={showTest} onOpenChange={setShowTest}>
