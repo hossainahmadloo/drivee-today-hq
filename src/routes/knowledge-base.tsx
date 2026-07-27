@@ -2078,92 +2078,40 @@ const AIKnowledgeBase = () => {
       {/* 2-column layout */}
       <div className="flex flex-col lg:flex-row flex-1 min-h-0">
         <aside
-          className={cn(
-            "lg:shrink-0 border-r border-panel-border bg-white transition-all duration-300 ease-out",
-            sidebarCollapsed ? "lg:w-14" : "lg:w-[280px]",
-          )}
+          className="lg:shrink-0 lg:w-[260px] border-r border-panel-border bg-sidebar"
         >
           <TooltipProvider delayDuration={150}>
-            <div
-              className={cn(
-                "lg:max-h-[calc(100vh-4rem)] lg:overflow-y-auto",
-                sidebarCollapsed ? "p-2" : "p-4",
-              )}
-            >
-              <div
-                className={cn(
-                  "flex items-center",
-                  sidebarCollapsed ? "justify-center mb-3" : "justify-end mb-2",
-                )}
-              >
-                <button
-                  type="button"
-                  onClick={() => setSidebarCollapsed((c) => !c)}
-                  className="inline-flex h-7 w-7 items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
-                  aria-label={sidebarCollapsed ? "Expand sidebar" : "Collapse sidebar"}
-                >
-                  {sidebarCollapsed ? (
-                    <PanelRight className="h-4 w-4" />
-                  ) : (
-                    <PanelLeft className="h-4 w-4" />
-                  )}
-                </button>
-              </div>
-              {!sidebarCollapsed && (
-                <>
-                  {domains.map((d) => {
-                const dTotal = d.sections.reduce(
-                  (a, s) => a + (sectionStats[s.id]?.total ?? s.total),
-                  0,
-                );
-                const dAns = d.sections.reduce(
-                  (a, s) => a + (sectionStats[s.id]?.answered ?? s.answered),
-                  0,
-                );
-                const pct = dTotal > 0 ? Math.round((dAns / dTotal) * 100) : 0;
-                const isOpen = openDomainId === d.id;
-                const containsActive = d.sections.some((s) => s.id === activeSection);
-                return (
+            <div className="lg:max-h-[calc(100vh-3.5rem)] lg:overflow-y-auto px-4 py-6">
+              <div className="mb-6 px-1">
+                <div className="text-[10px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
+                  Knowledge base
+                </div>
+                <div className="mt-1 flex items-baseline gap-2">
+                  <h1 className="text-[22px] font-semibold tracking-tight text-foreground">
+                    Training
+                  </h1>
+                  <span className="text-[12px] text-muted-foreground tabular-nums">
+                    {totalAnswered} of {phaseQuestions.length}
+                  </span>
+                </div>
+                <div className="mt-2 h-1 rounded-full bg-muted overflow-hidden">
                   <div
-                    key={d.id}
-                    className="relative pt-2 mt-2 first:pt-0 first:mt-0 border-t border-border/50 first:border-t-0"
-                  >
-                    <button
-                      type="button"
-                      onClick={() => setOpenDomainId(isOpen ? "" : d.id)}
-                      className={cn(
-                        "w-full flex items-center justify-between gap-2 px-2 py-2 rounded-md transition-colors",
-                        "hover:bg-muted/50",
-                      )}
-                      aria-expanded={isOpen}
-                    >
-                      <span className="flex items-center gap-1.5">
-                        <ChevronDown
-                          className={cn(
-                            "h-3.5 w-3.5 text-muted-foreground/70 transition-transform duration-200",
-                            !isOpen && "-rotate-90",
-                          )}
-                        />
-                        <span
-                          className={cn(
-                            "text-[10px] uppercase tracking-[0.14em] font-semibold flex items-center gap-1.5",
-                            containsActive ? "text-foreground" : "text-muted-foreground/80",
-                          )}
-                        >
-                          {d.label}
-                          {d.locked && <Lock className="h-3 w-3" />}
-                        </span>
+                    className="h-full rounded-full bg-ai transition-all"
+                    style={{ width: `${readinessPct}%` }}
+                  />
+                </div>
+              </div>
+              {domains.map((d) => {
+                return (
+                  <div key={d.id} className="mb-5">
+                    <div className="flex items-center gap-1.5 px-2 mb-1.5">
+                      <span className="h-1.5 w-1.5 rounded-full bg-ai/60" aria-hidden />
+                      <span className="text-[10px] uppercase tracking-[0.14em] font-semibold text-muted-foreground">
+                        {d.label}
                       </span>
-                      <span className="text-[10px] text-muted-foreground/80 font-medium tabular-nums">
-                        {pct}%
-                      </span>
-                    </button>
-                    <ul
-                      className={cn(
-                        "space-y-0.5 overflow-hidden transition-all duration-200",
-                        isOpen ? "mt-1 mb-1 max-h-[1000px]" : "max-h-0",
-                      )}
-                    >
+                      {d.locked && <Lock className="h-3 w-3 text-muted-foreground" />}
+                    </div>
+                    <ul className="space-y-0.5">
                       {d.sections.map((s) => {
                         const active = activeSection === s.id;
                         const gate = liveGateAnswer(s);
@@ -2177,9 +2125,9 @@ const AIKnowledgeBase = () => {
                               setOpenDomainId(d.id);
                             }}
                             className={cn(
-                              "w-full flex items-center justify-between gap-2 px-2.5 py-2.5 rounded-md text-sm transition-all text-left group",
+                              "w-full flex items-center justify-between gap-2 px-3 py-2 rounded-md text-[13px] transition-all text-left group",
                               active
-                                ? "bg-ai-soft text-foreground border-l-2 border-ai pl-2 font-medium"
+                                ? "bg-ai-soft text-foreground font-medium"
                                 : "text-muted-foreground hover:bg-muted/60 hover:text-foreground",
                               locked && "opacity-50",
                             )}
@@ -2200,7 +2148,7 @@ const AIKnowledgeBase = () => {
                                 Gate not set
                               </span>
                             ) : (
-                              <span className="text-[11px] text-muted-foreground shrink-0">
+                              <span className="text-[11px] text-muted-foreground shrink-0 tabular-nums">
                                 {sectionStats[s.id]?.answered ?? s.answered}/
                                 {sectionStats[s.id]?.total ?? s.total}
                               </span>
@@ -2226,7 +2174,7 @@ const AIKnowledgeBase = () => {
                     {d.locked && (
                       <Link
                         to={d.editLink}
-                        className="mt-2 inline-flex items-center gap-1 text-xs text-ai hover:underline"
+                        className="mt-2 ml-2 inline-flex items-center gap-1 text-xs text-ai hover:underline"
                       >
                         Edit in Dealership Settings
                         <ChevronRight className="h-3 w-3" />
@@ -2235,8 +2183,6 @@ const AIKnowledgeBase = () => {
                   </div>
                 );
               })}
-            </>
-          )}
             </div>
           </TooltipProvider>
         </aside>
