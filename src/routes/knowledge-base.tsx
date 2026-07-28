@@ -2193,14 +2193,6 @@ const AIKnowledgeBase = () => {
                     <Sparkles className="h-4 w-4" />
                     Apply industry defaults to all
                   </Button>
-                  <Button
-                    onClick={() => setShowTest(true)}
-                    variant="outline"
-                    className="gap-2 h-9"
-                  >
-                    <Play className="h-4 w-4" />
-                    Test Sofia
-                  </Button>
                 </div>
               </div>
 
