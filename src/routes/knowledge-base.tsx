@@ -2151,10 +2151,6 @@ const AIKnowledgeBase = () => {
                   <h1 className="text-[24px] font-semibold tracking-tight text-foreground leading-tight">
                     {sectionInfo.title}
                   </h1>
-                  <p className="mt-1 text-[13px] text-muted-foreground">
-                    {(sectionStats[activeSection]?.answered ?? 0)} of{" "}
-                    {(sectionStats[activeSection]?.total ?? 0)} answered in this category
-                  </p>
                 </div>
                 <div className="flex items-center gap-2 flex-wrap">
                   <Button
