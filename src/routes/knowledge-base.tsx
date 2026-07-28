@@ -58,6 +58,7 @@ interface Question {
   disableChildrenWhen?: DisableRule;
   sectionId?: string;
   isIndustryDefault?: boolean;
+  details?: string;
 }
 
 interface Section {
