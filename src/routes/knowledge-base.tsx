@@ -2192,208 +2192,166 @@ const AIKnowledgeBase = () => {
           </div>
         </aside>
 
-        {/* ============ Column 2: Section question list ============ */}
-        <section className="lg:w-[360px] lg:shrink-0 border-r border-border bg-white flex flex-col">
-          <div className="lg:max-h-[calc(100vh-3.5rem)] lg:overflow-y-auto flex-1 px-5 py-6">
-            <div>
-              <h2 className="text-[16px] font-semibold tracking-tight text-foreground">
-                {sectionInfo.title}
-              </h2>
-              <p className="mt-0.5 text-[12px] text-muted-foreground">
-                {(sectionStats[activeSection]?.answered ?? 0)} of{" "}
-                {(sectionStats[activeSection]?.total ?? 0)} answered in this category
-              </p>
-            </div>
-
-            <div className="relative mt-4">
-              <Search className="h-3.5 w-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 text-muted-foreground" />
-              <Input
-                value={sectionSearch}
-                onChange={(e) => setSectionSearch(e.target.value)}
-                placeholder="Search this section"
-                className="pl-8 h-9 text-[13px] bg-white"
-              />
-            </div>
-
-            <div className="mt-3 flex items-center gap-2 flex-wrap">
-              <CountChip
-                active={statusFilter === "all"}
-                onClick={() => setStatusFilter("all")}
-                label="All"
-                count={sectionTotal}
-              />
-              <CountChip
-                active={statusFilter === "personalized"}
-                onClick={() => setStatusFilter("personalized")}
-                label="Personalized"
-                count={sectionPersonalized}
-              />
-              <CountChip
-                active={statusFilter === "defaults"}
-                onClick={() => setStatusFilter("defaults")}
-                label="Defaults"
-                count={sectionDefaults}
-              />
-            </div>
-
-            <ul className="mt-4 space-y-1">
-              {middleList.map((q) => {
-                const active = q.id === effectiveSelectedId;
-                const answered = q.state === "answered";
-                return (
-                  <li key={q.id}>
-                    <button
-                      type="button"
-                      onClick={() => setSelectedQuestionId(q.id)}
-                      className={cn(
-                        "group w-full text-left rounded-md px-3 py-2.5 flex gap-2.5 items-start transition-colors relative",
-                        active
-                          ? "bg-ai-soft"
-                          : "hover:bg-muted/50",
-                      )}
-                    >
-                      {active && (
-                        <span className="absolute left-0 top-2 bottom-2 w-[3px] rounded-full bg-ai" />
-                      )}
-                      <span
-                        className={cn(
-                          "mt-1 h-2 w-2 rounded-full shrink-0",
-                          answered ? "bg-ai" : "border border-muted-foreground/40",
-                        )}
-                      />
-                      <div className="min-w-0 flex-1">
-                        <div className="flex items-center gap-1.5 text-[10px] font-medium text-muted-foreground">
-                          <span className="font-mono">{q.number}</span>
-                          <span className="uppercase tracking-wide text-ai/80">{q.tier}</span>
-                        </div>
-                        <p className="mt-0.5 text-[13px] leading-snug text-foreground line-clamp-2">
-                          {q.question}
-                        </p>
-                      </div>
-                    </button>
-                  </li>
-                );
-              })}
-              {middleList.length === 0 && (
-                <li className="text-[12px] text-muted-foreground text-center py-6">
-                  No questions match.
-                </li>
-              )}
-            </ul>
-          </div>
-        </section>
-
-        {/* ============ Column 3: Selected question detail ============ */}
+        {/* ============ Column 2: All questions in section, stacked ============ */}
         <main className="flex-1 min-w-0 bg-sidebar">
           <div className="lg:max-h-[calc(100vh-3.5rem)] lg:overflow-y-auto px-10 py-8">
-            {selectedQuestion ? (
-              <div className="max-w-3xl">
-                <div className="flex items-center justify-between gap-4 flex-wrap">
-                  <div className="flex items-center gap-2 flex-wrap">
-                    <span className="text-[12px] font-mono text-muted-foreground">
-                      {selectedQuestion.number}
-                    </span>
-                    <StatusBadge tone={tierTone[selectedQuestion.tier]}>
-                      {tierLabel[selectedQuestion.tier].toUpperCase()}
-                    </StatusBadge>
-                    {selectedQuestion.isIndustryDefault && (
-                      <span className="inline-flex items-center rounded-full border border-border bg-white px-2 py-0.5 text-[11px] text-muted-foreground">
-                        industry default
-                      </span>
-                    )}
-                  </div>
-                  <div className="text-[12px] text-muted-foreground tabular-nums">
-                    Question {selectedIndex + 1} of {sectionQuestions.length} ·{" "}
-                    {sectionQuestions.filter((q) => q.state === "answered").length} answered
-                  </div>
-                </div>
-
-                <h1 className="mt-4 text-[26px] font-semibold tracking-tight text-foreground leading-tight">
-                  {selectedQuestion.question}
-                </h1>
-
-                {selectedQuestion.appearsBecause && (
-                  <p className="mt-2 text-[12px] italic text-muted-foreground">
-                    {selectedQuestion.appearsBecause}
+            <div className="max-w-3xl mx-auto">
+              <div className="flex items-start justify-between gap-4 flex-wrap">
+                <div>
+                  <h1 className="text-[24px] font-semibold tracking-tight text-foreground leading-tight">
+                    {sectionInfo.title}
+                  </h1>
+                  <p className="mt-1 text-[13px] text-muted-foreground">
+                    {(sectionStats[activeSection]?.answered ?? 0)} of{" "}
+                    {(sectionStats[activeSection]?.total ?? 0)} answered in this category
                   </p>
+                </div>
+                <Button
+                  onClick={() => setShowTest(true)}
+                  variant="outline"
+                  className="gap-2 h-9"
+                >
+                  <Play className="h-4 w-4" />
+                  Test Sofia
+                </Button>
+              </div>
+
+              <div className="mt-5 flex items-center gap-2 flex-wrap">
+                <div className="relative flex-1 min-w-[220px]">
+                  <Search className="h-3.5 w-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 text-muted-foreground" />
+                  <Input
+                    value={sectionSearch}
+                    onChange={(e) => setSectionSearch(e.target.value)}
+                    placeholder="Search this section"
+                    className="pl-8 h-9 text-[13px] bg-white"
+                  />
+                </div>
+                <CountChip
+                  active={statusFilter === "all"}
+                  onClick={() => setStatusFilter("all")}
+                  label="All"
+                  count={sectionTotal}
+                />
+                <CountChip
+                  active={statusFilter === "personalized"}
+                  onClick={() => setStatusFilter("personalized")}
+                  label="Personalized"
+                  count={sectionPersonalized}
+                />
+                <CountChip
+                  active={statusFilter === "defaults"}
+                  onClick={() => setStatusFilter("defaults")}
+                  label="Defaults"
+                  count={sectionDefaults}
+                />
+              </div>
+
+              <div className="mt-6 space-y-4">
+                {middleList.map((q) => {
+                  const answered = q.state === "answered";
+                  return (
+                    <div
+                      key={q.id}
+                      className="rounded-xl border border-border bg-white px-5 py-5"
+                    >
+                      <div className="flex items-center justify-between gap-3 flex-wrap">
+                        <div className="flex items-center gap-2 flex-wrap">
+                          <span className="text-[11px] font-mono text-muted-foreground">
+                            {q.number}
+                          </span>
+                          <StatusBadge tone={tierTone[q.tier]}>
+                            {tierLabel[q.tier].toUpperCase()}
+                          </StatusBadge>
+                          {q.isIndustryDefault && (
+                            <span className="inline-flex items-center rounded-full border border-border bg-white px-2 py-0.5 text-[10px] text-muted-foreground">
+                              industry default
+                            </span>
+                          )}
+                        </div>
+                        <span
+                          className={cn(
+                            "inline-flex items-center gap-1.5 text-[11px]",
+                            answered ? "text-ai" : "text-muted-foreground",
+                          )}
+                        >
+                          <span
+                            className={cn(
+                              "h-2 w-2 rounded-full",
+                              answered ? "bg-ai" : "border border-muted-foreground/40",
+                            )}
+                          />
+                          {answered ? "Answered" : "Unanswered"}
+                        </span>
+                      </div>
+
+                      <h3 className="mt-3 text-[16px] font-semibold tracking-tight text-foreground leading-snug">
+                        {q.question}
+                      </h3>
+
+                      {q.appearsBecause && (
+                        <p className="mt-1 text-[11px] italic text-muted-foreground">
+                          {q.appearsBecause}
+                        </p>
+                      )}
+
+                      <div className="mt-4">
+                        <AnswerInput
+                          q={q}
+                          onChange={(patch) => updateQuestion(q.id, patch)}
+                        />
+                      </div>
+
+                      <div className="mt-4">
+                        <div className="text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground mb-1.5">
+                          Details for Sofia
+                        </div>
+                        <textarea
+                          value={q.details ?? ""}
+                          onChange={(e) => updateQuestion(q.id, { details: e.target.value })}
+                          placeholder="Anything Sofia should add when answering this"
+                          className="w-full min-h-[72px] rounded-lg border border-border bg-white px-3 py-2 text-[13px] text-foreground placeholder:text-muted-foreground/70 focus:outline-none focus:ring-2 focus:ring-ai/30 focus:border-ai/40 resize-y"
+                        />
+                      </div>
+
+                      <div className="mt-4 rounded-lg border border-border bg-sidebar/50 px-3 py-2.5">
+                        <div className="flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
+                          <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-ai-soft text-ai text-[10px] font-bold">
+                            S
+                          </span>
+                          How Sofia will answer
+                        </div>
+                        <div className="mt-1.5 text-[13px] leading-snug text-foreground">
+                          {composeSofiaReply(q)}
+                        </div>
+                      </div>
+
+                      <div className="mt-4 flex items-center justify-end">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const value = q.industryStandard ?? q.value;
+                            updateQuestion(q.id, {
+                              value,
+                              state: "answered",
+                              isIndustryDefault: true,
+                            });
+                          }}
+                          className="inline-flex items-center gap-1.5 text-[12px] text-ai hover:underline"
+                        >
+                          <Sparkles className="h-3.5 w-3.5" />
+                          Use industry default
+                        </button>
+                      </div>
+                    </div>
+                  );
+                })}
+                {middleList.length === 0 && (
+                  <div className="text-[13px] text-muted-foreground text-center py-10 border border-dashed border-border rounded-xl bg-white">
+                    No questions match.
+                  </div>
                 )}
-
-                <div className="mt-6">
-                  <AnswerInput
-                    q={selectedQuestion}
-                    onChange={(patch) => updateQuestion(selectedQuestion.id, patch)}
-                  />
-                </div>
-
-                <div className="mt-6">
-                  <div className="text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground mb-2">
-                    Details for Sofia
-                  </div>
-                  <textarea
-                    value={selectedQuestion.details ?? ""}
-                    onChange={(e) =>
-                      updateQuestion(selectedQuestion.id, { details: e.target.value })
-                    }
-                    placeholder="Anything Sofia should add when answering this"
-                    className="w-full min-h-[92px] rounded-lg border border-border bg-white px-3 py-2 text-[13px] text-foreground placeholder:text-muted-foreground/70 focus:outline-none focus:ring-2 focus:ring-ai/30 focus:border-ai/40 resize-y"
-                  />
-                </div>
-
-                <div className="mt-5 rounded-xl border border-border bg-white px-4 py-3">
-                  <div className="flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
-                    <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-ai-soft text-ai text-[10px] font-bold">
-                      S
-                    </span>
-                    How Sofia will answer
-                  </div>
-                  <div className="mt-2 rounded-md bg-ai-soft/60 px-3 py-2.5 text-[13px] leading-snug text-foreground">
-                    {composeSofiaReply(selectedQuestion)}
-                  </div>
-                </div>
-
-                <div className="mt-6 flex items-center justify-between gap-3 flex-wrap">
-                  <div className="flex items-center gap-2">
-                    <Button
-                      variant="outline"
-                      onClick={goPrev}
-                      disabled={selectedIndex <= 0}
-                      className="h-9"
-                    >
-                      Previous
-                    </Button>
-                    <Button
-                      onClick={goNext}
-                      className="h-9 bg-ai hover:opacity-90 text-ai-foreground border-0"
-                    >
-                      Save & next
-                    </Button>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={useIndustryDefaultForSelected}
-                    className="inline-flex items-center gap-1.5 text-[12px] text-ai hover:underline"
-                  >
-                    <Sparkles className="h-3.5 w-3.5" />
-                    Use industry default
-                  </button>
-                </div>
-
-                <div className="mt-8 flex items-center justify-end">
-                  <Button
-                    onClick={() => setShowTest(true)}
-                    variant="outline"
-                    className="gap-2 h-9"
-                  >
-                    <Play className="h-4 w-4" />
-                    Test Sofia
-                  </Button>
-                </div>
               </div>
-            ) : (
-              <div className="text-sm text-muted-foreground">
-                No questions in this section.
-              </div>
-            )}
+            </div>
           </div>
         </main>
       </div>
