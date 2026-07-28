@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import {
   Brain,
@@ -1802,7 +1802,23 @@ const AIKnowledgeBase = () => {
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [selectedQuestionId, setSelectedQuestionId] = useState<string | null>(null);
   const [sectionSearch, setSectionSearch] = useState("");
-  const [collapsedIds, setCollapsedIds] = useState<Set<string>>(new Set());
+  const [collapsedIds, setCollapsedIds] = useState<Set<string>>(() => {
+    const visible = initialQuestions.filter(
+      (q) => q.sectionId === activeSection && phaseOf(q) === phase,
+    );
+    const ids = new Set<string>();
+    visible.slice(1).forEach((q) => ids.add(q.id));
+    return ids;
+  });
+
+  useEffect(() => {
+    const visible = initialQuestions.filter(
+      (q) => q.sectionId === activeSection && phaseOf(q) === phase,
+    );
+    const ids = new Set<string>();
+    visible.slice(1).forEach((q) => ids.add(q.id));
+    setCollapsedIds(ids);
+  }, [activeSection, phase]);
 
   const updateQuestion = (id: string, patch: Partial<Question>) =>
     setDrafts((d) => {
