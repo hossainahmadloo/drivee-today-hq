@@ -2249,20 +2249,6 @@ const AIKnowledgeBase = () => {
                           )}
                         </div>
                         <div className="flex items-center gap-2 shrink-0">
-                          <span
-                            className={cn(
-                              "inline-flex items-center gap-1.5 text-[11px]",
-                              answered ? "text-ai" : "text-muted-foreground",
-                            )}
-                          >
-                            <span
-                              className={cn(
-                                "h-2 w-2 rounded-full",
-                                answered ? "bg-ai" : "border border-muted-foreground/40",
-                              )}
-                            />
-                            {answered ? "Answered" : "Unanswered"}
-                          </span>
                           <ChevronDown
                             className={cn(
                               "h-4 w-4 text-muted-foreground transition-transform duration-200",
