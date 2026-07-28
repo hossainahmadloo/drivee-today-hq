@@ -16,6 +16,7 @@ import {
   Send,
   CornerDownRight,
   PanelLeft,
+  ChevronDown,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -1801,6 +1802,7 @@ const AIKnowledgeBase = () => {
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [selectedQuestionId, setSelectedQuestionId] = useState<string | null>(null);
   const [sectionSearch, setSectionSearch] = useState("");
+  const [collapsedIds, setCollapsedIds] = useState<Set<string>>(new Set());
 
   const updateQuestion = (id: string, patch: Partial<Question>) =>
     setDrafts((d) => {
@@ -2269,99 +2271,123 @@ const AIKnowledgeBase = () => {
               <div className="mt-6 space-y-4">
                 {middleList.map((q) => {
                   const answered = q.state === "answered";
+                  const isCollapsed = collapsedIds.has(q.id);
                   return (
                     <div
                       key={q.id}
-                      className="rounded-xl border border-border bg-white px-5 py-5"
+                      className="rounded-xl border border-border bg-white overflow-hidden"
                     >
-                      <div className="flex items-center justify-between gap-3 flex-wrap">
-                        <div className="flex items-center gap-2 flex-wrap">
-                          <span className="text-[11px] font-mono text-muted-foreground">
-                            {q.number}
-                          </span>
-                          <StatusBadge tone={tierTone[q.tier]}>
-                            {tierLabel[q.tier].toUpperCase()}
-                          </StatusBadge>
-                          {q.isIndustryDefault && (
-                            <span className="inline-flex items-center rounded-full border border-border bg-white px-2 py-0.5 text-[10px] text-muted-foreground">
-                              industry default
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setCollapsedIds((prev) => {
+                            const next = new Set(prev);
+                            if (next.has(q.id)) next.delete(q.id);
+                            else next.add(q.id);
+                            return next;
+                          });
+                        }}
+                        className="w-full px-5 py-4 flex items-start justify-between gap-3 text-left hover:bg-muted/30 transition-colors"
+                      >
+                        <div className="flex-1 min-w-0">
+                          <div className="flex items-center gap-2 flex-wrap">
+                            <span className="text-[11px] font-mono text-muted-foreground">
+                              {q.number}
                             </span>
+                            <StatusBadge tone={tierTone[q.tier]}>
+                              {tierLabel[q.tier].toUpperCase()}
+                            </StatusBadge>
+                            {q.isIndustryDefault && (
+                              <span className="inline-flex items-center rounded-full border border-border bg-white px-2 py-0.5 text-[10px] text-muted-foreground">
+                                industry default
+                              </span>
+                            )}
+                          </div>
+                          <h3 className="mt-2 text-[16px] font-semibold tracking-tight text-foreground leading-snug">
+                            {q.question}
+                          </h3>
+                          {q.appearsBecause && (
+                            <p className="mt-1 text-[11px] italic text-muted-foreground">
+                              {q.appearsBecause}
+                            </p>
                           )}
                         </div>
-                        <span
-                          className={cn(
-                            "inline-flex items-center gap-1.5 text-[11px]",
-                            answered ? "text-ai" : "text-muted-foreground",
-                          )}
-                        >
+                        <div className="flex items-center gap-2 shrink-0">
                           <span
                             className={cn(
-                              "h-2 w-2 rounded-full",
-                              answered ? "bg-ai" : "border border-muted-foreground/40",
+                              "inline-flex items-center gap-1.5 text-[11px]",
+                              answered ? "text-ai" : "text-muted-foreground",
+                            )}
+                          >
+                            <span
+                              className={cn(
+                                "h-2 w-2 rounded-full",
+                                answered ? "bg-ai" : "border border-muted-foreground/40",
+                              )}
+                            />
+                            {answered ? "Answered" : "Unanswered"}
+                          </span>
+                          <ChevronDown
+                            className={cn(
+                              "h-4 w-4 text-muted-foreground transition-transform duration-200",
+                              isCollapsed ? "-rotate-90" : "rotate-0",
                             )}
                           />
-                          {answered ? "Answered" : "Unanswered"}
-                        </span>
-                      </div>
+                        </div>
+                      </button>
 
-                      <h3 className="mt-3 text-[16px] font-semibold tracking-tight text-foreground leading-snug">
-                        {q.question}
-                      </h3>
+                      {!isCollapsed && (
+                        <div className="px-5 pb-5">
+                          <div className="mt-1">
+                            <AnswerInput
+                              q={q}
+                              onChange={(patch) => updateQuestion(q.id, patch)}
+                            />
+                          </div>
 
-                      {q.appearsBecause && (
-                        <p className="mt-1 text-[11px] italic text-muted-foreground">
-                          {q.appearsBecause}
-                        </p>
+                          <div className="mt-4">
+                            <div className="text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground mb-1.5">
+                              Details for Sofia
+                            </div>
+                            <textarea
+                              value={q.details ?? ""}
+                              onChange={(e) => updateQuestion(q.id, { details: e.target.value })}
+                              placeholder="Anything Sofia should add when answering this"
+                              className="w-full min-h-[72px] rounded-lg border border-border bg-white px-3 py-2 text-[13px] text-foreground placeholder:text-muted-foreground/70 focus:outline-none focus:ring-2 focus:ring-ai/30 focus:border-ai/40 resize-y"
+                            />
+                          </div>
+
+                          <div className="mt-4 rounded-lg border border-border bg-sidebar/50 px-3 py-2.5">
+                            <div className="flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
+                              <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-ai-soft text-ai text-[10px] font-bold">
+                                S
+                              </span>
+                              How Sofia will answer
+                            </div>
+                            <div className="mt-1.5 text-[13px] leading-snug text-foreground">
+                              {composeSofiaReply(q)}
+                            </div>
+                          </div>
+
+                          <div className="mt-4 flex items-center justify-end">
+                            <button
+                              type="button"
+                              onClick={() => {
+                                const value = q.industryStandard ?? q.value;
+                                updateQuestion(q.id, {
+                                  value,
+                                  state: "answered",
+                                  isIndustryDefault: true,
+                                });
+                              }}
+                              className="inline-flex items-center gap-1.5 text-[12px] text-ai hover:underline"
+                            >
+                              <Sparkles className="h-3.5 w-3.5" />
+                              Use industry default
+                            </button>
+                          </div>
+                        </div>
                       )}
-
-                      <div className="mt-4">
-                        <AnswerInput
-                          q={q}
-                          onChange={(patch) => updateQuestion(q.id, patch)}
-                        />
-                      </div>
-
-                      <div className="mt-4">
-                        <div className="text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground mb-1.5">
-                          Details for Sofia
-                        </div>
-                        <textarea
-                          value={q.details ?? ""}
-                          onChange={(e) => updateQuestion(q.id, { details: e.target.value })}
-                          placeholder="Anything Sofia should add when answering this"
-                          className="w-full min-h-[72px] rounded-lg border border-border bg-white px-3 py-2 text-[13px] text-foreground placeholder:text-muted-foreground/70 focus:outline-none focus:ring-2 focus:ring-ai/30 focus:border-ai/40 resize-y"
-                        />
-                      </div>
-
-                      <div className="mt-4 rounded-lg border border-border bg-sidebar/50 px-3 py-2.5">
-                        <div className="flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
-                          <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-ai-soft text-ai text-[10px] font-bold">
-                            S
-                          </span>
-                          How Sofia will answer
-                        </div>
-                        <div className="mt-1.5 text-[13px] leading-snug text-foreground">
-                          {composeSofiaReply(q)}
-                        </div>
-                      </div>
-
-                      <div className="mt-4 flex items-center justify-end">
-                        <button
-                          type="button"
-                          onClick={() => {
-                            const value = q.industryStandard ?? q.value;
-                            updateQuestion(q.id, {
-                              value,
-                              state: "answered",
-                              isIndustryDefault: true,
-                            });
-                          }}
-                          className="inline-flex items-center gap-1.5 text-[12px] text-ai hover:underline"
-                        >
-                          <Sparkles className="h-3.5 w-3.5" />
-                          Use industry default
-                        </button>
-                      </div>
                     </div>
                   );
                 })}
