@@ -2038,45 +2038,6 @@ const AIKnowledgeBase = () => {
     );
   };
 
-  const sendChat = (raw: string) => {
-    const text = raw.trim();
-    if (!text) return;
-    setChatMessages((m) => [...m, { role: "user", text }]);
-    setChatInput("");
-    setChatTyping(true);
-    window.setTimeout(() => {
-      const words = text
-        .toLowerCase()
-        .split(/\W+/)
-        .filter((w) => w.length > 3);
-      let best: Question | null = null;
-      let bestScore = 0;
-      for (const q of questions) {
-        const qWords = q.question
-          .toLowerCase()
-          .split(/\W+/)
-          .filter((w) => w.length > 3);
-        const score = words.filter((w) => qWords.includes(w)).length;
-        if (score > bestScore) {
-          bestScore = score;
-          best = q;
-        }
-      }
-      const reply =
-        best && bestScore > 0
-          ? composeSofiaReply(best)
-          : "Let me connect you with our team for that one.";
-      setChatMessages((m) => [...m, { role: "sofia", text: reply }]);
-      setChatTyping(false);
-    }, 700);
-  };
-
-  const suggestedPrompts = [
-    "What are your hours?",
-    "Do you offer financing?",
-    "Do you accept trade-ins?",
-    "Can I schedule a test drive?",
-  ];
 
   // Auto-select first question when section changes / selection invalid
   const sectionQIds = sectionQuestions.map((q) => q.id);
