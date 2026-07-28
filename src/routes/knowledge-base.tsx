@@ -2,7 +2,6 @@ import { useEffect, useMemo, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import {
   Brain,
-  Play,
   Search,
   CircleDashed,
   AlertTriangle,
@@ -13,7 +12,6 @@ import {
   Plus,
   Info,
   ArrowDown,
-  Send,
   CornerDownRight,
   PanelLeft,
   ChevronDown,
