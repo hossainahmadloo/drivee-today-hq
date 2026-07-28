@@ -2206,14 +2206,34 @@ const AIKnowledgeBase = () => {
                     {(sectionStats[activeSection]?.total ?? 0)} answered in this category
                   </p>
                 </div>
-                <Button
-                  onClick={() => setShowTest(true)}
-                  variant="outline"
-                  className="gap-2 h-9"
-                >
-                  <Play className="h-4 w-4" />
-                  Test Sofia
-                </Button>
+                <div className="flex items-center gap-2 flex-wrap">
+                  <Button
+                    onClick={() => {
+                      middleList.forEach((q) => {
+                        const value = q.industryStandard ?? q.value;
+                        updateQuestion(q.id, {
+                          value,
+                          state: "answered",
+                          isIndustryDefault: true,
+                        });
+                      });
+                    }}
+                    variant="outline"
+                    className="gap-2 h-9 border-ai/40 text-ai hover:bg-ai-soft hover:text-ai"
+                    disabled={middleList.length === 0}
+                  >
+                    <Sparkles className="h-4 w-4" />
+                    Apply industry defaults to all
+                  </Button>
+                  <Button
+                    onClick={() => setShowTest(true)}
+                    variant="outline"
+                    className="gap-2 h-9"
+                  >
+                    <Play className="h-4 w-4" />
+                    Test Sofia
+                  </Button>
+                </div>
               </div>
 
               <div className="mt-5 flex items-center gap-2 flex-wrap">
