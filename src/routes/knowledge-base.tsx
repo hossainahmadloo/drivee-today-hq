@@ -1802,6 +1802,7 @@ const AIKnowledgeBase = () => {
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [selectedQuestionId, setSelectedQuestionId] = useState<string | null>(null);
   const [sectionSearch, setSectionSearch] = useState("");
+  const [collapsedIds, setCollapsedIds] = useState<Set<string>>(new Set());
 
   const updateQuestion = (id: string, patch: Partial<Question>) =>
     setDrafts((d) => {
