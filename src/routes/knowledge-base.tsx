@@ -2206,7 +2206,6 @@ const AIKnowledgeBase = () => {
 
               <div className="mt-6 space-y-4">
                 {middleList.map((q) => {
-                  const answered = q.state === "answered";
                   const isCollapsed = collapsedIds.has(q.id);
                   return (
                     <div
