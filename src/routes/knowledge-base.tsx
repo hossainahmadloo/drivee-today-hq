@@ -1787,15 +1787,6 @@ const AIKnowledgeBase = () => {
     "all" | "attention" | "personalized" | "defaults"
   >("all");
   const [search, setSearch] = useState("");
-  const [showTest, setShowTest] = useState(false);
-  const [chatMessages, setChatMessages] = useState<{ role: "user" | "sofia"; text: string }[]>([
-    {
-      role: "sofia",
-      text: "Hi! I'm Sofia. Ask me anything a customer might ask — financing, trade-ins, shipping, hours, and more.",
-    },
-  ]);
-  const [chatInput, setChatInput] = useState("");
-  const [chatTyping, setChatTyping] = useState(false);
   const [highlightUnanswered, setHighlightUnanswered] = useState(false);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [selectedQuestionId, setSelectedQuestionId] = useState<string | null>(null);
