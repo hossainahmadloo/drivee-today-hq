@@ -58,6 +58,7 @@ interface Question {
   disableChildrenWhen?: DisableRule;
   sectionId?: string;
   isIndustryDefault?: boolean;
+  details?: string;
 }
 
 interface Section {
@@ -1798,6 +1799,8 @@ const AIKnowledgeBase = () => {
   const [chatTyping, setChatTyping] = useState(false);
   const [highlightUnanswered, setHighlightUnanswered] = useState(false);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const [selectedQuestionId, setSelectedQuestionId] = useState<string | null>(null);
+  const [sectionSearch, setSectionSearch] = useState("");
 
   const updateQuestion = (id: string, patch: Partial<Question>) =>
     setDrafts((d) => {
@@ -2068,513 +2071,329 @@ const AIKnowledgeBase = () => {
     "Can I schedule a test drive?",
   ];
 
+  // Auto-select first question when section changes / selection invalid
+  const sectionQIds = sectionQuestions.map((q) => q.id);
+  const effectiveSelectedId =
+    selectedQuestionId && sectionQIds.includes(selectedQuestionId)
+      ? selectedQuestionId
+      : sectionQuestions[0]?.id ?? null;
+  const selectedQuestion = displayQuestions.find((q) => q.id === effectiveSelectedId) ?? null;
+
+  // Middle column list — filtered by search + status filter
+  const middleList = sectionQuestions.filter((q) => {
+    if (sectionSearch && !q.question.toLowerCase().includes(sectionSearch.toLowerCase()))
+      return false;
+    if (statusFilter === "personalized")
+      return q.state === "answered" && q.isIndustryDefault === false;
+    if (statusFilter === "defaults") return q.state === "answered" && q.isIndustryDefault === true;
+    return true;
+  });
+
+  // Overall progress (across current phase)
+  const overallAnswered = totalAnswered;
+  const overallTotal = phaseQuestions.length;
+  const overallPct = readinessPct;
+
+  const selectedIndex = selectedQuestion
+    ? sectionQuestions.findIndex((q) => q.id === selectedQuestion.id)
+    : -1;
+  const goPrev = () => {
+    if (selectedIndex > 0) setSelectedQuestionId(sectionQuestions[selectedIndex - 1].id);
+  };
+  const goNext = () => {
+    if (selectedQuestion) saveQuestion(selectedQuestion.id);
+    const nextIdx = selectedIndex + 1;
+    if (nextIdx < sectionQuestions.length) {
+      setSelectedQuestionId(sectionQuestions[nextIdx].id);
+    } else {
+      // move to next section
+      const allSecs = domains.flatMap((d) => d.sections);
+      const i = allSecs.findIndex((s) => s.id === activeSection);
+      const ns = allSecs[i + 1];
+      if (ns) {
+        setActiveSection(ns.id);
+        setSelectedQuestionId(null);
+      }
+    }
+  };
+
+  const useIndustryDefaultForSelected = () => {
+    if (!selectedQuestion) return;
+    const value = selectedQuestion.industryStandard ?? selectedQuestion.value;
+    updateQuestion(selectedQuestion.id, {
+      value,
+      state: "answered",
+      isIndustryDefault: true,
+    });
+  };
+
   return (
-    <div className="min-h-[calc(100dvh-3.5rem)] flex flex-col bg-sidebar">
-      {/* 2-column layout */}
+    <div className="min-h-[calc(100dvh-3.5rem)] flex flex-col bg-white">
       <div className="flex flex-col lg:flex-row flex-1 min-h-0">
-        <aside
-          className={cn(
-            "lg:shrink-0 border-r border-panel-border bg-white transition-all duration-300 ease-out flex flex-col",
-            sidebarCollapsed ? "lg:w-[56px]" : "lg:w-[260px]",
-          )}
-        >
-          <TooltipProvider delayDuration={150}>
-            <div
-              className={cn(
-                "lg:max-h-[calc(100vh-3.5rem)] lg:overflow-y-auto flex-1 min-h-0",
-                sidebarCollapsed ? "px-2 py-4" : "px-4 py-6",
-              )}
-            >
+        {/* ============ Column 1: All Categories ============ */}
+        <aside className="lg:w-[240px] lg:shrink-0 border-r border-border bg-white flex flex-col">
+          <div className="lg:max-h-[calc(100vh-3.5rem)] lg:overflow-y-auto flex-1 px-5 py-6">
+            <div className="text-[10px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
+              All categories
+            </div>
+            <div className="mt-2 flex items-baseline gap-2">
+              <span className="text-[26px] font-semibold tracking-tight text-foreground tabular-nums leading-none">
+                {overallPct}%
+              </span>
+              <span className="text-[12px] text-muted-foreground tabular-nums">
+                {overallAnswered}/{overallTotal} answered
+              </span>
+            </div>
+            <div className="mt-2 h-1 rounded-full bg-muted overflow-hidden">
               <div
-                className={cn(
-                  "flex items-center mb-5",
-                  sidebarCollapsed ? "justify-center" : "justify-between px-1",
-                )}
-              >
-                {!sidebarCollapsed && (
-                  <div>
-                    <div className="text-[10px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
-                      Knowledge base
-                    </div>
-                    <div className="mt-1 flex items-baseline gap-2">
-                      <h1 className="text-[22px] font-semibold tracking-tight text-foreground">
-                        Training
-                      </h1>
-                      <span className="text-[12px] text-muted-foreground tabular-nums">
-                        {totalAnswered} of {phaseQuestions.length}
-                      </span>
-                    </div>
+                className="h-full rounded-full bg-ai transition-all"
+                style={{ width: `${overallPct}%` }}
+              />
+            </div>
+
+            <div className="mt-6 space-y-5">
+              {domains.map((d) => (
+                <div key={d.id}>
+                  <div className="px-1 mb-1.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
+                    {d.label}
                   </div>
-                )}
-                <button
-                  type="button"
-                  onClick={() => setSidebarCollapsed((v) => !v)}
-                  className="inline-flex items-center justify-center h-8 w-8 rounded-md text-muted-foreground hover:bg-muted/60 hover:text-foreground transition-colors"
-                  aria-label={sidebarCollapsed ? "Expand sidebar" : "Collapse sidebar"}
-                >
-                  <PanelLeft
-                    className={cn(
-                      "h-4 w-4 transition-transform duration-300",
-                      sidebarCollapsed && "rotate-180",
-                    )}
-                  />
-                </button>
-              </div>
-
-              {!sidebarCollapsed && (
-                <div className="mb-6 px-1">
-                  <div className="mt-2 h-1 rounded-full bg-muted overflow-hidden">
-                    <div
-                      className="h-full rounded-full bg-ai transition-all"
-                      style={{ width: `${readinessPct}%` }}
-                    />
-                  </div>
-                </div>
-              )}
-
-              {sidebarCollapsed && (
-                <div className="mb-4 px-0.5">
-                  <div className="h-1 rounded-full bg-muted overflow-hidden">
-                    <div
-                      className="h-full rounded-full bg-ai transition-all"
-                      style={{ width: `${readinessPct}%` }}
-                    />
-                  </div>
-                </div>
-              )}
-
-              {domains.map((d) => {
-                return (
-                  <div key={d.id} className={cn("mb-5", sidebarCollapsed && "mb-4")}>
-                    {!sidebarCollapsed && (
-                      <div className="flex items-center gap-1.5 px-2 mb-1.5">
-                        <span className="h-1.5 w-1.5 rounded-full bg-ai/60" aria-hidden />
-                        <span className="text-[10px] uppercase tracking-[0.14em] font-semibold text-muted-foreground">
-                          {d.label}
-                        </span>
-                        {d.locked && <Lock className="h-3 w-3 text-muted-foreground" />}
-                      </div>
-                    )}
-                    <ul className="space-y-0.5">
-                      {d.sections.map((s) => {
-                        const active = activeSection === s.id;
-                        const gate = liveGateAnswer(s);
-                        const locked = gate === "no";
-                        const unanswered = gate === null;
-
-                        if (sidebarCollapsed) {
-                          const dot = (
-                            <button
-                              type="button"
-                              onClick={() => {
-                                setActiveDomain(d.id);
-                                setActiveSection(s.id);
-                              }}
-                              className={cn(
-                                "w-full flex items-center justify-center h-8 rounded-md transition-colors",
-                                active
-                                  ? "bg-ai-soft text-foreground"
-                                  : "text-muted-foreground hover:bg-muted/60 hover:text-foreground",
-                                locked && "opacity-50",
-                              )}
-                              aria-label={s.label}
-                            >
-                              {locked ? (
-                                <Lock className="h-3.5 w-3.5 shrink-0" />
-                              ) : unanswered ? (
-                                <span className="h-2 w-2 rounded-full bg-warning shrink-0" />
-                              ) : (
-                                <span className="h-2 w-2 rounded-full bg-ai shrink-0" />
-                              )}
-                            </button>
-                          );
-                          return (
-                            <li key={s.id}>
-                              <Tooltip>
-                                <TooltipTrigger asChild>{dot}</TooltipTrigger>
-                                <TooltipContent side="right">
-                                  <div className="text-xs font-medium">{s.label}</div>
-                                  <div className="text-[10px] text-muted-foreground tabular-nums">
-                                    {sectionStats[s.id]?.answered ?? s.answered}/
-                                    {sectionStats[s.id]?.total ?? s.total}
-                                  </div>
-                                </TooltipContent>
-                              </Tooltip>
-                            </li>
-                          );
-                        }
-
-                        const button = (
+                  <ul className="space-y-0.5">
+                    {d.sections.map((s) => {
+                      const active = activeSection === s.id;
+                      const stats = sectionStats[s.id] ?? { total: 0, answered: 0 };
+                      return (
+                        <li key={s.id}>
                           <button
                             type="button"
                             onClick={() => {
                               setActiveDomain(d.id);
                               setActiveSection(s.id);
+                              setSelectedQuestionId(null);
                             }}
                             className={cn(
-                              "w-full flex items-center justify-between gap-2 px-3 py-2 rounded-md text-[13px] transition-all text-left group",
+                              "w-full flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-md text-[13px] text-left transition-colors",
                               active
                                 ? "bg-ai-soft text-foreground font-medium"
                                 : "text-muted-foreground hover:bg-muted/60 hover:text-foreground",
-                              locked && "opacity-50",
                             )}
                           >
-                            <span className="truncate flex items-center gap-1.5">
-                              {locked && <Lock className="h-3 w-3 shrink-0" />}
-                              {unanswered && (
-                                <span className="h-1.5 w-1.5 rounded-full bg-warning shrink-0" />
-                              )}
-                              {s.label}
+                            <span className="truncate">{s.label}</span>
+                            <span className="text-[11px] tabular-nums shrink-0 text-muted-foreground">
+                              {stats.answered}/{stats.total}
                             </span>
-                            {locked ? (
-                              <span className="text-[10px] uppercase tracking-wide text-muted-foreground bg-muted/60 px-1.5 py-0.5 rounded shrink-0">
-                                Locked
-                              </span>
-                            ) : unanswered ? (
-                              <span className="text-[11px] text-warning shrink-0">
-                                Gate not set
-                              </span>
-                            ) : (
-                              <span className="text-[11px] text-muted-foreground shrink-0 tabular-nums">
-                                {sectionStats[s.id]?.answered ?? s.answered}/
-                                {sectionStats[s.id]?.total ?? s.total}
-                              </span>
-                            )}
                           </button>
-                        );
-                        return (
-                          <li key={s.id}>
-                            {locked ? (
-                              <Tooltip>
-                                <TooltipTrigger asChild>{button}</TooltipTrigger>
-                                <TooltipContent side="right">
-                                  Locked because you answered 'No' to {s.gateQuestionNumber}
-                                </TooltipContent>
-                              </Tooltip>
-                            ) : (
-                              button
-                            )}
-                          </li>
-                        );
-                      })}
-                    </ul>
-                    {d.locked && !sidebarCollapsed && (
-                      <Link
-                        to={d.editLink}
-                        className="mt-2 ml-2 inline-flex items-center gap-1 text-xs text-ai hover:underline"
-                      >
-                        Edit in Dealership Settings
-                        <ChevronRight className="h-3 w-3" />
-                      </Link>
-                    )}
-                  </div>
-                );
-              })}
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </div>
+              ))}
             </div>
-          </TooltipProvider>
+          </div>
         </aside>
 
-        <main className="flex-1 min-w-0">
-          <div className="px-6 py-6 space-y-6 bg-sidebar">
-            <div className="space-y-4">
-              <div className="flex flex-wrap items-start justify-between gap-4">
-                <div className="min-w-0">
-                  <h2 className="text-2xl font-semibold tracking-tight">{sectionInfo.title}</h2>
-                  <p className="text-sm text-muted-foreground mt-1">{sectionInfo.description}</p>
-                </div>
-                <div className="flex items-center gap-2 shrink-0">
-                  <div className="relative w-full sm:w-64">
-                    <Search className="h-4 w-4 absolute left-2.5 top-1/2 -translate-y-1/2 text-muted-foreground" />
-                    <Input
-                      value={search}
-                      onChange={(e) => setSearch(e.target.value)}
-                      placeholder="Search questions"
-                      className="pl-8 h-9 text-sm bg-card"
-                    />
+        {/* ============ Column 2: Section question list ============ */}
+        <section className="lg:w-[360px] lg:shrink-0 border-r border-border bg-white flex flex-col">
+          <div className="lg:max-h-[calc(100vh-3.5rem)] lg:overflow-y-auto flex-1 px-5 py-6">
+            <div>
+              <h2 className="text-[16px] font-semibold tracking-tight text-foreground">
+                {sectionInfo.title}
+              </h2>
+              <p className="mt-0.5 text-[12px] text-muted-foreground">
+                {(sectionStats[activeSection]?.answered ?? 0)} of{" "}
+                {(sectionStats[activeSection]?.total ?? 0)} answered in this category
+              </p>
+            </div>
+
+            <div className="relative mt-4">
+              <Search className="h-3.5 w-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 text-muted-foreground" />
+              <Input
+                value={sectionSearch}
+                onChange={(e) => setSectionSearch(e.target.value)}
+                placeholder="Search this section"
+                className="pl-8 h-9 text-[13px] bg-white"
+              />
+            </div>
+
+            <div className="mt-3 flex items-center gap-2 flex-wrap">
+              <CountChip
+                active={statusFilter === "all"}
+                onClick={() => setStatusFilter("all")}
+                label="All"
+                count={sectionTotal}
+              />
+              <CountChip
+                active={statusFilter === "personalized"}
+                onClick={() => setStatusFilter("personalized")}
+                label="Personalized"
+                count={sectionPersonalized}
+              />
+              <CountChip
+                active={statusFilter === "defaults"}
+                onClick={() => setStatusFilter("defaults")}
+                label="Defaults"
+                count={sectionDefaults}
+              />
+            </div>
+
+            <ul className="mt-4 space-y-1">
+              {middleList.map((q) => {
+                const active = q.id === effectiveSelectedId;
+                const answered = q.state === "answered";
+                return (
+                  <li key={q.id}>
+                    <button
+                      type="button"
+                      onClick={() => setSelectedQuestionId(q.id)}
+                      className={cn(
+                        "group w-full text-left rounded-md px-3 py-2.5 flex gap-2.5 items-start transition-colors relative",
+                        active
+                          ? "bg-ai-soft"
+                          : "hover:bg-muted/50",
+                      )}
+                    >
+                      {active && (
+                        <span className="absolute left-0 top-2 bottom-2 w-[3px] rounded-full bg-ai" />
+                      )}
+                      <span
+                        className={cn(
+                          "mt-1 h-2 w-2 rounded-full shrink-0",
+                          answered ? "bg-ai" : "border border-muted-foreground/40",
+                        )}
+                      />
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-center gap-1.5 text-[10px] font-medium text-muted-foreground">
+                          <span className="font-mono">{q.number}</span>
+                          <span className="uppercase tracking-wide text-ai/80">{q.tier}</span>
+                        </div>
+                        <p className="mt-0.5 text-[13px] leading-snug text-foreground line-clamp-2">
+                          {q.question}
+                        </p>
+                      </div>
+                    </button>
+                  </li>
+                );
+              })}
+              {middleList.length === 0 && (
+                <li className="text-[12px] text-muted-foreground text-center py-6">
+                  No questions match.
+                </li>
+              )}
+            </ul>
+          </div>
+        </section>
+
+        {/* ============ Column 3: Selected question detail ============ */}
+        <main className="flex-1 min-w-0 bg-sidebar">
+          <div className="lg:max-h-[calc(100vh-3.5rem)] lg:overflow-y-auto px-10 py-8">
+            {selectedQuestion ? (
+              <div className="max-w-3xl">
+                <div className="flex items-center justify-between gap-4 flex-wrap">
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <span className="text-[12px] font-mono text-muted-foreground">
+                      {selectedQuestion.number}
+                    </span>
+                    <StatusBadge tone={tierTone[selectedQuestion.tier]}>
+                      {tierLabel[selectedQuestion.tier].toUpperCase()}
+                    </StatusBadge>
+                    {selectedQuestion.isIndustryDefault && (
+                      <span className="inline-flex items-center rounded-full border border-border bg-white px-2 py-0.5 text-[11px] text-muted-foreground">
+                        industry default
+                      </span>
+                    )}
                   </div>
+                  <div className="text-[12px] text-muted-foreground tabular-nums">
+                    Question {selectedIndex + 1} of {sectionQuestions.length} ·{" "}
+                    {sectionQuestions.filter((q) => q.state === "answered").length} answered
+                  </div>
+                </div>
+
+                <h1 className="mt-4 text-[26px] font-semibold tracking-tight text-foreground leading-tight">
+                  {selectedQuestion.question}
+                </h1>
+
+                {selectedQuestion.appearsBecause && (
+                  <p className="mt-2 text-[12px] italic text-muted-foreground">
+                    {selectedQuestion.appearsBecause}
+                  </p>
+                )}
+
+                <div className="mt-6">
+                  <AnswerInput
+                    q={selectedQuestion}
+                    onChange={(patch) => updateQuestion(selectedQuestion.id, patch)}
+                  />
+                </div>
+
+                <div className="mt-6">
+                  <div className="text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground mb-2">
+                    Details for Sofia
+                  </div>
+                  <textarea
+                    value={selectedQuestion.details ?? ""}
+                    onChange={(e) =>
+                      updateQuestion(selectedQuestion.id, { details: e.target.value })
+                    }
+                    placeholder="Anything Sofia should add when answering this"
+                    className="w-full min-h-[92px] rounded-lg border border-border bg-white px-3 py-2 text-[13px] text-foreground placeholder:text-muted-foreground/70 focus:outline-none focus:ring-2 focus:ring-ai/30 focus:border-ai/40 resize-y"
+                  />
+                </div>
+
+                <div className="mt-5 rounded-xl border border-border bg-white px-4 py-3">
+                  <div className="flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
+                    <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-ai-soft text-ai text-[10px] font-bold">
+                      S
+                    </span>
+                    How Sofia will answer
+                  </div>
+                  <div className="mt-2 rounded-md bg-ai-soft/60 px-3 py-2.5 text-[13px] leading-snug text-foreground">
+                    {composeSofiaReply(selectedQuestion)}
+                  </div>
+                </div>
+
+                <div className="mt-6 flex items-center justify-between gap-3 flex-wrap">
+                  <div className="flex items-center gap-2">
+                    <Button
+                      variant="outline"
+                      onClick={goPrev}
+                      disabled={selectedIndex <= 0}
+                      className="h-9"
+                    >
+                      Previous
+                    </Button>
+                    <Button
+                      onClick={goNext}
+                      className="h-9 bg-ai hover:opacity-90 text-ai-foreground border-0"
+                    >
+                      Save & next
+                    </Button>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={useIndustryDefaultForSelected}
+                    className="inline-flex items-center gap-1.5 text-[12px] text-ai hover:underline"
+                  >
+                    <Sparkles className="h-3.5 w-3.5" />
+                    Use industry default
+                  </button>
+                </div>
+
+                <div className="mt-8 flex items-center justify-end">
                   <Button
                     onClick={() => setShowTest(true)}
-                    className="gap-2 h-9 bg-ai hover:bg-ai/90 text-ai-foreground"
+                    variant="outline"
+                    className="gap-2 h-9"
                   >
                     <Play className="h-4 w-4" />
                     Test Sofia
                   </Button>
                 </div>
               </div>
-              <div className="flex items-center justify-between gap-3 flex-wrap">
-                <div className="flex items-center gap-2 flex-wrap">
-                  <CountChip active={statusFilter === "all"} onClick={() => setStatusFilter("all")} label="All" count={sectionTotal} />
-                  <CountChip
-                    active={statusFilter === "personalized"}
-                    onClick={() => setStatusFilter("personalized")}
-                    label="Personalized"
-                    count={sectionPersonalized}
-                  />
-                  <CountChip
-                    active={statusFilter === "defaults"}
-                    onClick={() => setStatusFilter("defaults")}
-                    label="Defaults"
-                    count={sectionDefaults}
-                  />
-                </div>
-                <span className="text-xs text-muted-foreground tabular-nums">
-                  {shownCount} of {sectionTotal} shown
-                </span>
-              </div>
-            </div>
-
-            {sectionLocked && currentSection && (
-              <div className="rounded-xl border border-ai/40 bg-ai-soft/40 p-5 shadow-soft">
-                <div className="flex items-start gap-3">
-                  <div className="h-9 w-9 rounded-lg bg-ai flex items-center justify-center shrink-0">
-                    <Lock className="h-4 w-4 text-ai-foreground" />
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <h3 className="text-base font-semibold text-foreground">
-                      Most of this section doesn't apply
-                    </h3>
-                    <p className="text-sm text-muted-foreground mt-1 leading-snug">
-                      You answered 'No' to {currentSection.gateQuestionNumber} —{" "}
-                      {currentSection.gateQuestionLabel} Change your answer below to unlock these
-                      questions.
-                    </p>
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      className="mt-3 gap-1.5 border-ai/40 text-ai hover:bg-ai-soft hover:text-ai"
-                      onClick={() => {
-                        const el = document.getElementById(
-                          `q-${currentSection.gateQuestionNumber}`,
-                        );
-                        el?.scrollIntoView({ behavior: "smooth", block: "center" });
-                      }}
-                    >
-                      <ArrowDown className="h-3.5 w-3.5" />
-                      Jump to gate question
-                    </Button>
-                  </div>
-                </div>
+            ) : (
+              <div className="text-sm text-muted-foreground">
+                No questions in this section.
               </div>
             )}
-
-            <div className="space-y-3" key={`${phase}-${activeSection}`}>
-              {parents.map((q, idx) => {
-                const subs = displayQuestions.filter(
-                  (s) => s.parentId === q.id && filtered.includes(s),
-                );
-                const isGate =
-                  !!currentSection?.gateQuestionNumber &&
-                  currentSection.gateQuestionNumber === q.number;
-                const sectionLockDisable = sectionLocked && !isGate;
-                const naturalDisable = isChildDisabled(q);
-                const childDisabled = sectionLockDisable || naturalDisable;
-                const reason = sectionLockDisable
-                  ? `Locked — change ${currentSection!.gateQuestionNumber} to unlock`
-                  : naturalDisable
-                    ? disabledReason(q)
-                    : "";
-                const isContextOnly = phaseOf(q) !== phase;
-                return (
-                  <div
-                    id={`q-${q.number}`}
-                    key={q.id}
-                    className={cn(
-                      "scroll-mt-24 animate-fade-up motion-reduce:animate-none",
-                      subs.length > 0 &&
-                        "rounded-xl border border-border/70 border-l-[3px] border-l-ai bg-card/40 overflow-hidden",
-                    )}
-                    style={{ animationDelay: `${Math.min(idx, 8) * 40}ms` }}
-                  >
-                    {sectionLockDisable && (
-                      <div className="mb-2 inline-flex items-center gap-1.5 rounded-full bg-muted px-2.5 py-1 text-[11px] text-muted-foreground border border-border">
-                        <Lock className="h-3 w-3" />
-                        Locked — change {currentSection!.gateQuestionNumber} to unlock
-                      </div>
-                    )}
-                    <div
-                      className={cn(
-                        sectionLockDisable && "opacity-40 pointer-events-none select-none",
-                        highlightUnanswered &&
-                          q.state === "unanswered" &&
-                          "rounded-xl ring-2 ring-ai ring-offset-2 ring-offset-background transition-shadow",
-                      )}
-                    >
-                      <QuestionCard
-                        q={q}
-                        readOnly={isContextOnly}
-                        bare={subs.length > 0}
-                        dirty={!!drafts[q.id]}
-                        onChange={(patch) => updateQuestion(q.id, patch)}
-                        onSave={() => saveQuestion(q.id)}
-                        onDiscard={() => discardQuestion(q.id)}
-                        nested={
-                          subs.length > 0 && (
-                            <div className="space-y-3">
-                              {subs.map((sub) => (
-                                <NestedCard
-                                  key={sub.id}
-                                  q={sub}
-                                  disabled={childDisabled}
-                                  disabledReason={reason}
-                                  dirty={!!drafts[sub.id]}
-                                  onChange={(patch) => updateQuestion(sub.id, patch)}
-                                  onSave={() => saveQuestion(sub.id)}
-                                  onDiscard={() => discardQuestion(sub.id)}
-                                  parentNumber={q.number}
-                                />
-                              ))}
-                            </div>
-                          )
-                        }
-                      />
-                    </div>
-                  </div>
-                );
-              })}
-              {parents.length > 0 &&
-                (() => {
-                  const stats = sectionStats[activeSection] ?? { total: 0, answered: 0 };
-                  const pct =
-                    stats.total > 0 ? Math.round((stats.answered / stats.total) * 100) : 0;
-                  const allSections = domains.flatMap((d) => d.sections);
-                  const currentIdx = allSections.findIndex((s) => s.id === activeSection);
-                  const nextSection =
-                    currentIdx >= 0 ? allSections[currentIdx + 1] : undefined;
-                  return (
-                    <div className="rounded-xl border border-border bg-card p-6 flex items-center justify-between gap-4 flex-wrap">
-                      <div className="min-w-0">
-                        <div className="flex items-center gap-2">
-                          <div className="h-8 w-8 rounded-full bg-ai/10 text-ai flex items-center justify-center">
-                            <Sparkles className="h-4 w-4" />
-                          </div>
-                          <p className="text-sm font-semibold">
-                            End of {sectionInfo.title} — {pct}% complete
-                          </p>
-                        </div>
-                        <p className="mt-1.5 text-xs text-muted-foreground">
-                          {stats.answered} of {stats.total} answered.{" "}
-                          {stats.answered < stats.total
-                            ? "Fill remaining questions or apply industry defaults from the right panel."
-                            : "Nice — this section is fully trained."}
-                        </p>
-                      </div>
-                      <div className="flex items-center gap-2">
-                        <Button
-                          size="sm"
-                          variant="outline"
-                          onClick={() => {
-                            setHighlightUnanswered(true);
-                            window.scrollTo({ top: 0, behavior: "smooth" });
-                            window.setTimeout(() => setHighlightUnanswered(false), 4000);
-                          }}
-                          className="h-9"
-                        >
-                          Highlight Unanswered
-                        </Button>
-                        {nextSection && (
-                          <Button
-                            size="sm"
-                            onClick={() => {
-                              setActiveSection(nextSection.id);
-                              window.scrollTo({ top: 0, behavior: "smooth" });
-                            }}
-                            className="h-9 bg-ai hover:opacity-90 text-ai-foreground border-0 gap-1.5"
-                          >
-                            Next: {nextSection.label}
-                            <ChevronRight className="h-3.5 w-3.5" />
-                          </Button>
-                        )}
-                      </div>
-                    </div>
-                  );
-                })()}
-              {parents.length === 0 &&
-                (() => {
-                  const totalInSection = sectionStats[activeSection]?.total ?? 0;
-                  return (
-                    <div className="border border-dashed border-border rounded-lg p-10 text-center space-y-3">
-                      <p className="text-sm text-muted-foreground">
-                        No questions match the current filter in this section.
-                      </p>
-                      {totalInSection > 0 && statusFilter !== "all" && (
-                        <button
-                          onClick={() => setStatusFilter("all")}
-                          className="inline-flex items-center gap-1.5 text-sm text-ai hover:underline"
-                        >
-                          <Sparkles className="h-3.5 w-3.5" />
-                          Show all {totalInSection} questions in this section
-                        </button>
-                      )}
-                      {totalInSection === 0 && (
-                        <p className="text-xs text-muted-foreground">
-                          This section is gated and currently has no questions configured.
-                        </p>
-                      )}
-                    </div>
-                  );
-                })()}
-            </div>
-
-            {/* Sticky floating progress bar */}
-            <div className="sticky bottom-6 z-30 mt-8">
-              <div className="rounded-2xl border border-border bg-card shadow-elevated px-4 py-3">
-                <div className="flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-6">
-                  <div className="flex-1 min-w-0">
-                    <div className="flex items-center justify-between gap-3">
-                      <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
-                        Section progress
-                      </p>
-                      <span className="text-sm font-medium tabular-nums">
-                        {sectionStats[activeSection]?.answered ?? 0}
-                        <span className="text-muted-foreground font-normal">
-                          {" "}/ {sectionStats[activeSection]?.total ?? 0} answered
-                        </span>
-                      </span>
-                    </div>
-                    <div className="mt-2 h-1.5 rounded-full bg-muted overflow-hidden">
-                      <div
-                        className="h-full rounded-full bg-ai transition-all"
-                        style={{
-                          width: `${(sectionStats[activeSection]?.total ?? 0) > 0 ? Math.round(((sectionStats[activeSection]?.answered ?? 0) / (sectionStats[activeSection]?.total ?? 0)) * 100) : 0}%`,
-                        }}
-                      />
-                    </div>
-                  </div>
-
-                  <div className="flex items-center gap-3 shrink-0">
-                    {tierStats.map((t) => (
-                      <div key={t.tier} className="text-center min-w-[52px]">
-                        <p className="text-[10px] font-medium text-muted-foreground">{tierLabel[t.tier]}</p>
-                        <p className="text-[13px] font-semibold tabular-nums">
-                          {t.answered}/{t.total}
-                        </p>
-                      </div>
-                    ))}
-                    {draftCount > 0 && (
-                      <div className="flex items-center gap-2 border-l border-border pl-3">
-                        <Button size="sm" variant="outline" onClick={discardAllDrafts} className="h-8">
-                          Discard
-                        </Button>
-                        <Button
-                          size="sm"
-                          onClick={saveAllDrafts}
-                          className="h-8 bg-ai hover:bg-ai/90 text-ai-foreground border-0"
-                        >
-                          Save {draftCount}
-                        </Button>
-                      </div>
-                    )}
-                    <Button
-                      onClick={applyIndustryDefaults}
-                      className="h-9 gap-2 bg-ai hover:opacity-90 text-ai-foreground border-0"
-                    >
-                      <Sparkles className="h-4 w-4" />
-                      Apply industry defaults
-                    </Button>
-                  </div>
-                </div>
-              </div>
-            </div>
           </div>
         </main>
       </div>
