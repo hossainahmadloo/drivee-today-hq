@@ -2,7 +2,6 @@ import { useEffect, useMemo, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import {
   Brain,
-  Play,
   Search,
   CircleDashed,
   AlertTriangle,
@@ -13,7 +12,6 @@ import {
   Plus,
   Info,
   ArrowDown,
-  Send,
   CornerDownRight,
   PanelLeft,
   ChevronDown,
@@ -1789,15 +1787,6 @@ const AIKnowledgeBase = () => {
     "all" | "attention" | "personalized" | "defaults"
   >("all");
   const [search, setSearch] = useState("");
-  const [showTest, setShowTest] = useState(false);
-  const [chatMessages, setChatMessages] = useState<{ role: "user" | "sofia"; text: string }[]>([
-    {
-      role: "sofia",
-      text: "Hi! I'm Sofia. Ask me anything a customer might ask — financing, trade-ins, shipping, hours, and more.",
-    },
-  ]);
-  const [chatInput, setChatInput] = useState("");
-  const [chatTyping, setChatTyping] = useState(false);
   const [highlightUnanswered, setHighlightUnanswered] = useState(false);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [selectedQuestionId, setSelectedQuestionId] = useState<string | null>(null);
@@ -2049,45 +2038,6 @@ const AIKnowledgeBase = () => {
     );
   };
 
-  const sendChat = (raw: string) => {
-    const text = raw.trim();
-    if (!text) return;
-    setChatMessages((m) => [...m, { role: "user", text }]);
-    setChatInput("");
-    setChatTyping(true);
-    window.setTimeout(() => {
-      const words = text
-        .toLowerCase()
-        .split(/\W+/)
-        .filter((w) => w.length > 3);
-      let best: Question | null = null;
-      let bestScore = 0;
-      for (const q of questions) {
-        const qWords = q.question
-          .toLowerCase()
-          .split(/\W+/)
-          .filter((w) => w.length > 3);
-        const score = words.filter((w) => qWords.includes(w)).length;
-        if (score > bestScore) {
-          bestScore = score;
-          best = q;
-        }
-      }
-      const reply =
-        best && bestScore > 0
-          ? composeSofiaReply(best)
-          : "Let me connect you with our team for that one.";
-      setChatMessages((m) => [...m, { role: "sofia", text: reply }]);
-      setChatTyping(false);
-    }, 700);
-  };
-
-  const suggestedPrompts = [
-    "What are your hours?",
-    "Do you offer financing?",
-    "Do you accept trade-ins?",
-    "Can I schedule a test drive?",
-  ];
 
   // Auto-select first question when section changes / selection invalid
   const sectionQIds = sectionQuestions.map((q) => q.id);
@@ -2154,20 +2104,6 @@ const AIKnowledgeBase = () => {
             <div className="text-[10px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
               All categories
             </div>
-            <div className="mt-2 flex items-baseline gap-2">
-              <span className="text-[26px] font-semibold tracking-tight text-foreground tabular-nums leading-none">
-                {overallPct}%
-              </span>
-              <span className="text-[12px] text-muted-foreground tabular-nums">
-                {overallAnswered}/{overallTotal} answered
-              </span>
-            </div>
-            <div className="mt-2 h-1 rounded-full bg-muted overflow-hidden">
-              <div
-                className="h-full rounded-full bg-ai transition-all"
-                style={{ width: `${overallPct}%` }}
-              />
-            </div>
 
             <div className="mt-6 space-y-5">
               {domains.map((d) => (
@@ -2178,7 +2114,6 @@ const AIKnowledgeBase = () => {
                   <ul className="space-y-0.5">
                     {d.sections.map((s) => {
                       const active = activeSection === s.id;
-                      const stats = sectionStats[s.id] ?? { total: 0, answered: 0 };
                       return (
                         <li key={s.id}>
                           <button
@@ -2189,16 +2124,13 @@ const AIKnowledgeBase = () => {
                               setSelectedQuestionId(null);
                             }}
                             className={cn(
-                              "w-full flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-md text-[13px] text-left transition-colors",
+                              "w-full flex items-center gap-2 px-2.5 py-1.5 rounded-md text-[13px] text-left transition-colors",
                               active
                                 ? "bg-ai-soft text-foreground font-medium"
                                 : "text-muted-foreground hover:bg-muted/60 hover:text-foreground",
                             )}
                           >
                             <span className="truncate">{s.label}</span>
-                            <span className="text-[11px] tabular-nums shrink-0 text-muted-foreground">
-                              {stats.answered}/{stats.total}
-                            </span>
                           </button>
                         </li>
                       );
@@ -2219,10 +2151,6 @@ const AIKnowledgeBase = () => {
                   <h1 className="text-[24px] font-semibold tracking-tight text-foreground leading-tight">
                     {sectionInfo.title}
                   </h1>
-                  <p className="mt-1 text-[13px] text-muted-foreground">
-                    {(sectionStats[activeSection]?.answered ?? 0)} of{" "}
-                    {(sectionStats[activeSection]?.total ?? 0)} answered in this category
-                  </p>
                 </div>
                 <div className="flex items-center gap-2 flex-wrap">
                   <Button
@@ -2242,14 +2170,6 @@ const AIKnowledgeBase = () => {
                   >
                     <Sparkles className="h-4 w-4" />
                     Apply industry defaults to all
-                  </Button>
-                  <Button
-                    onClick={() => setShowTest(true)}
-                    variant="outline"
-                    className="gap-2 h-9"
-                  >
-                    <Play className="h-4 w-4" />
-                    Test Sofia
                   </Button>
                 </div>
               </div>
@@ -2286,7 +2206,6 @@ const AIKnowledgeBase = () => {
 
               <div className="mt-6 space-y-4">
                 {middleList.map((q) => {
-                  const answered = q.state === "answered";
                   const isCollapsed = collapsedIds.has(q.id);
                   return (
                     <div
@@ -2329,20 +2248,6 @@ const AIKnowledgeBase = () => {
                           )}
                         </div>
                         <div className="flex items-center gap-2 shrink-0">
-                          <span
-                            className={cn(
-                              "inline-flex items-center gap-1.5 text-[11px]",
-                              answered ? "text-ai" : "text-muted-foreground",
-                            )}
-                          >
-                            <span
-                              className={cn(
-                                "h-2 w-2 rounded-full",
-                                answered ? "bg-ai" : "border border-muted-foreground/40",
-                              )}
-                            />
-                            {answered ? "Answered" : "Unanswered"}
-                          </span>
                           <ChevronDown
                             className={cn(
                               "h-4 w-4 text-muted-foreground transition-transform duration-200",
@@ -2418,99 +2323,6 @@ const AIKnowledgeBase = () => {
         </main>
       </div>
 
-      <Dialog open={showTest} onOpenChange={setShowTest}>
-        <DialogContent className="sm:max-w-lg">
-          <DialogHeader>
-            <DialogTitle className="flex items-center gap-2">
-              <div className="h-7 w-7 rounded-lg bg-ai flex items-center justify-center">
-                <Brain className="h-4 w-4 text-ai-foreground" />
-              </div>
-              Test Sofia
-            </DialogTitle>
-            <DialogDescription>
-              Chat with Sofia using your current knowledge base.
-            </DialogDescription>
-          </DialogHeader>
-          <div className="flex flex-col h-[420px] border border-border/60 rounded-lg bg-card/40 overflow-hidden">
-            <div className="flex-1 overflow-y-auto p-3 space-y-2">
-              {chatMessages.map((m, i) => (
-                <div
-                  key={i}
-                  className={cn(
-                    "flex gap-2 animate-fade-up motion-reduce:animate-none",
-                    m.role === "user" ? "justify-end" : "justify-start",
-                  )}
-                >
-                  {m.role === "sofia" && (
-                    <div className="h-6 w-6 rounded-full bg-ai flex items-center justify-center shrink-0 mt-0.5">
-                      <Brain className="h-3 w-3 text-ai-foreground" />
-                    </div>
-                  )}
-                  <div
-                    className={cn(
-                      "rounded-2xl px-3 py-1.5 text-sm max-w-[80%] leading-snug",
-                      m.role === "user"
-                        ? "bg-muted text-foreground"
-                        : "bg-ai-soft text-foreground border border-ai/20",
-                    )}
-                  >
-                    {m.text}
-                  </div>
-                </div>
-              ))}
-              {chatTyping && (
-                <div className="flex gap-2 items-center">
-                  <div className="h-6 w-6 rounded-full bg-ai flex items-center justify-center">
-                    <Brain className="h-3 w-3 text-ai-foreground" />
-                  </div>
-                  <div className="flex gap-1 px-3 py-2 bg-card border border-border/60 rounded-2xl">
-                    <span className="h-1.5 w-1.5 rounded-full bg-ai animate-typing-dot" />
-                    <span
-                      className="h-1.5 w-1.5 rounded-full bg-ai animate-typing-dot"
-                      style={{ animationDelay: "150ms" }}
-                    />
-                    <span
-                      className="h-1.5 w-1.5 rounded-full bg-ai animate-typing-dot"
-                      style={{ animationDelay: "300ms" }}
-                    />
-                  </div>
-                </div>
-              )}
-            </div>
-            <div className="border-t border-border/60 p-2 space-y-2">
-              <div className="flex flex-wrap gap-1">
-                {suggestedPrompts.map((p) => (
-                  <button
-                    key={p}
-                    onClick={() => sendChat(p)}
-                    className="text-[11px] px-2 py-1 rounded-full bg-card border border-border hover:border-ai/40 hover:text-ai transition-colors"
-                  >
-                    {p}
-                  </button>
-                ))}
-              </div>
-              <div className="flex items-center gap-2">
-                <Input
-                  value={chatInput}
-                  onChange={(e) => setChatInput(e.target.value)}
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter") sendChat(chatInput);
-                  }}
-                  placeholder="Ask Sofia anything..."
-                  className="h-9 text-sm bg-card"
-                />
-                <Button
-                  size="sm"
-                  onClick={() => sendChat(chatInput)}
-                  className="bg-ai text-ai-foreground border-0 hover:opacity-90"
-                >
-                  <Send className="h-4 w-4" />
-                </Button>
-              </div>
-            </div>
-          </div>
-        </DialogContent>
-      </Dialog>
     </div>
   );
 };
