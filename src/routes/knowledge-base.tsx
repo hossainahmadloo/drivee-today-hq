@@ -2104,20 +2104,6 @@ const AIKnowledgeBase = () => {
             <div className="text-[10px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
               All categories
             </div>
-            <div className="mt-2 flex items-baseline gap-2">
-              <span className="text-[26px] font-semibold tracking-tight text-foreground tabular-nums leading-none">
-                {overallPct}%
-              </span>
-              <span className="text-[12px] text-muted-foreground tabular-nums">
-                {overallAnswered}/{overallTotal} answered
-              </span>
-            </div>
-            <div className="mt-2 h-1 rounded-full bg-muted overflow-hidden">
-              <div
-                className="h-full rounded-full bg-ai transition-all"
-                style={{ width: `${overallPct}%` }}
-              />
-            </div>
 
             <div className="mt-6 space-y-5">
               {domains.map((d) => (
