@@ -2114,7 +2114,6 @@ const AIKnowledgeBase = () => {
                   <ul className="space-y-0.5">
                     {d.sections.map((s) => {
                       const active = activeSection === s.id;
-                      const stats = sectionStats[s.id] ?? { total: 0, answered: 0 };
                       return (
                         <li key={s.id}>
                           <button
@@ -2125,16 +2124,13 @@ const AIKnowledgeBase = () => {
                               setSelectedQuestionId(null);
                             }}
                             className={cn(
-                              "w-full flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-md text-[13px] text-left transition-colors",
+                              "w-full flex items-center gap-2 px-2.5 py-1.5 rounded-md text-[13px] text-left transition-colors",
                               active
                                 ? "bg-ai-soft text-foreground font-medium"
                                 : "text-muted-foreground hover:bg-muted/60 hover:text-foreground",
                             )}
                           >
                             <span className="truncate">{s.label}</span>
-                            <span className="text-[11px] tabular-nums shrink-0 text-muted-foreground">
-                              {stats.answered}/{stats.total}
-                            </span>
                           </button>
                         </li>
                       );
