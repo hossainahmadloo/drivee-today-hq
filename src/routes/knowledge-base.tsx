@@ -2143,7 +2143,7 @@ const AIKnowledgeBase = () => {
         </aside>
 
         {/* ============ Column 2: All questions in section, stacked ============ */}
-        <main className="flex-1 min-w-0 bg-sidebar">
+        <main className="flex-1 min-w-0 bg-[#f5f3ef]">
           <div className="lg:max-h-[calc(100vh-3.5rem)] lg:overflow-y-auto px-10 py-8">
             <div className="max-w-3xl mx-auto">
               <div className="flex items-start justify-between gap-4 flex-wrap">
