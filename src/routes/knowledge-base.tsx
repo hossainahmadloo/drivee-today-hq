@@ -2097,6 +2097,18 @@ const AIKnowledgeBase = () => {
 
   return (
     <div className="min-h-[calc(100dvh-3.5rem)] flex flex-col bg-white">
+      <header className="border-b border-border bg-white px-6 py-5">
+        <div className="flex items-center gap-2">
+          <span className="h-1.5 w-1.5 rounded-full bg-primary" />
+          <span className="text-[10px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
+            Sofia knowledge base
+          </span>
+        </div>
+        <div className="mt-1.5 flex items-baseline gap-2">
+          <h1 className="text-[26px] font-bold tracking-tight text-foreground">Knowledge base</h1>
+          <span className="text-[13px] text-muted-foreground">{readinessPct}% ready</span>
+        </div>
+      </header>
       <div className="flex flex-col lg:flex-row flex-1 min-h-0">
         {/* ============ Column 1: All Categories ============ */}
         <aside className="lg:w-[240px] lg:shrink-0 border-r border-border bg-white flex flex-col">
